@@ -1,0 +1,101 @@
+# FieldMate + pfdenoise 最小复现闭环
+
+预注册写在跑实验之前。pfdenoise 按固定种子跑基准并写出结果 JSON。FieldMate 读这份文件给出 supported / refuted / inconclusive。不要手改结果文件。判定不是科学结论已被证明。
+
+## 环境
+
+需要 Python 3.10 或更高，以及 NumPy。系统自带的 Python 3.9 没有 NumPy，不要用它跑 pfdenoise。下面用 `uv`，不改系统 Python。
+
+```bash
+cd pfdenoise
+uv run --with pytest python -m pytest tests/test_exchange.py -q
+
+cd ../fieldmate
+uv run --with pytest python -m pytest tests/test_result_schema.py -q
+```
+
+## 这一次实验
+
+预注册：`fieldmate/examples/prereg_exp-pfdenoise-003_loop.json`
+
+- 曲面 `sphere`，点数 `800`，噪声 `gaussian`（sigma = 0.01），种子 `7`
+- 求解器：`none`、`laplacian`、`pf_ac_conserved`
+- H1：守恒相场的半径漂移绝对值小于拉普拉斯
+- H2：拉普拉斯的 Chamfer 小于不做处理
+- H3：守恒相场的 Chamfer 小于不做处理，且必须看 `res_floor`
+
+`radius_drift` 是平均半径的百分比，不是体积。没有 SciPy 时 `volume_drift` 与它相同，结果里的 `volume_drift_source` 会写成 `radius_drift_proxy`。`res_floor` 是体素半格长度，只挂在 H3 这种长度指标上。
+
+## 命令
+
+在 `pfdenoise` 目录：
+
+```bash
+uv run python -m pfdenoise run \
+  --shape sphere -n 800 --noise gaussian --seed 7 \
+  --solvers none laplacian pf_ac_conserved \
+  --prereg ../fieldmate/examples/prereg_exp-pfdenoise-003_loop.json \
+  --experiment-id exp-pfdenoise-003 \
+  --json experiments/exp-pfdenoise-003/results.json
+```
+
+`--out` 仍可另存 CSV。然后在 `fieldmate` 目录：
+
+```bash
+uv run python -m fieldmate verify \
+  --prereg examples/prereg_exp-pfdenoise-003_loop.json \
+  --results ../pfdenoise/experiments/exp-pfdenoise-003/results.json \
+  --format json \
+  --out ../pfdenoise/experiments/exp-pfdenoise-003/verdict.json
+```
+
+退出码 5 表示至少一条假设被推翻，不是命令崩溃。工作树不干净时，结果 JSON 的 `provenance.git.dirty` 为 true。
+
+相同种子再跑一次，比较用的指标应一致。`created` 和 `seconds` 可以不同。
+
+## 本次归档（2026-11-02，种子 7）
+
+两次运行的 Chamfer、半径漂移、Hausdorff、法向误差和 volume_drift 一致。当时没有 SciPy，`volume_drift` 是半径代理。`res_floor` = 0.0636。工作树不干净（含双边滤波的未提交改动）。三条假设全部 **REFUTED**，没有改预注册：
+
+| 假设 | 实测 | 判定 |
+|---|---|---|
+| H1 | \|radius_drift\| 守恒相场 2.05，拉普拉斯 0.070 | REFUTED |
+| H2 | Chamfer 拉普拉斯 0.0383，none 0.0161 | REFUTED |
+| H3 | Chamfer 守恒相场 0.145，none 0.0161；约为 res_floor 的 2.3 倍 | REFUTED |
+
+拉普拉斯在这个点数和噪声上把球抹得更差，而不是更干净。守恒相场也没有比拉普拉斯更保住半径。这是这一次小实验的负结果，不能外推到其他形状、噪声或分辨率。
+
+无法判定的路径不靠改这次结果来凑：缺指标、求解器失败、误差落在 `res_floor` 的 1.5 倍以内，分别由 `fieldmate/tests/test_result_schema.py` 覆盖。不兼容 schema 会直接报错，并且不会打印 SUPPORTED。
+
+## 噪声 × 种子矩阵（exp-pfdenoise-004）
+
+预注册在跑之前写好：`fieldmate/examples/prereg_exp-pfdenoise-004_matrix.json`。假设仍是上面三条，没有改成「负结果会重复」。矩阵只改噪声和种子：
+
+- 曲面 `sphere`，点数 `800`，求解器仍是 `none`、`laplacian`、`pf_ac_conserved`
+- 噪声 `gaussian` 与 `aniso`，种子 `7`、`11`、`19`，共 6 格
+
+在 `pfdenoise` 目录：
+
+```bash
+uv run python -m pfdenoise matrix \
+  --prereg ../fieldmate/examples/prereg_exp-pfdenoise-004_matrix.json \
+  --out experiments/exp-pfdenoise-004 \
+  --fieldmate ../fieldmate
+```
+
+每格写入 `experiments/exp-pfdenoise-004/<噪声>/seed-<种子>/results.json` 和 `verdict.json`。`summary.json` 只计数。退出码 5 表示该格有假设被推翻，矩阵命令本身仍以 0 结束。求解器抛错时该格三行都只有 `error`，不补 0，对应假设记为 UNTESTED。
+
+## 矩阵归档（2026-11-02）
+
+6 格全部跑完，没有求解器失败，`backfilled` 都是 false。`gaussian / seed 7` 的 Chamfer 和半径漂移与 exp-003 一致。当时仍没有 SciPy，`volume_drift` 还是半径代理。三条假设在 6 格上全部 **REFUTED**（每条 0 支持、6 推翻）。H3 里较大的 Chamfer 是 `res_floor` 的 2.2 倍或 2.3 倍，不是分辨率噪声。
+
+| 格 | \|radius_drift\| 相场 vs 拉普拉斯 | Chamfer 拉普拉斯 vs none | Chamfer 相场 vs none |
+|---|---|---|---|
+| gaussian / 7 | 2.054 vs 0.070 | 0.0383 vs 0.0161 | 0.145 vs 0.0161 |
+| gaussian / 11 | 2.137 vs 0.016 | 0.0374 vs 0.0158 | 0.138 vs 0.0158 |
+| gaussian / 19 | 1.588 vs 0.028 | 0.0375 vs 0.0157 | 0.137 vs 0.0157 |
+| aniso / 7 | 2.344 vs 0.016 | 0.0388 vs 0.0124 | 0.147 vs 0.0124 |
+| aniso / 11 | 2.193 vs 0.044 | 0.0380 vs 0.0120 | 0.138 vs 0.0120 |
+| aniso / 19 | 2.512 vs 0.032 | 0.0383 vs 0.0122 | 0.139 vs 0.0122 |
+
+在这张矩阵里，拉普拉斯的 Chamfer 稳定地差于不做处理，守恒相场的半径漂移和 Chamfer 也稳定地更差。这仍只覆盖球面、800 点和这两种噪声。不把 6 格计数写成一条新的合并假设，也不扩大到其他形状，直到先核对实现是否把球面抹坏。

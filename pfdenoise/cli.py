@@ -40,6 +40,22 @@ def cmd_run(args):
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(make_table(rows, fmt="csv"))
         print(f"\nCSV 已写入 {args.out}")
+    if args.json:
+        import json
+        from pathlib import Path
+
+        from .exchange import build_exchange, validate_exchange
+        doc = build_exchange(
+            rows, shape=args.shape, n=args.n, noise=args.noise,
+            seed=args.seed, solvers=list(args.solvers), dense_mult=args.dense,
+            prereg_path=args.prereg, experiment_id=args.experiment_id,
+        )
+        validate_exchange(doc)
+        dest = Path(args.json)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=True) + "\n",
+                        encoding="utf-8")
+        print(f"\n结果 JSON 已写入 {dest}")
 
 
 def cmd_n2n(args):
@@ -80,6 +96,34 @@ def cmd_bv(args):
         print(f"\nCSV 已写入 {args.out}")
 
 
+def cmd_matrix(args):
+    from pathlib import Path
+
+    from .matrix_run import MatrixSpecError, run_matrix, verify_with_fieldmate
+
+    verify = None
+    if args.fieldmate:
+        project = Path(args.fieldmate)
+        if not project.is_dir():
+            raise SystemExit(f"找不到 FieldMate 项目目录：{project}")
+
+        def verify(prereg, results, verdict, project=project):
+            return verify_with_fieldmate(prereg, results, verdict, project)
+
+    try:
+        summary = run_matrix(args.prereg, args.out, verify=verify)
+    except MatrixSpecError as exc:
+        raise SystemExit(f"预注册矩阵无效：{exc}") from exc
+    print(f"矩阵已写入 {args.out}")
+    for hid, counts in summary["counts"].items():
+        parts = " ".join(f"{name}={counts[name]}" for name in counts)
+        print(f"  {hid}: {parts}")
+    print(summary["interpretation"])
+    bad = [c for c in summary["cells"] if c.get("verify_error")]
+    if bad:
+        raise SystemExit(f"{len(bad)} 格核验没有完成，详见 summary.json")
+
+
 def cmd_denoise(args):
     print(f"正在对文件 {args.input} 运行去噪（求解器：{args.solver}）...")
     res = denoise_file(args.input, args.output, solver=args.solver)
@@ -105,6 +149,9 @@ def main(argv=None):
     pr.add_argument("--solvers", nargs="+", default=DEFAULT_SOLVERS,
                     choices=list(SOLVERS))
     pr.add_argument("--out", default=None, help="额外导出 CSV 到该路径")
+    pr.add_argument("--json", default=None, help="导出 FieldMate 可核验的结果 JSON")
+    pr.add_argument("--prereg", default=None, help="预注册文件路径，只记录摘要，不修改该文件")
+    pr.add_argument("--experiment-id", default=None, help="写入结果 JSON 的实验标识")
     pr.set_defaults(func=cmd_run)
 
     pn = sub.add_parser("n2n", help="跑无标签 N2N 一致性协议")
@@ -126,6 +173,13 @@ def main(argv=None):
                     choices=list(SOLVERS))
     pb.add_argument("--out", default=None, help="额外导出 CSV 到该路径")
     pb.set_defaults(func=cmd_bv)
+
+    pm = sub.add_parser("matrix", help="按预注册 matrix 逐格跑基准并汇总")
+    pm.add_argument("--prereg", required=True, help="含 matrix 的预注册 JSON")
+    pm.add_argument("--out", required=True, help="结果目录，每格一个子目录")
+    pm.add_argument("--fieldmate", default=None,
+                    help="FieldMate 项目目录。给出后逐格核验；退出码 5 记为推翻，不是崩溃")
+    pm.set_defaults(func=cmd_matrix)
 
     pd = sub.add_parser("denoise", help="对输入 3D 文件 (.ply/.obj/.xyz) 运行去噪并导出")
     pd.add_argument("-i", "--input", required=True, help="输入 3D 点云或网格文件路径")

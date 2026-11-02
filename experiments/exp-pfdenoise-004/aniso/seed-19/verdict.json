@@ -1,0 +1,45 @@
+{
+  "prereg_id": "exp-pfdenoise-004",
+  "created": "2026-11-02T12:00:00Z",
+  "backfilled": false,
+  "supported": [],
+  "refuted": [
+    "H1",
+    "H2",
+    "H3"
+  ],
+  "inconclusive": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "|radius_drift(pf_ac_conserved)| < |radius_drift(laplacian)|",
+      "metric": "radius_drift",
+      "verdict": "REFUTED",
+      "observed": "radius_drift: pf_ac_conserved=2.51156 vs laplacian=-0.0323982　（按绝对值比较：2.51156 vs 0.0323982）",
+      "reason": "预注册方向不成立，且无已知混淆因素可解释",
+      "confound": "",
+      "recommended_action": "**如实写入论文的负结果。** 先检查实现是否有缺陷（对照缺陷库 D-REP-*），确认无误后再下结论；不要改指标或换基线。"
+    },
+    {
+      "id": "H2",
+      "statement": "chamfer(laplacian) < chamfer(none)",
+      "metric": "chamfer",
+      "verdict": "REFUTED",
+      "observed": "chamfer: laplacian=0.0382634 vs none=0.0122398",
+      "reason": "预注册方向不成立，且无已知混淆因素可解释",
+      "confound": "",
+      "recommended_action": "**如实写入论文的负结果。** 先检查实现是否有缺陷（对照缺陷库 D-REP-*），确认无误后再下结论；不要改指标或换基线。"
+    },
+    {
+      "id": "H3",
+      "statement": "chamfer(pf_ac_conserved) < chamfer(none)",
+      "metric": "chamfer",
+      "verdict": "REFUTED",
+      "observed": "chamfer: pf_ac_conserved=0.138854 vs none=0.0122398",
+      "reason": "预注册方向不成立，且无已知混淆因素可解释；误差为 res_floor 的 2.2 倍，差异不是分辨率噪声",
+      "confound": "",
+      "recommended_action": "**如实写入论文的负结果。** 先检查实现是否有缺陷（对照缺陷库 D-REP-*），确认无误后再下结论；不要改指标或换基线。"
+    }
+  ],
+  "notes": []
+}

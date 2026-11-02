@@ -270,21 +270,20 @@ def laplacian(P, N, iters=10, lam=0.5, **kw):
 
 
 def bilateral(P, N, iters=8, sigma_s=0.02, sigma_n=0.3, nn=None,
-              max_points=8000, **kw):
+              max_points=100_000, **kw):
     """迭代双边滤波：空间距离 + 法向夹角双权重，保特征。
 
     ⚠ 已知局限（如实声明，不再伪装成自适应）：邻域固定为 ±1 格
       （格宽 = 1.5·sigma_s，即约 3σ 的空间窗口）。早先版本每轮计算一个
       「增长半径」r 传给 _bilateral_once，但函数体内除了 padding 根本没
       用它 —— 死参数，看起来像自适应半径，实际恒为 1 格。
-    ⚠ 性能：_bilateral_once 是 Python 逐点循环，复杂度约 O(n·27)。
-      实测 6000 点约 3 s，20000 点要几分钟。所以超过 max_points 时直接报错
-      而不是让人干等——想跑大点云请改用矢量化的相场求解器。
+    ⚠ 性能：邻域加权已按格哈希向量化（与逐点循环同一 3×3×3 窗口）。
+      超过 max_points 仍直接报错，避免单批候选数组把内存撑爆。
     """
     if len(P) > max_points:
         raise RuntimeError(
-            f"bilateral 是 Python 逐点循环，{len(P)} 点会非常慢"
-            f"（上限 {max_points}）。要么减小点数，要么改用 pf_* 相场求解器。")
+            f"bilateral 拒绝 {len(P)} 点（上限 {max_points}）。"
+            f"要么减小点数，要么改用 pf_* 相场求解器。")
     nn = nn or _NN(P)
     out = P.copy()
     curN = N.copy()
@@ -301,35 +300,101 @@ def _bilateral_once(P, N, r, sigma_s, sigma_n):
     """用网格哈希做各向异性加权邻域平均（只取 |Δ| 沿法向小且空间近的点）。
 
     r 是邻域半宽（单位：格）。r=1 时扫 3×3×3 邻域。
+    热路径与 `_NN` 相同：格 key 展平后一次排序，searchsorted 取出邻格内
+    全部点，再整块算权重。包围盒展平码放不进 int64 时退回逐点循环，
+    两种路径的邻域定义一致。
     """
-    cell = max(sigma_s * 1.5, 1e-9)
-    lo = P.min(0) - r * cell
+    P = np.asarray(P, dtype=np.float64)
+    N = np.asarray(N, dtype=np.float64)
+    n = len(P)
+    if n == 0:
+        return np.empty_like(P)
+    cell = max(float(sigma_s) * 1.5, 1e-9)
+    lo = P.min(0) - int(r) * cell
     key = np.floor((P - lo) / cell).astype(np.int64)
+    offs = [(ox, oy, oz)
+            for ox in range(-int(r), int(r) + 1)
+            for oy in range(-int(r), int(r) + 1)
+            for oz in range(-int(r), int(r) + 1)]
+    kmin = key.min(0)
+    kd = key - kmin
+    dims = kd.max(0) + 1
+    prod = int(dims[0]) * int(dims[1]) * int(dims[2])
+    if prod <= 0 or prod >= (1 << 62):
+        return _bilateral_once_loop(P, N, key, offs, sigma_s, sigma_n)
+    code = (kd[:, 0] * int(dims[1]) + kd[:, 1]) * int(dims[2]) + kd[:, 2]
+    order = np.argsort(code, kind="stable")
+    sorted_code = code[order]
+    acc = np.zeros_like(P)
+    wsum = np.zeros(n, dtype=np.float64)
+    inv_s = 1.0 / (2.0 * float(sigma_s) ** 2)
+    inv_n = 1.0 / (2.0 * float(sigma_n) ** 2)
+    occ = int(np.unique(code).size)
+    avg = n / max(occ, 1)
+    chunk = int(min(2048, max(32, 1_500_000 / max(avg * len(offs), 1.0))))
+    dims_i = dims.astype(np.int64)
+    for c0 in range(0, n, chunk):
+        c1 = min(c0 + chunk, n)
+        qk = kd[c0:c1]
+        m = c1 - c0
+        parts_qp = []
+        parts_j = []
+        for dx, dy, dz in offs:
+            nk = qk + np.array((dx, dy, dz), dtype=np.int64)
+            ok = np.all((nk >= 0) & (nk < dims_i), axis=1)
+            ncode = (nk[:, 0] * dims_i[1] + nk[:, 1]) * dims_i[2] + nk[:, 2]
+            ncode = np.where(ok, ncode, np.int64(-1))
+            lo_i = np.searchsorted(sorted_code, ncode, side="left")
+            hi_i = np.searchsorted(sorted_code, ncode, side="right")
+            counts = hi_i - lo_i
+            total = int(counts.sum())
+            if total == 0:
+                continue
+            starts = np.empty(m + 1, dtype=np.int64)
+            starts[0] = 0
+            np.cumsum(counts, out=starts[1:])
+            slot_pos = np.arange(total, dtype=np.int64)
+            slot = np.searchsorted(starts[1:], slot_pos, side="right")
+            parts_qp.append(slot)
+            parts_j.append(order[lo_i[slot] + (slot_pos - starts[slot])])
+        if not parts_qp:
+            continue
+        qp = np.concatenate(parts_qp)
+        jj = np.concatenate(parts_j)
+        dP = P[jj] - P[c0:c1][qp]
+        dist2 = np.einsum("ij,ij->i", dP, dP)
+        dn = np.abs(np.einsum("ij,ij->i", dP, N[c0:c1][qp]))
+        w = np.exp(-dist2 * inv_s) * np.exp(-(dn * dn) * inv_n)
+        np.add.at(acc, c0 + qp, w[:, None] * P[jj])
+        np.add.at(wsum, c0 + qp, w)
+    return acc / np.maximum(wsum, 1e-12)[:, None]
+
+
+def _bilateral_once_loop(P, N, key, offs, sigma_s, sigma_n):
+    """展平码放不进 int64 时的逐点兜底，邻域与向量化路径相同。"""
     from collections import defaultdict
     buckets = defaultdict(list)
     for i, k in enumerate(map(tuple, key)):
         buckets[k].append(i)
-    span = range(-r, r + 1)
-    offs = [(ox, oy, oz) for ox in span for oy in span for oz in span]
     out = np.empty_like(P)
-    wsum = np.empty(len(P))
+    inv_s = 1.0 / (2.0 * float(sigma_s) ** 2)
+    inv_n = 1.0 / (2.0 * float(sigma_n) ** 2)
     for i in range(len(P)):
-        kx, ky, kz = key[i]
+        kx, ky, kz = (int(key[i, 0]), int(key[i, 1]), int(key[i, 2]))
         acc = np.zeros(3)
-        wsum[i] = 0.0
+        wsum = 0.0
         for ox, oy, oz in offs:
             b = buckets.get((kx + ox, ky + oy, kz + oz))
             if not b:
                 continue
             b = np.asarray(b)
             dP = P[b] - P[i]
-            ds = np.exp(-np.sum(dP ** 2, axis=1) / (2 * sigma_s ** 2))
+            ds = np.exp(-np.sum(dP ** 2, axis=1) * inv_s)
             dn = np.abs(dP @ N[i])
-            dn = np.exp(-(dn ** 2) / (2 * sigma_n ** 2))
-            w = ds * dn
+            w = ds * np.exp(-(dn ** 2) * inv_n)
             acc += (w[:, None] * P[b]).sum(0)
-            wsum[i] += w.sum()
-        out[i] = acc / max(wsum[i], 1e-12)
+            wsum += w.sum()
+        out[i] = acc / max(wsum, 1e-12)
     return out
 
 
@@ -912,7 +977,7 @@ SOLVERS = {
 DESCRIPTIONS = {
     "none": "不做处理（噪声基线）",
     "laplacian": "拉普拉斯平滑，λ=0.5×10 轮。经典收缩基线",
-    "bilateral": "迭代双边滤波，空间+法向双权重，特征保持基线（Python 逐点循环，>8000 点会拒绝）",
+    "bilateral": "迭代双边滤波，空间+法向双权重（格哈希向量化，超过 1e5 点拒绝）",
     "pf_ac": "AC + 弱保真项 λ=0.5，ε=2h。λ 调小可见毛细腐蚀（λ=0 时液滴收缩到消失）",
     "pf_ac_fidelity": "AC + 保真项 λ=0.8，ε=2h。核心基线，accuracy/volume 权衡",
     "pf_ac_barrier": "AC + 边缘指示函数屏障（论文①路线），σ=3h, α=2, λ=1.0",

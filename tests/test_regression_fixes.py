@@ -178,6 +178,24 @@ def test_bilateral_runs_and_guard_raises():
         bilateral(P, N, iters=1, max_points=10)
 
 
+def test_bilateral_matches_pointwise_reference():
+    """向量化邻域和逐点循环必须落在同一点上（求和次序只允许舍入差）。"""
+    from pfdenoise.solvers import _bilateral_once, _bilateral_once_loop
+
+    rng = np.random.default_rng(0)
+    P = rng.normal(size=(600, 3))
+    N = rng.normal(size=(600, 3))
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    sigma_s, sigma_n, r = 0.35, 0.4, 1
+    got = _bilateral_once(P, N, r, sigma_s, sigma_n)
+    cell = max(sigma_s * 1.5, 1e-9)
+    key = np.floor((P - (P.min(0) - r * cell)) / cell).astype(np.int64)
+    offs = [(ox, oy, oz) for ox in range(-r, r + 1)
+            for oy in range(-r, r + 1) for oz in range(-r, r + 1)]
+    ref = _bilateral_once_loop(P, N, key, offs, sigma_s, sigma_n)
+    assert np.allclose(got, ref, rtol=1e-5, atol=1e-7)
+
+
 def test_voxelize_long_axis_not_clipped():
     """回归：早先用平均轴长定 h，长轴坐标越界被 clip 压进最后一层体素。"""
     rng = np.random.default_rng(0)

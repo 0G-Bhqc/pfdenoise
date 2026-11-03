@@ -1,0 +1,80 @@
+{
+  "prereg_id": "exp-pfdenoise-005",
+  "created": "2026-11-02T13:10:00Z",
+  "backfilled": true,
+  "supported": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+  ],
+  "refuted": [],
+  "inconclusive": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "chamfer(plane) < chamfer(none)",
+      "metric": "chamfer",
+      "verdict": "SUPPORTED",
+      "observed": "chamfer: plane=0.0316126 vs none=0.0331306",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H2",
+      "statement": "chamfer(plane) < chamfer(laplacian)",
+      "metric": "chamfer",
+      "verdict": "SUPPORTED",
+      "observed": "chamfer: plane=0.0316126 vs laplacian=0.0382595",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H3",
+      "statement": "chamfer(plane) < chamfer(bilateral)",
+      "metric": "chamfer",
+      "verdict": "SUPPORTED",
+      "observed": "chamfer: plane=0.0316126 vs bilateral=0.034164",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H4",
+      "statement": "|radius_drift(plane)| < |radius_drift(none)|",
+      "metric": "radius_drift",
+      "verdict": "SUPPORTED",
+      "observed": "radius_drift: plane=-0.00465716 vs none=0.0527564　（按绝对值比较：0.00465716 vs 0.0527564）",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H5",
+      "statement": "|radius_drift(plane)| < |radius_drift(laplacian)|",
+      "metric": "radius_drift",
+      "verdict": "SUPPORTED",
+      "observed": "radius_drift: plane=-0.00465716 vs laplacian=-0.0603379　（按绝对值比较：0.00465716 vs 0.0603379）",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H6",
+      "statement": "|radius_drift(plane)| < |radius_drift(bilateral)|",
+      "metric": "radius_drift",
+      "verdict": "SUPPORTED",
+      "observed": "radius_drift: plane=-0.00465716 vs bilateral=0.0300093　（按绝对值比较：0.00465716 vs 0.0300093）",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    }
+  ],
+  "notes": [
+    "⚠ 结果时间 `2026-11-02T13:08:50Z` **早于**预注册时间 `2026-11-02T13:10:00Z` —— 这是**事后补注册**。审稿人一眼能看出来，整篇的可信度都要打折。"
+  ]
+}

@@ -98,4 +98,32 @@ uv run python -m pfdenoise matrix \
 | aniso / 11 | 2.193 vs 0.044 | 0.0380 vs 0.0120 | 0.138 vs 0.0120 |
 | aniso / 19 | 2.512 vs 0.032 | 0.0383 vs 0.0122 | 0.139 vs 0.0122 |
 
-在这张矩阵里，拉普拉斯的 Chamfer 稳定地差于不做处理，守恒相场的半径漂移和 Chamfer 也稳定地更差。这仍只覆盖球面、800 点和这两种噪声。不把 6 格计数写成一条新的合并假设，也不扩大到其他形状，直到先核对实现是否把球面抹坏。
+在这张矩阵里，拉普拉斯的 Chamfer 稳定地差于不做处理，守恒相场的半径漂移和 Chamfer 也稳定地更差。这仍只覆盖球面、800 点和这两种噪声。不把 6 格计数写成一条新的合并假设，也不扩大到其他形状。
+
+核对之后的结论：守恒相场在这个基准里会把曲面薄壳演成占满包围盒一半以上的正相，提取又使用正相体素中心，所以 Chamfer 远大于噪声本身。零等值面投影同样离真值更远。它没有在这条基准上打败 `none`。
+
+## 局部平面一步（exp-pfdenoise-005）
+
+`plane` 只沿邻域平面的法向走向高度中位数，步长 `lam=0.2`、邻域 `k=8` 在种子 0 上选定。预注册 `fieldmate/examples/prereg_exp-pfdenoise-005_plane.json` 使用种子 101、202、303，噪声是库里的 `gaussian` 和 `gaussian_hi`，求解器是 `none`、`laplacian`、`bilateral`、`plane`。
+
+```bash
+uv run python -m pfdenoise matrix \
+  --prereg ../fieldmate/examples/prereg_exp-pfdenoise-005_plane.json \
+  --out experiments/exp-pfdenoise-005 \
+  --fieldmate ../fieldmate
+```
+
+6 格的 Chamfer 假设全部 **SUPPORTED**：`plane` 小于 `none`、`laplacian` 和 `bilateral`。半径漂移没有稳定获胜：相对 `none` 是 3 支持 3 推翻，相对 `laplacian` 是 2 支持 4 推翻，相对 `bilateral` 是 3 支持 3 推翻。曲率把这一步带向球心，几乎不动的对照仍可能更接近真实半径。
+
+## 去偏半径（exp-pfdenoise-006）
+
+`restored` 沿用 `plane` 的一步，再把平均半径收到输入点云的 `mean(d) - var(d) / mean(d)`。点数、步长和修正都写在预注册 `fieldmate/examples/prereg_exp-pfdenoise-006_restored.json` 里，确认种子是 707、808、909。
+
+```bash
+uv run python -m pfdenoise matrix \
+  --prereg ../fieldmate/examples/prereg_exp-pfdenoise-006_restored.json \
+  --out experiments/exp-pfdenoise-006 \
+  --fieldmate ../fieldmate
+```
+
+球面、32 万点、`gaussian` 与 `gaussian_hi` 的 6 格上，Chamfer 和半径漂移绝对值都小于 `none`、`laplacian`、`bilateral`，H1–H6 全部 **SUPPORTED**。Chamfer 相对 `none` 的差距约 0.00007–0.00009。这仍只覆盖这张预注册矩阵。

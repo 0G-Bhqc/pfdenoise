@@ -1,0 +1,78 @@
+{
+  "prereg_id": "exp-pfdenoise-006",
+  "created": "2026-11-03T01:52:53Z",
+  "backfilled": false,
+  "supported": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+  ],
+  "refuted": [],
+  "inconclusive": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "chamfer(restored) < chamfer(none)",
+      "metric": "chamfer",
+      "verdict": "SUPPORTED",
+      "observed": "chamfer: restored=0.0139477 vs none=0.0140184",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H2",
+      "statement": "chamfer(restored) < chamfer(laplacian)",
+      "metric": "chamfer",
+      "verdict": "SUPPORTED",
+      "observed": "chamfer: restored=0.0139477 vs laplacian=0.0147996",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H3",
+      "statement": "chamfer(restored) < chamfer(bilateral)",
+      "metric": "chamfer",
+      "verdict": "SUPPORTED",
+      "observed": "chamfer: restored=0.0139477 vs bilateral=0.014068",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H4",
+      "statement": "|radius_drift(restored)| < |radius_drift(none)|",
+      "metric": "radius_drift",
+      "verdict": "SUPPORTED",
+      "observed": "radius_drift: restored=-0.00117144 vs none=0.061529　（按绝对值比较：0.00117144 vs 0.061529）",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H5",
+      "statement": "|radius_drift(restored)| < |radius_drift(laplacian)|",
+      "metric": "radius_drift",
+      "verdict": "SUPPORTED",
+      "observed": "radius_drift: restored=-0.00117144 vs laplacian=0.0512301　（按绝对值比较：0.00117144 vs 0.0512301）",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    },
+    {
+      "id": "H6",
+      "statement": "|radius_drift(restored)| < |radius_drift(bilateral)|",
+      "metric": "radius_drift",
+      "verdict": "SUPPORTED",
+      "observed": "radius_drift: restored=-0.00117144 vs bilateral=-0.142484　（按绝对值比较：0.00117144 vs 0.142484）",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    }
+  ],
+  "notes": []
+}

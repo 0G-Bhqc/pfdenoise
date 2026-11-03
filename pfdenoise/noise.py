@@ -74,7 +74,12 @@ class _NN:
         n = len(self.p)
         if cell is None:
             ext = self.p.max(0) - self.p.min(0)
-            cell = float(np.mean(ext)) / max(6.0, (n ** (1 / 3)) / 2.0)
+            span = float(np.mean(ext))
+            # 体积网格按 n^{1/3} 分，曲面点云的间距按 n^{1/2} 才对。
+            # 取更小的那档：环扩张仍然保证精确最近邻，曲面查询少扫很多空候选。
+            vol = span / max(6.0, (n ** (1.0 / 3.0)) / 2.0)
+            surf = span / max(8.0, n ** 0.5 / 3.0)
+            cell = min(vol, surf)
         self.cell = max(float(cell), 1e-9)
         self.lo = self.p.min(0) - 4 * self.cell
         key = np.floor((self.p - self.lo) / self.cell).astype(np.int64)

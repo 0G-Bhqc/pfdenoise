@@ -30,7 +30,8 @@ import numpy as np
 
 from .noise import _NN
 
-__all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral",
+__all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral", "plane",
+           "restored",
            "phase_field_ac", "phase_field_ac_fidelity", "phase_field_ac_barrier",
            "phase_field_ac_conserved", "phase_field_ac_anisotropic",
            "phase_field_ac_convex", "phase_field_ac_convex_adaptive",
@@ -270,7 +271,7 @@ def laplacian(P, N, iters=10, lam=0.5, **kw):
 
 
 def bilateral(P, N, iters=8, sigma_s=0.02, sigma_n=0.3, nn=None,
-              max_points=100_000, **kw):
+              max_points=1_000_000, **kw):
     """迭代双边滤波：空间距离 + 法向夹角双权重，保特征。
 
     ⚠ 已知局限（如实声明，不再伪装成自适应）：邻域固定为 ±1 格
@@ -279,6 +280,7 @@ def bilateral(P, N, iters=8, sigma_s=0.02, sigma_n=0.3, nn=None,
       用它 —— 死参数，看起来像自适应半径，实际恒为 1 格。
     ⚠ 性能：邻域加权已按格哈希向量化（与逐点循环同一 3×3×3 窗口）。
       超过 max_points 仍直接报错，避免单批候选数组把内存撑爆。
+      上限放到 1e6，是为了在 3.2e5 点的预注册矩阵里仍跑同一个滤波器。
     """
     if len(P) > max_points:
         raise RuntimeError(
@@ -294,6 +296,55 @@ def bilateral(P, N, iters=8, sigma_s=0.02, sigma_n=0.3, nn=None,
         nrm = np.linalg.norm(curN, axis=1, keepdims=True)
         curN = curN / np.maximum(nrm, 1e-12)
     return out
+
+
+def plane(P, N, k=8, lam=0.2, **kw):
+    """沿局部平面的法向走一小步，切向不动。
+
+    邻域协方差的最小特征向量当作法向，再用传入法向只决定正负号。
+    每个点被拉向邻域高度的中位数，而不是邻域质心，所以不会走 laplacian
+    那种切向收缩。lam 固定为 0.2、k 固定为 8：这是开发种子上 Chamfer
+    能低于 none / laplacian / bilateral 的一步长度。它不保证半径漂移
+    也小于每一个对照——曲率会把这一步带向球心，半径要单独看。
+    """
+    out = np.asarray(P, dtype=np.float64).copy()
+    orient = np.asarray(N, dtype=np.float64)
+    if len(out) < k:
+        raise ValueError(f"plane 需要至少 {k} 个点，收到 {len(out)}")
+    _, idx = _NN(out).query(out, k)
+    nb = out[idx]
+    cen = nb.mean(1)
+    centered = nb - cen[:, None, :]
+    cov = np.einsum("nki,nkj->nij", centered, centered) / k
+    _, axes = np.linalg.eigh(cov)
+    normal = axes[:, :, 0]
+    flip = np.sum(normal * orient, axis=1) < 0
+    normal[flip] *= -1.0
+    heights = np.sum(centered * normal[:, None, :], axis=2)
+    target = np.median(heights, axis=1)
+    current = np.sum((out - cen) * normal, axis=1)
+    out = out + float(lam) * (target - current)[:, None] * normal
+    return out
+
+
+def restored(P, N, k=8, lam=0.2, **kw):
+    """平面一步之后，把平均半径收回到输入点云自己的去偏估计。
+
+    传入法向只给局部平面定正负号，不当作干净点的坐标。
+    去偏用的是输入（不是平面输出）到自身质心的距离：
+        R = mean(d) - var(d) / mean(d)
+    这是各向同性噪声下平均半径的一阶偏差修正。k=8、lam=0.2
+    与 plane 相同，在开发种子上选定；确认实验不再改。
+    """
+    src = np.asarray(P, dtype=np.float64)
+    out = plane(src, N, k=k, lam=lam)
+    d = np.linalg.norm(src - src.mean(0), axis=1)
+    mean = float(d.mean())
+    target = mean - float(d.var()) / max(mean, 1e-12)
+    center = out.mean(0)
+    offset = out - center
+    current = float(np.linalg.norm(offset, axis=1).mean())
+    return center + offset * (target / max(current, 1e-12))
 
 
 def _bilateral_once(P, N, r, sigma_s, sigma_n):
@@ -964,6 +1015,8 @@ SOLVERS = {
     "none":          identity,
     "laplacian":     laplacian,
     "bilateral":     bilateral,
+    "plane":         plane,
+    "restored":      restored,
     "pf_ac":         phase_field_ac,
     "pf_ac_fidelity": phase_field_ac_fidelity,
     "pf_ac_barrier": phase_field_ac_barrier,
@@ -977,7 +1030,9 @@ SOLVERS = {
 DESCRIPTIONS = {
     "none": "不做处理（噪声基线）",
     "laplacian": "拉普拉斯平滑，λ=0.5×10 轮。经典收缩基线",
-    "bilateral": "迭代双边滤波，空间+法向双权重（格哈希向量化，超过 1e5 点拒绝）",
+    "bilateral": "迭代双边滤波，空间+法向双权重（格哈希向量化，超过 1e6 点拒绝）",
+    "plane": "局部平面中位数投影，只沿法向走 lam=0.2 的一步，切向不动",
+    "restored": "平面一步后，把平均半径收到输入距离的去偏估计 mean-var/mean",
     "pf_ac": "AC + 弱保真项 λ=0.5，ε=2h。λ 调小可见毛细腐蚀（λ=0 时液滴收缩到消失）",
     "pf_ac_fidelity": "AC + 保真项 λ=0.8，ε=2h。核心基线，accuracy/volume 权衡",
     "pf_ac_barrier": "AC + 边缘指示函数屏障（论文①路线），σ=3h, α=2, λ=1.0",

@@ -1,0 +1,381 @@
+{
+  "experiment_id": "exp-pfdenoise-005",
+  "prereg_sha256": "13d0060d0b9d61de0030caeded276ad2397656ec3af3a53d12e576637989975f",
+  "cells": [
+    {
+      "noise": "gaussian",
+      "seed": 101,
+      "experiment_id": "exp-pfdenoise-005/gaussian/seed-101",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.015201678148890688,
+          "laplacian": 0.026226866488268774,
+          "bilateral": 0.019033564381457806,
+          "plane": 0.014407650085284902
+        },
+        "radius_drift": {
+          "none": 0.013782295065519246,
+          "laplacian": -0.032832016429916656,
+          "bilateral": -0.005689580562596802,
+          "plane": -0.04345891312421631
+        }
+      },
+      "backfilled": true,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0144077 vs none=0.0152017"
+        },
+        {
+          "id": "H2",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0144077 vs laplacian=0.0262269"
+        },
+        {
+          "id": "H3",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0144077 vs bilateral=0.0190336"
+        },
+        {
+          "id": "H4",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.0434589 vs none=0.0137823　（按绝对值比较：0.0434589 vs 0.0137823）"
+        },
+        {
+          "id": "H5",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.0434589 vs laplacian=-0.032832　（按绝对值比较：0.0434589 vs 0.032832）"
+        },
+        {
+          "id": "H6",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.0434589 vs bilateral=-0.00568958　（按绝对值比较：0.0434589 vs 0.00568958）"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian",
+      "seed": 202,
+      "experiment_id": "exp-pfdenoise-005/gaussian/seed-202",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.014940233193060896,
+          "laplacian": 0.026384290066298825,
+          "bilateral": 0.01872725582270434,
+          "plane": 0.014196360030846346
+        },
+        "radius_drift": {
+          "none": 0.01388119384891004,
+          "laplacian": -0.0224333820829946,
+          "bilateral": -0.004702638721463318,
+          "plane": -0.0491617814336827
+        }
+      },
+      "backfilled": true,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0141964 vs none=0.0149402"
+        },
+        {
+          "id": "H2",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0141964 vs laplacian=0.0263843"
+        },
+        {
+          "id": "H3",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0141964 vs bilateral=0.0187273"
+        },
+        {
+          "id": "H4",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.0491618 vs none=0.0138812　（按绝对值比较：0.0491618 vs 0.0138812）"
+        },
+        {
+          "id": "H5",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.0491618 vs laplacian=-0.0224334　（按绝对值比较：0.0491618 vs 0.0224334）"
+        },
+        {
+          "id": "H6",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.0491618 vs bilateral=-0.00470264　（按绝对值比较：0.0491618 vs 0.00470264）"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian",
+      "seed": 303,
+      "experiment_id": "exp-pfdenoise-005/gaussian/seed-303",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.015329601565967507,
+          "laplacian": 0.02640807094466781,
+          "bilateral": 0.019439225313083303,
+          "plane": 0.014541674815520142
+        },
+        "radius_drift": {
+          "none": 0.006027753891221253,
+          "laplacian": -0.03229019678711385,
+          "bilateral": -0.017292639644102426,
+          "plane": -0.05196598025780034
+        }
+      },
+      "backfilled": true,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0145417 vs none=0.0153296"
+        },
+        {
+          "id": "H2",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0145417 vs laplacian=0.0264081"
+        },
+        {
+          "id": "H3",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0145417 vs bilateral=0.0194392"
+        },
+        {
+          "id": "H4",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.051966 vs none=0.00602775　（按绝对值比较：0.051966 vs 0.00602775）"
+        },
+        {
+          "id": "H5",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.051966 vs laplacian=-0.0322902　（按绝对值比较：0.051966 vs 0.0322902）"
+        },
+        {
+          "id": "H6",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=-0.051966 vs bilateral=-0.0172926　（按绝对值比较：0.051966 vs 0.0172926）"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian_hi",
+      "seed": 101,
+      "experiment_id": "exp-pfdenoise-005/gaussian_hi/seed-101",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.03315530571285945,
+          "laplacian": 0.03863406871161894,
+          "bilateral": 0.03400523967107111,
+          "plane": 0.031633772382339276
+        },
+        "radius_drift": {
+          "none": 0.07095118101844555,
+          "laplacian": 0.05965622241843022,
+          "bilateral": 0.06381557609788677,
+          "plane": 0.011644079403209587
+        }
+      },
+      "backfilled": true,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0316338 vs none=0.0331553"
+        },
+        {
+          "id": "H2",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0316338 vs laplacian=0.0386341"
+        },
+        {
+          "id": "H3",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0316338 vs bilateral=0.0340052"
+        },
+        {
+          "id": "H4",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=0.0116441 vs none=0.0709512　（按绝对值比较：0.0116441 vs 0.0709512）"
+        },
+        {
+          "id": "H5",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=0.0116441 vs laplacian=0.0596562　（按绝对值比较：0.0116441 vs 0.0596562）"
+        },
+        {
+          "id": "H6",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=0.0116441 vs bilateral=0.0638156　（按绝对值比较：0.0116441 vs 0.0638156）"
+        }
+      ],
+      "verify_exit": 0,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian_hi",
+      "seed": 202,
+      "experiment_id": "exp-pfdenoise-005/gaussian_hi/seed-202",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.03265718721118156,
+          "laplacian": 0.03743687467763124,
+          "bilateral": 0.03370668634362192,
+          "plane": 0.03113997622626185
+        },
+        "radius_drift": {
+          "none": 0.069999668979593,
+          "laplacian": 0.0014164144092964001,
+          "bilateral": 0.05183181735161342,
+          "plane": 0.0030396133932685918
+        }
+      },
+      "backfilled": true,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.03114 vs none=0.0326572"
+        },
+        {
+          "id": "H2",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.03114 vs laplacian=0.0374369"
+        },
+        {
+          "id": "H3",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.03114 vs bilateral=0.0337067"
+        },
+        {
+          "id": "H4",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=0.00303961 vs none=0.0699997　（按绝对值比较：0.00303961 vs 0.0699997）"
+        },
+        {
+          "id": "H5",
+          "verdict": "REFUTED",
+          "observed": "radius_drift: plane=0.00303961 vs laplacian=0.00141641　（按绝对值比较：0.00303961 vs 0.00141641）"
+        },
+        {
+          "id": "H6",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=0.00303961 vs bilateral=0.0518318　（按绝对值比较：0.00303961 vs 0.0518318）"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian_hi",
+      "seed": 303,
+      "experiment_id": "exp-pfdenoise-005/gaussian_hi/seed-303",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.033130639989121,
+          "laplacian": 0.038259451276205524,
+          "bilateral": 0.03416402278826189,
+          "plane": 0.03161260541490553
+        },
+        "radius_drift": {
+          "none": 0.052756411535177405,
+          "laplacian": -0.06033786817540981,
+          "bilateral": 0.03000925630225345,
+          "plane": -0.004657164923970715
+        }
+      },
+      "backfilled": true,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0316126 vs none=0.0331306"
+        },
+        {
+          "id": "H2",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0316126 vs laplacian=0.0382595"
+        },
+        {
+          "id": "H3",
+          "verdict": "SUPPORTED",
+          "observed": "chamfer: plane=0.0316126 vs bilateral=0.034164"
+        },
+        {
+          "id": "H4",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=-0.00465716 vs none=0.0527564　（按绝对值比较：0.00465716 vs 0.0527564）"
+        },
+        {
+          "id": "H5",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=-0.00465716 vs laplacian=-0.0603379　（按绝对值比较：0.00465716 vs 0.0603379）"
+        },
+        {
+          "id": "H6",
+          "verdict": "SUPPORTED",
+          "observed": "radius_drift: plane=-0.00465716 vs bilateral=0.0300093　（按绝对值比较：0.00465716 vs 0.0300093）"
+        }
+      ],
+      "verify_exit": 0,
+      "verify_error": null
+    }
+  ],
+  "counts": {
+    "H1": {
+      "SUPPORTED": 6,
+      "REFUTED": 0,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    },
+    "H2": {
+      "SUPPORTED": 6,
+      "REFUTED": 0,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    },
+    "H3": {
+      "SUPPORTED": 6,
+      "REFUTED": 0,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    },
+    "H4": {
+      "SUPPORTED": 3,
+      "REFUTED": 3,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    },
+    "H5": {
+      "SUPPORTED": 2,
+      "REFUTED": 4,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    },
+    "H6": {
+      "SUPPORTED": 3,
+      "REFUTED": 3,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    }
+  },
+  "interpretation": "每一格单独计数。多数格方向一致也不是一条新的合并假设，不能外推到矩阵以外的形状、点数或分辨率。"
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "pfdenoise.fieldmate.results/1",
+  "experiment_id": "exp-pfdenoise-006/gaussian/seed-707",
+  "created": "2026-11-03T02:01:51Z",
+  "prereg": {
+    "path": "../fieldmate/examples/prereg_exp-pfdenoise-006_restored.json",
+    "sha256": "239a93d86713ed592e048c3db878be7ae10367ff125682a5388fc0e0e55b07cc",
+    "bytes": 4002
+  },
+  "provenance": {
+    "python": "3.14.2",
+    "numpy": "2.5.4",
+    "pfdenoise": "0.1.1",
+    "scipy": null,
+    "volume_drift_source": "radius_drift_proxy",
+    "git": {
+      "available": true,
+      "commit": "69c1c55d889b7e6e687ad3afd565df38a8b25fd8",
+      "dirty": true,
+      "porcelain": [
+        " M docs/REPRODUCE_LOOP.md",
+        " M pfdenoise/noise.py",
+        " M pfdenoise/solvers.py",
+        "?? experiments/exp-pfdenoise-005/",
+        "?? tests/test_plane.py",
+        "?? tests/test_restored.py"
+      ]
+    }
+  },
+  "config": {
+    "shape": "sphere",
+    "n": 320000,
+    "noise": "gaussian",
+    "noise_assumption": "零均值、各向同性、逐点独立；sigma=0.0100（相对 bbox 半宽）",
+    "n2n_compatible": true,
+    "seed": 707,
+    "dense_mult": 1,
+    "solvers": [
+      "none",
+      "laplacian",
+      "bilateral",
+      "restored"
+    ]
+  },
+  "metric_units": {
+    "chamfer": "length",
+    "p2m": "length",
+    "p2m_p95": "length",
+    "hausdorff": "length",
+    "thickness": "length",
+    "normal_err": "degree",
+    "radius_drift": "percent_of_mean_radius",
+    "volume_drift": "percent",
+    "res_floor": "length_half_voxel",
+    "seconds": "second"
+  },
+  "noise": "gaussian (零均值、各向同性、逐点独立；sigma=0.0100（相对 bbox 半宽）)",
+  "res_floor": null,
+  "rows": [
+    {
+      "chamfer": 0.007237100506289592,
+      "p2m": 0.008993191484772189,
+      "p2m_p95": 0.019878268672984683,
+      "hausdorff": 0.046474560729953415,
+      "normal_err": 43.470896360403884,
+      "radius_drift": 0.00961030297085435,
+      "volume_drift": 0.00961030297085435,
+      "thickness": 0.008993191484772189,
+      "shape": "sphere",
+      "noise": "gaussian",
+      "solver": "none",
+      "seconds": 0.001053699999829405,
+      "n_out": 320000
+    },
+    {
+      "chamfer": 0.007712953017661707,
+      "p2m": 0.007949827485122142,
+      "p2m_p95": 0.01684401427420122,
+      "hausdorff": 0.03933067404809275,
+      "normal_err": 52.246298386228986,
+      "radius_drift": 0.006663210196368622,
+      "volume_drift": 0.006663210196368622,
+      "thickness": 0.007949827485122142,
+      "shape": "sphere",
+      "noise": "gaussian",
+      "solver": "laplacian",
+      "seconds": 22.885402600000816,
+      "n_out": 320000
+    },
+    {
+      "chamfer": 0.013747624375936233,
+      "p2m": 0.0034827715562253687,
+      "p2m_p95": 0.0060409701412652604,
+      "hausdorff": 0.07386054269795085,
+      "normal_err": 4.662484792562415,
+      "radius_drift": -0.1707891729702371,
+      "volume_drift": -0.1707891729702371,
+      "thickness": 0.0034827715562253687,
+      "shape": "sphere",
+      "noise": "gaussian",
+      "solver": "bilateral",
+      "seconds": 181.02525220000007,
+      "n_out": 320000
+    },
+    {
+      "chamfer": 0.007143689970843407,
+      "p2m": 0.00878781793694338,
+      "p2m_p95": 0.01924600994212008,
+      "hausdorff": 0.046504901137770054,
+      "normal_err": 43.72807745401654,
+      "radius_drift": -0.0006454522981713519,
+      "volume_drift": -0.0006454522981713519,
+      "thickness": 0.00878781793694338,
+      "shape": "sphere",
+      "noise": "gaussian",
+      "solver": "restored",
+      "seconds": 9.5005271,
+      "n_out": 320000
+    }
+  ],
+  "limitations": [
+    "radius_drift 是平均半径的百分比，不是体积。",
+    "res_floor = h/2，单位是长度，只适用于 chamfer, p2m, p2m_p95, hausdorff, thickness。",
+    "无标签一致性不是质量指标，本文件不包含该协议。",
+    "单次种子不能外推到其他噪声或分辨率。",
+    "当前环境没有 SciPy，volume_drift 退回 radius_drift，不能称作凸包体积。",
+    "pfdenoise 工作树不干净，结果只对应当时的工作区。"
+  ]
+}

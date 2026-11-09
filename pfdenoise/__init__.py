@@ -35,9 +35,9 @@ for _s in (_sys.stdout, _sys.stderr):
     except Exception:                                # pragma: no cover
         pass
 
-from .shapes import make_shape, SHAPES
-from .noise import (NoiseModel, Gaussian, Protrusion, Outlier, Aniso, Density,
-                    Composite, NOISE_MODELS, make_noise)
+from .shapes import make_shape, SHAPES, VERIFIED_SHAPES
+from .noise import (NoiseModel, Gaussian, Protrusion, Outlier, Aniso, AnisoIndep,
+                    Density, Composite, NOISE_MODELS, make_noise)
 from .solvers import (SOLVERS, DESCRIPTIONS, get_solver,
                       phase_field_ac, phase_field_ac_fidelity,
                       phase_field_ac_conserved, phase_field_ac_anisotropic,
@@ -46,6 +46,7 @@ from .solvers import (SOLVERS, DESCRIPTIONS, get_solver,
 from . import metrics, solvers, noise, shapes, mesh_io
 from .benchmark import (run_benchmark, run_n2n, run_bias_variance,
                         make_table, make_bv_table, DEFAULT_SOLVERS)
+from .protocol import run_main_protocol
 from .mesh_io import (load_point_cloud, save_point_cloud, normalize_cloud, denoise_file,
                       load_ply, save_ply, load_obj, save_obj, load_mat_volume)
 from . import benchmark
@@ -53,15 +54,16 @@ from . import cli
 
 __all__ = [
     "__version__",
-    "make_shape", "SHAPES",
-    "NoiseModel", "Gaussian", "Protrusion", "Outlier", "Aniso", "Density",
+    "make_shape", "SHAPES", "VERIFIED_SHAPES",
+    "NoiseModel", "Gaussian", "Protrusion", "Outlier", "Aniso", "AnisoIndep", "Density",
     "Composite", "NOISE_MODELS", "make_noise",
     "SOLVERS", "DESCRIPTIONS", "get_solver",
     "phase_field_ac", "phase_field_ac_fidelity",
     "phase_field_ac_conserved", "phase_field_ac_anisotropic",
     "phase_field_ac_convex", "phase_field_ac_convex_adaptive",
     "project_to_zero_level",
-    "run_benchmark", "run_n2n", "run_bias_variance", "make_table", "make_bv_table",
+    "run_benchmark", "run_n2n", "run_bias_variance", "run_main_protocol",
+    "make_table", "make_bv_table",
     "DEFAULT_SOLVERS",
     "load_point_cloud", "save_point_cloud", "normalize_cloud", "denoise_file",
     "load_ply", "save_ply", "load_obj", "save_obj", "load_mat_volume",

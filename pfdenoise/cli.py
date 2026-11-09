@@ -13,7 +13,7 @@ from .benchmark import (DEFAULT_SOLVERS, make_table, make_bv_table,
                         run_benchmark, run_n2n, run_bias_variance)
 from .mesh_io import denoise_file
 from .noise import NOISE_MODELS
-from .shapes import SHAPES
+from .shapes import SHAPES, VERIFIED_SHAPES
 from .solvers import DESCRIPTIONS, SOLVERS
 
 
@@ -29,7 +29,20 @@ def cmd_list(args):
     _listing()
 
 
+def _locked_id(args):
+    from .prereg_lock import PreregLockError, resolve_run
+    try:
+        return resolve_run(
+            args.prereg, shape=args.shape, n=args.n, noise=args.noise,
+            seed=args.seed, solvers=list(args.solvers),
+            experiment_id=args.experiment_id,
+        )
+    except PreregLockError as exc:
+        raise SystemExit(str(exc)) from exc
+
+
 def cmd_run(args):
+    experiment_id = _locked_id(args)
     rows = run_benchmark(shape=args.shape, n=args.n, noise=args.noise,
                          seed=args.seed, solver_names=args.solvers,
                          solver_kwargs={s: {} for s in args.solvers},
@@ -48,7 +61,7 @@ def cmd_run(args):
         doc = build_exchange(
             rows, shape=args.shape, n=args.n, noise=args.noise,
             seed=args.seed, solvers=list(args.solvers), dense_mult=args.dense,
-            prereg_path=args.prereg, experiment_id=args.experiment_id,
+            prereg_path=args.prereg, experiment_id=experiment_id,
         )
         validate_exchange(doc)
         dest = Path(args.json)
@@ -94,6 +107,31 @@ def cmd_bv(args):
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(make_bv_table(rows, fmt="csv"))
         print(f"\nCSV 已写入 {args.out}")
+
+
+def cmd_protocol(args):
+    import json
+    from pathlib import Path
+
+    from .protocol import ProtocolError, run_main_protocol
+
+    try:
+        doc = run_main_protocol(
+            shape=args.shape, n=args.n, noise=args.noise, seed=args.seed,
+            solver_names=args.solvers, dense_mult=args.dense,
+            experiment_id=args.experiment_id, prereg_path=args.prereg,
+            verbose=True,
+        )
+    except ProtocolError as exc:
+        raise SystemExit(str(exc)) from exc
+    print()
+    print(make_table(doc["rows"], title=f"主协议 {doc['experiment_id']}"))
+    dest = Path(args.json)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=True) + "\n",
+                    encoding="utf-8")
+    print(f"\n结果 JSON 已写入 {dest}")
+    print(doc["external_baseline"]["limitation"])
 
 
 def cmd_matrix(args):
@@ -173,6 +211,20 @@ def main(argv=None):
                     choices=list(SOLVERS))
     pb.add_argument("--out", default=None, help="额外导出 CSV 到该路径")
     pb.set_defaults(func=cmd_bv)
+
+    pg = sub.add_parser("protocol", help="主协议：只把带噪坐标交给求解器，用解析距离评分")
+    pg.add_argument("--shape", default="sphere", choices=list(VERIFIED_SHAPES))
+    pg.add_argument("--noise", default="gaussian", choices=list(NOISE_MODELS))
+    pg.add_argument("-n", type=int, default=2000)
+    pg.add_argument("--seed", type=int, default=7)
+    pg.add_argument("--dense", type=int, default=4)
+    pg.add_argument("--solvers", nargs="+", default=["none", "plane", "xyz_bilateral"],
+                    choices=list(SOLVERS))
+    pg.add_argument("--json", required=True, help="schema v2 结果路径")
+    pg.add_argument("--prereg", default=None, help="预注册文件。实验 ID 和冻结条件以它为准")
+    pg.add_argument("--experiment-id", default=None,
+                    help="省略时使用预注册 id；没有预注册时默认 exp-pfdenoise-007")
+    pg.set_defaults(func=cmd_protocol)
 
     pm = sub.add_parser("matrix", help="按预注册 matrix 逐格跑基准并汇总")
     pm.add_argument("--prereg", required=True, help="含 matrix 的预注册 JSON")

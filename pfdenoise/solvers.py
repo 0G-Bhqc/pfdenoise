@@ -28,10 +28,11 @@
 
 import numpy as np
 
+from .ipol_external import ipol_bilateral
 from .noise import _NN
 
-__all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral", "plane",
-           "restored",
+__all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral",
+           "xyz_bilateral", "plane", "restored",
            "phase_field_ac", "phase_field_ac_fidelity", "phase_field_ac_barrier",
            "phase_field_ac_conserved", "phase_field_ac_anisotropic",
            "phase_field_ac_convex", "phase_field_ac_convex_adaptive",
@@ -296,6 +297,18 @@ def bilateral(P, N, iters=8, sigma_s=0.02, sigma_n=0.3, nn=None,
         nrm = np.linalg.norm(curN, axis=1, keepdims=True)
         curN = curN / np.maximum(nrm, 1e-12)
     return out
+
+
+def xyz_bilateral(P, N, iters=2, sigma_s=0.04, sigma_n=0.3, **kw):
+    """双边滤波，法向只从输入坐标估计。参数 N 被忽略。
+
+    主协议在没有 CGAL Jet 或 IPOL 可执行文件时，用它做同输入的经典对照。
+    它是库内实现，不代表那些程序已经跑过。
+    """
+    del N
+    from .metrics import estimate_normals
+    est = estimate_normals(np.asarray(P, dtype=np.float64))
+    return bilateral(P, est, iters=iters, sigma_s=sigma_s, sigma_n=sigma_n, **kw)
 
 
 def plane(P, N, k=8, lam=0.2, **kw):
@@ -1015,6 +1028,8 @@ SOLVERS = {
     "none":          identity,
     "laplacian":     laplacian,
     "bilateral":     bilateral,
+    "xyz_bilateral": xyz_bilateral,
+    "ipol_bilateral": ipol_bilateral,
     "plane":         plane,
     "restored":      restored,
     "pf_ac":         phase_field_ac,
@@ -1031,6 +1046,8 @@ DESCRIPTIONS = {
     "none": "不做处理（噪声基线）",
     "laplacian": "拉普拉斯平滑，λ=0.5×10 轮。经典收缩基线",
     "bilateral": "迭代双边滤波，空间+法向双权重（格哈希向量化，超过 1e6 点拒绝）",
+    "xyz_bilateral": "双边滤波，法向由输入坐标估计并忽略传入法向；不是 CGAL 或 IPOL 程序",
+    "ipol_bilateral": "IPOL 2017.179 的外部 bilateralfilter，只收 XYZ；二进制不在则失败",
     "plane": "局部平面中位数投影，只沿法向走 lam=0.2 的一步，切向不动",
     "restored": "平面一步后，把平均半径收到输入距离的去偏估计 mean-var/mean",
     "pf_ac": "AC + 弱保真项 λ=0.5，ε=2h。λ 调小可见毛细腐蚀（λ=0 时液滴收缩到消失）",

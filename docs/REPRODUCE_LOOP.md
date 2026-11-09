@@ -127,3 +127,71 @@ uv run python -m pfdenoise matrix \
 ```
 
 球面、32 万点、`gaussian` 与 `gaussian_hi` 的 6 格上，Chamfer 和半径漂移绝对值都小于 `none`、`laplacian`、`bilateral`，H1–H6 全部 **SUPPORTED**。Chamfer 相对 `none` 的差距约 0.00007–0.00009。这仍只覆盖这张预注册矩阵。
+
+## 历史条件（005 / 006，不要回填）
+
+这两次以及更早的 003 / 004 都走 `run_benchmark`。求解器收到的是干净曲面的法向，不是从带噪坐标估计的法向。结果 JSON 里当时没有写下 `normal_source`；现在再跑旧命令会标成 `oracle`。`p2m` 当时把稀疏真值点的索引用到了密集参考云上，数值等于到稀疏点云的距离。这些文件保持原样。主协议使用新编号 `exp-pfdenoise-007`，schema 是 `pfdenoise.fieldmate.results/2`，拒绝写回 003–006。
+
+工作树当时不干净。高斯噪声的 `sigma` 一直是坐标上的绝对长度；旧说明写成了「相对 bbox 半宽」，代码并没有按包围盒再缩放。
+
+## 主协议（exp-pfdenoise-007）
+
+只使用已核对的几何：`plane`、`sphere`、`torus`、`bilayer`。干净样本到解析曲面的距离是数值噪声。`superquadric` 的采样接受 F≤1，点落在体积内部，主协议拒绝它。`bumpy` 没有解析距离，也拒绝。
+
+求解器只收到带噪坐标，以及由这些坐标估计的法向。计时包含这次估计。评分用无符号解析距离 `p2s`。`p2c` 是到密集采样的点到点距离，索引建在那份采样上。`h/2` 不是 `p2s` 的下界。
+
+`aniso` 仍是空间相关的切向场。逐点独立的各向异性噪声是 `aniso_indep`。
+
+```bash
+uv run python -m pfdenoise protocol \
+  --shape sphere -n 2000 --noise gaussian --seed 7 \
+  --solvers none plane xyz_bilateral \
+  --experiment-id exp-pfdenoise-007 \
+  --json experiments/exp-pfdenoise-007/results.json
+```
+
+`xyz_bilateral` 是库内双边滤波，法向从输入坐标估计。本机没有跑 CGAL Jet，也没有跑 IPOL 的程序。这张表只说明同一份输入上的测量路径，不是候选算子的确认结果。
+
+## 007 归档（2026-11-09，球面，2000 点，高斯，种子 7）
+
+实测位移 RMS 是 0.0175。`sigma=0.01` 的绝对长度对应约 `0.01√3`，`sigma_over_bbox` 是 0.0100。当时没有 SciPy，`volume_drift` 仍是半径代理。工作树不干净。`p2c` 大于到稀疏真值点的 thickness，索引没有再用错。
+
+| 求解器 | p2s | Chamfer |
+|---|---|---|
+| none | 0.0079 | 0.0155 |
+| plane | 0.0067 | 0.0147 |
+| xyz_bilateral | 0.0039 | 0.0227 |
+
+`xyz_bilateral` 的解析距离更小，Chamfer 更大。这里不解释成方法胜负。外部程序没有跑，G0 的「外部基线」还没有完成。
+
+## 预注册绑定（exp-pfdenoise-008）
+
+预注册写在 `fieldmate/examples/prereg_exp-pfdenoise-008_protocol.json`。它重复 007 的输入，用来把结果文件对回预注册，不是一份新的独立样本。省略 `--experiment-id` 时使用预注册里的 id。几何、点数、噪声、种子或求解器与 `reproduce` 不一致时，命令直接停止。
+
+```bash
+uv run python -m pfdenoise protocol \
+  --shape sphere -n 2000 --noise gaussian --seed 7 \
+  --solvers none plane xyz_bilateral \
+  --prereg ../fieldmate/examples/prereg_exp-pfdenoise-008_protocol.json \
+  --json experiments/exp-pfdenoise-008/results.json
+```
+
+严格核验的绑定是 `matched`。H1、H2 支持，H3 推翻，所以核验退出码是 5。退出码 5 表示有假设被推翻，绑定本身已经对齐。工作树仍不干净。
+
+## IPOL 2017.179（exp-pfdenoise-009 / 010）
+
+外部程序是 Digne 与 de Franchis 的 bilateralfilter 1.0，许可 GPL-3.0-or-later，源码包 `https://www.ipol.im/pub/art/2017/179/BilateralFilter.zip`。源码放在 git 忽略的 `third_party/`，不随 pfdenoise 发行。本机没有 cmake，用 `clang++ -O2 -std=c++98` 编译，没有 OpenMP。官方 sample 以 `-R -r 0.04 -n 0.04 -N 1` 重跑后点数同为 30000，与随包结果的 Chamfer 约 0.002，不是逐点相同。
+
+主协议只写不带法向的 XYZ。半径 0.20、法向半径 0.20、1 次迭代，在球面、2000 点、形状种子 0 上选定，因为这个半径保留了全部点并且解析距离低于更大的 0.25。确认使用种子 7。
+
+```bash
+uv run python -m pfdenoise protocol \
+  --shape sphere -n 2000 --noise gaussian --seed 7 \
+  --solvers none ipol_bilateral \
+  --prereg ../fieldmate/examples/prereg_exp-pfdenoise-009_ipol.json \
+  --json experiments/exp-pfdenoise-009/results.json
+```
+
+种子 7 上两点假设都 **SUPPORTED**，严格绑定 `matched`，退出码 0。解析距离 0.00419 对不做处理 0.00795，Chamfer 0.0133 对 0.0155。输出 2000 点。
+
+同一半径直接用到薄双层，不再重选，见 `exp-pfdenoise-010`。跨层率两边都是 0，H1 **SUPPORTED**。这一格的解析距离是 0.0117，高于不做处理的 0.0082；预注册没有把这一点写成假设，所以不把它算成另一条结论。CGAL Jet 仍然没有跑。

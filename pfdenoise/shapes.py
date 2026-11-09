@@ -14,16 +14,45 @@
 
 import numpy as np
 
-__all__ = ["make_shape", "SHAPES"]
+__all__ = ["make_shape", "SHAPES", "VERIFIED_SHAPES", "surface_distance",
+           "source_layer_distance", "superquadric_implicit"]
+
+# 解析夹具的参数。采样和距离必须读同一组数，不能各写一份。
+SPHERE_R = 1.0
+TORUS_R = 1.0
+TORUS_r = 0.38
+PLANE_EXTENT = 1.0
+BILAYER_GAP = 0.1
+BILAYER_EXTENT = 1.0
 
 
-def _sample_sphere(rng, n, R=1.0):
+def _sample_sphere(rng, n, R=SPHERE_R):
     d = rng.normal(size=(n, 3))
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     return d * R, d.copy(), lambda: 4.0 / 3.0 * np.pi * R ** 3
 
 
-def _sample_torus(rng, n, R=1.0, r=0.38):
+def _sample_plane(rng, n, extent=PLANE_EXTENT):
+    """z=0 上的正方形。法向朝 +z。距离是 |z|。"""
+    xy = rng.uniform(-extent, extent, size=(n, 2))
+    P = np.column_stack([xy, np.zeros(n)])
+    N = np.tile(np.array([0.0, 0.0, 1.0]), (n, 1))
+    return P, N, lambda: float("nan")
+
+
+def _sample_bilayer(rng, n, extent=BILAYER_EXTENT, gap=BILAYER_GAP):
+    """两张平行平面，z = ±gap/2。用来检查方法会不会把薄双层并成一张。"""
+    half = gap / 2.0
+    xy = rng.uniform(-extent, extent, size=(n, 2))
+    on_top = np.arange(n) < (n + 1) // 2
+    z = np.where(on_top, half, -half)
+    P = np.column_stack([xy, z])
+    N = np.zeros((n, 3))
+    N[:, 2] = np.where(on_top, 1.0, -1.0)
+    return P, N, lambda: float("nan")
+
+
+def _sample_torus(rng, n, R=TORUS_R, r=TORUS_r):
     # 面积元 dA = R(R + r cos v) dv du —— v 的边缘密度 ∝ (R + r·cos v)，拒绝采样。
     # ⚠ 只对**未接受**的点重采样。早先实现每轮对全部 n 个点重抽 v/w、再要求
     #   keep.all() 才退出 —— 单轮全接受概率 ≈ 0.725^n，n>100 时概率上永不终止
@@ -45,18 +74,25 @@ def _sample_torus(rng, n, R=1.0, r=0.38):
     return P, Nv, lambda: 2 * np.pi ** 2 * R * r ** 2
 
 
+def superquadric_implicit(P, a=1.0, b=0.8, c=0.7, e1=0.6, e2=0.6):
+    """F=1 才在曲面上。F<1 是内部。当前采样接受 F≤1，所以含体积点。"""
+    e1v, e2v = 2.0 / e1, 2.0 / e2
+    X, Y, Z = np.asarray(P, dtype=np.float64).T
+    return (np.abs(X / a) ** e1v + np.abs(Y / b) ** e2v + np.abs(Z / c) ** e2v)
+
+
 def _sample_superquadric(rng, n, a=1.0, b=0.8, c=0.7, e1=0.6, e2=0.6):
     # |x/a|^e1v + |y/b|^e2v + |z/c|^e2v = 1 的椭球型超二次曲面（可调「方-ness」，
     # 用来测试求解器在平坦大面 + 锐利棱边处的行为）。
     # ⚠ 拒绝采样同样只对未接受的点重跑（理由同 _sample_torus 的死循环修复）。
+    # ⚠ 接受条件是 F≤1，采到的是实心体积，不是曲面。主协议在修好之前拒绝它。
     e1v, e2v = 2.0 / e1, 2.0 / e2
     scale = np.array([a, b, c])
     P = np.empty((n, 3))
     pending = np.arange(n)
     while len(pending):
         cand = rng.uniform(-1, 1, (len(pending), 3)) * scale
-        val = (np.abs(cand[:, 0] / a) ** e1v + np.abs(cand[:, 1] / b) ** e2v
-               + np.abs(cand[:, 2] / c) ** e2v)
+        val = superquadric_implicit(cand, a, b, c, e1, e2)
         ok = val <= 1.0
         acc = pending[ok]
         P[acc] = cand[ok]
@@ -107,9 +143,39 @@ def _sample_bumpy(rng, n, R=1.0, amp=0.12, k=7):
 SHAPES = {
     "sphere":  _sample_sphere,
     "torus":   _sample_torus,
+    "plane":   _sample_plane,
+    "bilayer": _sample_bilayer,
     "superquadric": _sample_superquadric,
     "bumpy":   _sample_bumpy,
 }
+
+# 第一轮主协议只用这四个：干净样本到解析曲面的距离是数值噪声。
+VERIFIED_SHAPES = ("plane", "sphere", "torus", "bilayer")
+
+
+def surface_distance(name, P):
+    """无符号解析距离。没有解析式的曲面直接拒绝，不用点云代理冒充。"""
+    P = np.asarray(P, dtype=np.float64)
+    if name == "sphere":
+        return np.abs(np.linalg.norm(P, axis=1) - SPHERE_R)
+    if name == "torus":
+        radial = np.sqrt(P[:, 0] ** 2 + P[:, 1] ** 2)
+        tube = np.sqrt((radial - TORUS_R) ** 2 + P[:, 2] ** 2)
+        return np.abs(tube - TORUS_r)
+    if name == "plane":
+        return np.abs(P[:, 2])
+    if name == "bilayer":
+        half = BILAYER_GAP / 2.0
+        return np.minimum(np.abs(P[:, 2] - half), np.abs(P[:, 2] + half))
+    raise ValueError(f"{name} 没有解析点到面距离，不能当作主协议几何")
+
+
+def source_layer_distance(P, layer, gap=BILAYER_GAP):
+    """到点所属那一层的距离。最近表面距离会把跨层移动记成 0。"""
+    P = np.asarray(P, dtype=np.float64)
+    sign = np.where(np.asarray(layer) > 0, 1.0, -1.0)
+    target = sign * (float(gap) / 2.0)
+    return np.abs(P[:, 2] - target)
 
 
 def make_shape(name="bumpy", n=4000, seed=0):

@@ -1,0 +1,28 @@
+{
+  "role": "development",
+  "decision": "停止扩展稳定性筛选，保留 fixed_quadric。确认种子 7 没有使用。",
+  "score": "q = ||delta_even - delta_odd|| / scale，两组按距离排序，相同距离再按偏移坐标排序",
+  "mis_move_tolerance": 0.0001,
+  "coverage": 0.75,
+  "length_direction": "保留位移更长的点。这个方向在种子 0 上误移动更少，种子 1 和 2 只复核。",
+  "finding": "低分位点的解析距离和误移动率都不如完整二次更新，也不如保留长位移。q 的中位数在误移动点和其余点上几乎一样。",
+  "cells": [
+    {"shape": "plane", "seed": 0, "none": 0.00806, "full": 0.00257, "q75_p2s": 0.00394, "q75_mis": 0.179, "long75_p2s": 0.00266, "long75_mis": 0.120},
+    {"shape": "sphere", "seed": 0, "none": 0.00807, "full": 0.00246, "q75_p2s": 0.00389, "q75_mis": 0.193, "long75_p2s": 0.00259, "long75_mis": 0.113},
+    {"shape": "torus", "seed": 0, "none": 0.00812, "full": 0.00280, "q75_p2s": 0.00413, "q75_mis": 0.194, "long75_p2s": 0.00289, "long75_mis": 0.126},
+    {"shape": "plane", "seed": 1, "none": 0.00797, "full": 0.00247, "q75_p2s": 0.00378, "q75_mis": 0.195, "long75_p2s": 0.00253, "long75_mis": 0.118},
+    {"shape": "sphere", "seed": 1, "none": 0.00799, "full": 0.00252, "q75_p2s": 0.00386, "q75_mis": 0.192, "long75_p2s": 0.00259, "long75_mis": 0.116},
+    {"shape": "torus", "seed": 1, "none": 0.00778, "full": 0.00289, "q75_p2s": 0.00416, "q75_mis": 0.231, "long75_p2s": 0.00299, "long75_mis": 0.172},
+    {"shape": "plane", "seed": 2, "none": 0.00802, "full": 0.00242, "q75_p2s": 0.00396, "q75_mis": 0.173, "long75_p2s": 0.00251, "long75_mis": 0.107},
+    {"shape": "sphere", "seed": 2, "none": 0.00795, "full": 0.00253, "q75_p2s": 0.00389, "q75_mis": 0.199, "long75_p2s": 0.00262, "long75_mis": 0.131},
+    {"shape": "torus", "seed": 2, "none": 0.00820, "full": 0.00292, "q75_p2s": 0.00419, "q75_mis": 0.207, "long75_p2s": 0.00299, "long75_mis": 0.143}
+  ],
+  "bilayer_seed0": {
+    "p2s_none": 0.00806,
+    "p2s_full": 0.03784,
+    "index_sheet_change": 0.4675,
+    "low_q_sheet_change": 0.375,
+    "high_q_sheet_change": 0.56,
+    "note": "点序保持，所以用干净点下标对来源层。低分和高分的解析距离都约 0.038。"
+  }
+}

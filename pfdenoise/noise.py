@@ -22,8 +22,8 @@
 import numpy as np
 
 __all__ = ["NoiseModel", "Gaussian", "Protrusion", "Outlier",
-           "Aniso", "AnisoIndep", "Density", "Composite", "NOISE_MODELS",
-           "make_noise", "displacement_rms"]
+           "Aniso", "AnisoIndep", "Density", "DensityJump", "Composite",
+           "NOISE_MODELS", "make_noise", "displacement_rms"]
 
 
 # 网格哈希最近邻：确定性、无外部依赖、全向量化，对 1e4 量级点云足够快。
@@ -260,6 +260,8 @@ class NoiseModel:
 
     name = "base"
     n2n_compatible = True
+    # 输出与输入逐点对齐时，才能按原下标读来源层。丢点的模型要关掉。
+    preserves_index = True
 
     def apply(self, P, N, rng, nn=None):           # pragma: no cover - 抽象
         raise NotImplementedError
@@ -459,6 +461,7 @@ class Density(NoiseModel):
     """
     name = "density"
     n2n_compatible = False
+    preserves_index = False
 
     def __init__(self, ratio=0.25, seed=0):
         self.ratio = float(ratio)
@@ -474,6 +477,37 @@ class Density(NoiseModel):
         n_out = int(len(P) * self.ratio)
         drop = rng.choice(len(P), n_out, replace=False)
         keep = np.setdiff1d(np.arange(len(P)), drop)
+        return P[keep]
+
+
+class DensityJump(NoiseModel):
+    """一侧变稀：坐标保持原样，只在 x 不低于中位数的那一半里丢点。
+
+    与 Density 的均匀丢弃分开。这里要看采样密度突然变化时，拟合会不会把
+    本来就在曲面上的点推离曲面。输出是原顺序的子集，下标不再对应完整样本。
+    """
+
+    name = "density_jump"
+    n2n_compatible = False
+    preserves_index = False
+
+    def __init__(self, drop=0.5):
+        self.drop = float(drop)
+
+    def assumption_text(self):
+        return (f"坐标不移动；x 不低于中位数的一侧丢弃比例 {self.drop:.2f}，"
+                f"另一侧保留。点数减少，下标不再对应干净样本 -> "
+                f"解析距离仍可算，点级配对和来源层下标不可用")
+
+    def apply(self, P, N, rng=None, nn=None):
+        if rng is None:
+            rng = np.random.default_rng()
+        P = np.asarray(P, dtype=np.float64)
+        side = np.flatnonzero(P[:, 0] >= np.median(P[:, 0]))
+        n_drop = int(round(len(side) * self.drop))
+        drop = (rng.choice(side, n_drop, replace=False) if n_drop
+                else np.array([], dtype=int))
+        keep = np.setdiff1d(np.arange(len(P)), drop, assume_unique=True)
         return P[keep]
 
 
@@ -504,6 +538,7 @@ NOISE_MODELS = {
     "aniso":     lambda: Aniso(0.002, 0.015),
     "aniso_indep": lambda: AnisoIndep(0.01, 0.02),
     "density":   lambda: Density(0.25),
+    "density_jump": lambda: DensityJump(0.5),
     "realistic": lambda: Composite(Gaussian(0.008), Protrusion(0.04, 0.015),
                                    Outlier(0.01, 0.10)),
 }

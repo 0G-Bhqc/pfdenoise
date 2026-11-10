@@ -32,6 +32,9 @@ METRIC_UNITS = {
     "chamfer": "length",
     "p2s": "analytic_unsigned_length",
     "p2s_p95": "analytic_unsigned_length",
+    "source_layer_p2s": "analytic_unsigned_length",
+    "source_layer_cross_rate": "fraction",
+    "cross_layer_rate": "fraction",
     "p2c": "point_to_cloud_length",
     "p2c_p95": "point_to_cloud_length",
     "p2m": "point_to_cloud_length",
@@ -125,11 +128,12 @@ def _jsonify(value: Any) -> Any:
     return value
 
 
-def _prereg_record(path: str | Path | None) -> dict[str, Any] | None:
+def _prereg_record(path: str | Path | None, raw: bytes | None = None) -> dict[str, Any] | None:
     if not path:
         return None
     p = Path(path)
-    raw = p.read_bytes()
+    if raw is None:
+        raw = p.read_bytes()
     return {
         "path": str(p),
         "sha256": hashlib.sha256(raw).hexdigest(),
@@ -155,7 +159,7 @@ def build_exchange(rows: list[dict[str, Any]], *, shape: str, n: int,
                    dense_mult: int = 4, prereg_path: str | Path | None = None,
                    experiment_id: str | None = None, created: str | None = None,
                    provenance_info: dict[str, Any] | None = None,
-                   schema: str = SCHEMA) -> dict[str, Any]:
+                   schema: str = SCHEMA, prereg_bytes: bytes | None = None) -> dict[str, Any]:
     """把基准行包成一份可追溯、可被 FieldMate 直接读取的结果。"""
     model = make_noise(noise)
     info = provenance_info if provenance_info is not None else provenance()
@@ -188,7 +192,7 @@ def build_exchange(rows: list[dict[str, Any]], *, shape: str, n: int,
         "schema": schema,
         "experiment_id": experiment_id or f"{shape}-{noise}-n{n}-seed{seed}",
         "created": stamp,
-        "prereg": _prereg_record(prereg_path),
+        "prereg": _prereg_record(prereg_path, prereg_bytes),
         "provenance": info,
         "config": {
             "shape": shape,

@@ -37,7 +37,7 @@ for _s in (_sys.stdout, _sys.stderr):
 
 from .shapes import make_shape, SHAPES, VERIFIED_SHAPES
 from .noise import (NoiseModel, Gaussian, Protrusion, Outlier, Aniso, AnisoIndep,
-                    Density, Composite, NOISE_MODELS, make_noise)
+                    Density, DensityJump, Composite, NOISE_MODELS, make_noise)
 from .solvers import (SOLVERS, DESCRIPTIONS, get_solver,
                       phase_field_ac, phase_field_ac_fidelity,
                       phase_field_ac_conserved, phase_field_ac_anisotropic,
@@ -56,6 +56,7 @@ __all__ = [
     "__version__",
     "make_shape", "SHAPES", "VERIFIED_SHAPES",
     "NoiseModel", "Gaussian", "Protrusion", "Outlier", "Aniso", "AnisoIndep", "Density",
+    "DensityJump",
     "Composite", "NOISE_MODELS", "make_noise",
     "SOLVERS", "DESCRIPTIONS", "get_solver",
     "phase_field_ac", "phase_field_ac_fidelity",

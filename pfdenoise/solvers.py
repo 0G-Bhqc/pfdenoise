@@ -30,6 +30,7 @@ import numpy as np
 
 from .ipol_external import ipol_bilateral
 from .noise import _NN
+from .quadric import fixed_plane, fixed_quadric
 
 __all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral",
            "xyz_bilateral", "plane", "restored",
@@ -1030,6 +1031,8 @@ SOLVERS = {
     "bilateral":     bilateral,
     "xyz_bilateral": xyz_bilateral,
     "ipol_bilateral": ipol_bilateral,
+    "fixed_plane":   fixed_plane,
+    "fixed_quadric": fixed_quadric,
     "plane":         plane,
     "restored":      restored,
     "pf_ac":         phase_field_ac,
@@ -1048,6 +1051,8 @@ DESCRIPTIONS = {
     "bilateral": "迭代双边滤波，空间+法向双权重（格哈希向量化，超过 1e6 点拒绝）",
     "xyz_bilateral": "双边滤波，法向由输入坐标估计并忽略传入法向；不是 CGAL 或 IPOL 程序",
     "ipol_bilateral": "IPOL 2017.179 的外部 bilateralfilter，只收 XYZ；二进制不在则失败",
+    "fixed_plane": "一次 kNN 平面拟合，位移限幅后沿图法向更新；忽略传入法向",
+    "fixed_quadric": "一次 kNN 二次拟合，与 fixed_plane 共用近邻、权重和限幅",
     "plane": "局部平面中位数投影，只沿法向走 lam=0.2 的一步，切向不动",
     "restored": "平面一步后，把平均半径收到输入距离的去偏估计 mean-var/mean",
     "pf_ac": "AC + 弱保真项 λ=0.5，ε=2h。λ 调小可见毛细腐蚀（λ=0 时液滴收缩到消失）",

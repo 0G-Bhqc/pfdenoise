@@ -6,15 +6,28 @@ import json
 from pathlib import Path
 from typing import Any
 
-FROZEN_KEYS = ("shape", "n", "noise", "seed", "solvers")
+FROZEN_KEYS = ("shape", "n", "noise", "seed", "solvers", "dense_mult", "solver_kwargs")
 
 
 class PreregLockError(ValueError):
     """运行条件和预注册不一致。此时不写结果，也不出科学判定。"""
 
 
-def read_prereg(path: str | Path) -> dict[str, Any]:
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+def prereg_snapshot(path: str | Path | None) -> bytes | None:
+    if not path:
+        return None
+    try:
+        return Path(path).read_bytes()
+    except OSError as exc:
+        raise PreregLockError(f"无法读取预注册：{exc}") from exc
+
+
+def read_prereg(path: str | Path, raw: bytes | None = None) -> dict[str, Any]:
+    try:
+        data = raw if raw is not None else Path(path).read_bytes()
+        doc = json.loads(data.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PreregLockError(f"无法读取预注册：{exc}") from exc
     if not isinstance(doc, dict):
         raise PreregLockError("预注册不是 JSON 对象")
     return doc
@@ -31,26 +44,25 @@ def lock_problems(declared: dict[str, Any], actual: dict[str, Any]) -> list[str]
     problems = []
     for key, want in declared.items():
         got = actual[key]
-        if key == "solvers":
-            if [str(item) for item in want] != [str(item) for item in got]:
-                problems.append(f"求解器：预注册 {list(want)}，本次 {list(got)}")
-        elif key in ("n", "seed"):
-            if int(want) != int(got):
-                problems.append(f"{key}：预注册 {want}，本次 {got}")
-        elif str(want) != str(got):
-            problems.append(f"{key}：预注册 {want}，本次 {got}")
+        if type(want) is not type(got) or want != got:
+            problems.append(f"{key}：预注册 {want!r}，本次 {got!r}")
     return problems
 
 
 def resolve_run(prereg_path: str | Path | None, *, shape: str, n: int, noise: str,
-                seed: int, solvers: list[str], experiment_id: str | None) -> str | None:
+                seed: int, solvers: list[str], experiment_id: str | None,
+                dense_mult: int = 4, solver_kwargs: dict[str, Any] | None = None,
+                prereg_bytes: bytes | None = None,
+                ) -> str | None:
     """没有预注册时原样返回实验 ID。有预注册时，ID 以文件里的为准。"""
     if not prereg_path:
         return experiment_id
-    doc = read_prereg(prereg_path)
+    doc = read_prereg(prereg_path, prereg_bytes)
     actual = {
         "shape": shape, "n": int(n), "noise": noise, "seed": int(seed),
         "solvers": list(solvers),
+        "dense_mult": dense_mult,
+        "solver_kwargs": solver_kwargs or {},
     }
     problems = lock_problems(locked_config(doc), actual)
     if problems:

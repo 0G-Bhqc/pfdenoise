@@ -1,6 +1,7 @@
 """命令行入口：python -m pfdenoise <子命令>"""
 
 import argparse
+import json
 import sys
 
 for _stream in (sys.stdout, sys.stderr):
@@ -29,20 +30,22 @@ def cmd_list(args):
     _listing()
 
 
-def _locked_id(args):
-    from .prereg_lock import PreregLockError, resolve_run
+def _locked_prereg(args):
+    from .prereg_lock import PreregLockError, prereg_snapshot, resolve_run
     try:
-        return resolve_run(
+        raw = prereg_snapshot(args.prereg)
+        experiment_id = resolve_run(
             args.prereg, shape=args.shape, n=args.n, noise=args.noise,
             seed=args.seed, solvers=list(args.solvers),
-            experiment_id=args.experiment_id,
+            experiment_id=args.experiment_id, dense_mult=args.dense, prereg_bytes=raw,
         )
     except PreregLockError as exc:
         raise SystemExit(str(exc)) from exc
+    return experiment_id, raw
 
 
 def cmd_run(args):
-    experiment_id = _locked_id(args)
+    experiment_id, prereg_bytes = _locked_prereg(args)
     rows = run_benchmark(shape=args.shape, n=args.n, noise=args.noise,
                          seed=args.seed, solver_names=args.solvers,
                          solver_kwargs={s: {} for s in args.solvers},
@@ -62,6 +65,7 @@ def cmd_run(args):
             rows, shape=args.shape, n=args.n, noise=args.noise,
             seed=args.seed, solvers=list(args.solvers), dense_mult=args.dense,
             prereg_path=args.prereg, experiment_id=experiment_id,
+            prereg_bytes=prereg_bytes,
         )
         validate_exchange(doc)
         dest = Path(args.json)
@@ -132,6 +136,20 @@ def cmd_protocol(args):
                     encoding="utf-8")
     print(f"\n结果 JSON 已写入 {dest}")
     print(doc["external_baseline"]["limitation"])
+
+
+def cmd_confirm(args):
+    from .confirm_lock import ConfirmRefused, load_protocol, refusal_reasons
+    try:
+        doc = load_protocol(args.prereg)
+    except (OSError, json.JSONDecodeError, ConfirmRefused) as exc:
+        raise SystemExit(str(exc)) from exc
+    reasons = refusal_reasons(doc)
+    if reasons:
+        print("；".join(reasons) + "。不采样，不写结果。")
+    else:
+        print("冻结条件已经齐备。这条命令仍不执行确认，避免未另行登记就消耗唯一一次确认。")
+    raise SystemExit(2)
 
 
 def cmd_matrix(args):
@@ -225,6 +243,10 @@ def main(argv=None):
     pg.add_argument("--experiment-id", default=None,
                     help="省略时使用预注册 id；没有预注册时默认 exp-pfdenoise-007")
     pg.set_defaults(func=cmd_protocol)
+
+    pc = sub.add_parser("confirm", help="检查固定二次拟合的独立确认协议，不运行确认")
+    pc.add_argument("--prereg", required=True, help="exp-pfdenoise-023 的预注册")
+    pc.set_defaults(func=cmd_confirm)
 
     pm = sub.add_parser("matrix", help="按预注册 matrix 逐格跑基准并汇总")
     pm.add_argument("--prereg", required=True, help="含 matrix 的预注册 JSON")

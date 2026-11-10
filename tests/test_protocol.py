@@ -196,6 +196,36 @@ def test_prereg_supplies_the_experiment_id_and_rejects_a_different_shape(tmp_pat
         )
 
 
+def test_protocol_rejects_changed_scoring_and_solver_options(tmp_path):
+    path = tmp_path / "prereg.json"
+    path.write_text(json.dumps({
+        "id": "locked",
+        "reproduce": {"dense_mult": 2, "solver_kwargs": {"none": {}}},
+    }), encoding="utf-8")
+    with pytest.raises(ProtocolError, match="dense_mult"):
+        run_main_protocol(n=40, solver_names=["none"], prereg_path=path, verbose=False)
+    with pytest.raises(ProtocolError, match="solver_kwargs"):
+        run_main_protocol(n=40, solver_names=["none"], dense_mult=2,
+                          prereg_path=path, verbose=False)
+
+
+def test_protocol_binds_preregistration_bytes_read_before_execution(tmp_path):
+    import hashlib
+
+    path = tmp_path / "prereg.json"
+    initial = b'{"id":"locked","reproduce":{"solvers":["spy"]}}'
+    path.write_bytes(initial)
+
+    def spy(points, normals):
+        path.write_bytes(initial + b"\n")
+        return points
+
+    doc = run_main_protocol(n=40, solver_names=["spy"], solver_overrides={"spy": spy},
+                            prereg_path=path, verbose=False)
+    assert doc["prereg"]["sha256"] == hashlib.sha256(initial).hexdigest()
+    assert doc["prereg"]["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def test_missing_ipol_binary_is_an_error(monkeypatch):
     monkeypatch.setenv("PF_IPOL_BILATERAL", "/no/such/bilateralfilter")
     from pfdenoise.ipol_external import ipol_bilateral
@@ -219,6 +249,44 @@ def test_crossed_bilayer_keeps_source_distance():
     moved[layer > 0, 2] = -0.05
     assert surface_distance("bilayer", moved)[layer > 0].max() == pytest.approx(0.0)
     assert source_layer_distance(moved, layer)[layer > 0].min() == pytest.approx(0.1)
+
+
+def test_protocol_keeps_original_layer_for_point_aligned_solver():
+    obs = prepare_observation("bilayer", 300, "gaussian_hi", 7, dense_mult=1)
+    layer = np.where(obs["P_ref"][:, 2] > 0, 1, -1)
+    crossed = np.mean(np.where(obs["Pn"][:, 2] >= 0, 1, -1) != layer)
+    assert crossed > 0
+    row = run_main_protocol(shape="bilayer", n=300, noise="gaussian_hi", seed=7,
+                            solver_names=["none"], dense_mult=1, verbose=False)["rows"][0]
+    assert row["source_layer_cross_rate"] == pytest.approx(crossed)
+    assert row["source_layer_p2s"] > row["p2s"]
+
+
+def test_density_jump_thins_one_side_and_keeps_coordinates():
+    P, N, _, _ = make_shape("sphere", 400, seed=1)
+    model = make_noise("density_jump")
+    out = model.apply(P, N, np.random.default_rng(3))
+    again = model.apply(P, N, np.random.default_rng(3))
+    assert model.preserves_index is False
+    assert np.array_equal(out, again)
+    keys = lambda Q: set(map(tuple, np.round(Q, 10)))
+    low = P[:, 0] < np.median(P[:, 0])
+    assert keys(P[low]) <= keys(out)
+    assert keys(out) < keys(P)
+
+
+def test_unaligned_noise_omits_source_layer_metrics():
+    doc = run_main_protocol(
+        shape="bilayer", n=80, noise="density_jump", seed=1,
+        solver_names=["none"], verbose=False,
+    )
+    row = doc["rows"][0]
+    assert np.isfinite(row["p2s"])
+    assert row["index_aligned"] is False
+    assert "source_layer_cross_rate" not in row
+    assert doc["noise_record"]["index_aligned"] is False
+    assert doc["noise_record"]["displacement_rms"] is None
+    assert doc["noise_record"]["n_noisy"] < 80
 
 
 def test_oracle_benchmark_is_labeled():

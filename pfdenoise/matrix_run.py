@@ -213,6 +213,7 @@ def run_matrix(prereg_path: str | Path, out_dir: str | Path, *,
             rows, shape=spec["shape"], n=spec["n"], noise=cell["noise"],
             seed=cell["seed"], solvers=list(spec["solvers"]),
             dense_mult=spec["dense_mult"], prereg_path=prereg_path,
+            prereg_bytes=raw,
             experiment_id=cell["experiment_id"],
         )
         validate_exchange(doc)

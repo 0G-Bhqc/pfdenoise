@@ -17,10 +17,11 @@ from .exchange import SCHEMA_V2, build_exchange, validate_exchange
 from .ipol_external import status as ipol_status
 from .metrics import cross_layer_rate, estimate_normals, evaluate
 from .noise import _NN, displacement_rms, make_noise
-from .shapes import VERIFIED_SHAPES, make_shape, surface_distance
+from .shapes import VERIFIED_SHAPES, make_shape, source_layer_distance, surface_distance
 from .solvers import get_solver
 
 PROTOCOL = "pfdenoise.main/1"
+_INDEX_ALIGNED = frozenset({"none", "plane", "xyz_bilateral", "fixed_plane", "fixed_quadric"})
 HISTORICAL_EXPERIMENT_IDS = frozenset({
     "exp-pfdenoise-003",
     "exp-pfdenoise-004",
@@ -61,7 +62,6 @@ def _noise_record(model, scale: float, clean: np.ndarray, noisy: np.ndarray) -> 
         "n2n_compatible": bool(model.n2n_compatible),
         "sigma_unit": "absolute_coordinate_length",
         "bbox_half_width": float(scale),
-        "displacement_rms": displacement_rms(clean, noisy),
         "clean_sha256": _sha256_points(clean),
         "noisy_sha256": _sha256_points(noisy),
     }
@@ -71,6 +71,14 @@ def _noise_record(model, scale: float, clean: np.ndarray, noisy: np.ndarray) -> 
     if hasattr(model, "sigma_n"):
         rec["sigma_n"] = float(model.sigma_n)
         rec["sigma_t"] = float(model.sigma_t)
+    aligned = (clean.shape == noisy.shape
+               and bool(getattr(model, "preserves_index", True)))
+    rec["index_aligned"] = aligned
+    rec["n_noisy"] = int(len(noisy))
+    if aligned:
+        rec["displacement_rms"] = displacement_rms(clean, noisy)
+    else:
+        rec["displacement_rms"] = None
     return rec
 
 
@@ -112,12 +120,14 @@ def run_main_protocol(shape: str = "sphere", n: int = 2000, noise: str = "gaussi
                       solver_overrides: dict[str, Callable] | None = None,
                       verbose: bool = True) -> dict[str, Any]:
     """跑一格主协议并返回 schema v2 文档。不写历史实验编号。"""
-    from .prereg_lock import PreregLockError, resolve_run
+    from .prereg_lock import PreregLockError, prereg_snapshot, resolve_run
     solver_names = list(solver_names or ["none", "plane", "xyz_bilateral"])
     try:
+        prereg_bytes = prereg_snapshot(prereg_path)
         experiment_id = resolve_run(
             prereg_path, shape=shape, n=n, noise=noise, seed=seed,
-            solvers=solver_names, experiment_id=experiment_id,
+            solvers=solver_names, experiment_id=experiment_id, dense_mult=dense_mult,
+            solver_kwargs=solver_kwargs, prereg_bytes=prereg_bytes,
         )
     except PreregLockError as exc:
         raise ProtocolError(str(exc)) from exc
@@ -165,6 +175,17 @@ def run_main_protocol(shape: str = "sphere", n: int = 2000, noise: str = "gaussi
         if shape == "bilayer":
             layer = np.where(obs["P_ref"][:, 2] > 0, 1, -1)
             metrics["cross_layer_rate"] = cross_layer_rate(P_est, Pn, layer)
+            index_aligned = (
+                name in _INDEX_ALIGNED
+                and not (solver_overrides and name in solver_overrides)
+                and len(P_est) == len(layer)
+                and bool(obs["noise_record"].get("index_aligned"))
+            )
+            metrics["index_aligned"] = index_aligned
+            if index_aligned:
+                nearest_layer = np.where(P_est[:, 2] >= 0, 1, -1)
+                metrics["source_layer_cross_rate"] = float(np.mean(nearest_layer != layer))
+                metrics["source_layer_p2s"] = float(source_layer_distance(P_est, layer).mean())
         rows.append(metrics)
         if verbose:
             print(f"  {name:<18} P2S={metrics['p2s']:.4f}  CD={metrics['chamfer']:.4f}  "
@@ -185,7 +206,7 @@ def run_main_protocol(shape: str = "sphere", n: int = 2000, noise: str = "gaussi
     doc = build_exchange(
         rows, shape=shape, n=n, noise=noise, seed=seed, solvers=solver_names,
         dense_mult=dense_mult, experiment_id=experiment_id,
-        prereg_path=prereg_path, schema=SCHEMA_V2,
+        prereg_path=prereg_path, schema=SCHEMA_V2, prereg_bytes=prereg_bytes,
     )
     doc["protocol"] = PROTOCOL
     doc["config"].update({

@@ -315,6 +315,8 @@ pytest
 ruff check .
 ```
 
+2026-11-12 使用本地 Python 3.12 运行 `pytest -q -p no:cacheprovider`，227 项通过、1 项跳过。该结果覆盖当时的代码与测试，固定二次算子的独立网格确认仍在进行，详见下方实验算子说明和[确认台账](docs/confirm-object-ledger.md)。
+
 ## License
 
 MIT，见 [LICENSE](LICENSE)。

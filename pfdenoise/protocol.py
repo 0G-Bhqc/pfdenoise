@@ -127,13 +127,16 @@ def run_main_protocol(shape: str = "sphere", n: int = 2000, noise: str = "gaussi
         experiment_id = resolve_run(
             prereg_path, shape=shape, n=n, noise=noise, seed=seed,
             solvers=solver_names, experiment_id=experiment_id, dense_mult=dense_mult,
-            solver_kwargs=solver_kwargs, prereg_bytes=prereg_bytes,
+            solver_kwargs=solver_kwargs, prereg_bytes=prereg_bytes, allow_main_matrix=True,
         )
     except PreregLockError as exc:
         raise ProtocolError(str(exc)) from exc
     if not experiment_id:
         experiment_id = "exp-pfdenoise-007"
-    if experiment_id in HISTORICAL_EXPERIMENT_IDS:
+    if experiment_id == "exp-pfdenoise-023" or experiment_id.startswith("exp-pfdenoise-023/"):
+        raise ProtocolError("023 独立确认尚未接入对象证据与执行器，不能通过主协议运行")
+    if any(experiment_id == historical or experiment_id.startswith(historical + "/")
+           for historical in HISTORICAL_EXPERIMENT_IDS):
         raise ProtocolError(
             f"{experiment_id} 是历史归档。主协议不能写回这些编号。"
         )

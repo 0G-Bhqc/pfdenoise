@@ -1,0 +1,136 @@
+{
+  "schema": "pfdenoise.mesh-development/1",
+  "role": "development only",
+  "input_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "input_format": ".ply",
+  "vertices": 881,
+  "faces": 1288,
+  "zero_area_faces": 0,
+  "normalization": {
+    "origin": [
+      -0.00409988,
+      0.117127,
+      0.00802295
+    ],
+    "bbox_diagonal": 0.02866637050635116
+  },
+  "sampling": "area-weighted triangle, uniform barycentric; zero-area faces have zero weight",
+  "n": 2000,
+  "seed": 20261111,
+  "noise": "gaussian",
+  "noise_seed": 20261112,
+  "sigma_normalized": 0.01,
+  "clean_sha256": "d7acda17ea2b59c43ddb004b2b934372dc8f9481b0e0e0f67481e70674a08530",
+  "noisy_sha256": "5956a5155f8760f5a039ac00ee7181691a9c4792decf29f54e0008e0a203e10a",
+  "normal_source": "estimated_from_noisy_coordinates",
+  "normal_estimation_seconds": 0.019723749999684514,
+  "distance": "unsigned_point_to_triangle",
+  "distance_backend": "tree",
+  "external_baseline": {
+    "name": "ipol_2017_179_bilateral",
+    "present": true,
+    "path": "/Users/guojihui/Library/CloudStorage/GoogleDrive-bhqc20@gmail.com/\u6211\u7684\u4e91\u7aef\u786c\u76d8/GitHub/pfdenoise/third_party/ipol-2017.179/BilateralFilter/build-bilateralfilter",
+    "version": "1.0",
+    "license": "GPL-3.0-or-later",
+    "source": "https://www.ipol.im/pub/art/2017/179/BilateralFilter.zip",
+    "citation": "Digne and de Franchis, IPOL 2017, https://doi.org/10.5201/ipol.2017.179",
+    "build": "clang++ -O2 -std=c++98\uff0c\u6ca1\u6709 OpenMP\uff0c\u6ca1\u6709 -Werror\u3002\u672c\u673a\u6ca1\u6709 cmake\u3002",
+    "parameters": {
+      "radius": 0.2,
+      "normal_radius": 0.2,
+      "iterations": 1,
+      "oriented": false,
+      "parallel": false
+    },
+    "sample_check": "\u7528\u5b98\u65b9 sample \u548c -R -r 0.04 -n 0.04 -N 1 \u91cd\u8dd1\uff0c\u70b9\u6570\u540c\u4e3a 30000\uff0c\u4e0e\u968f\u5305 sphere_denoised.txt \u7684 Chamfer \u7ea6 0.002\uff0c\u6700\u5927\u7ea6 0.024\u3002\u4e0d\u628a\u8fd9\u6b21\u6784\u5efa\u8bf4\u6210\u4e0e\u4f5c\u8005\u968f\u5305\u7ed3\u679c\u9010\u70b9\u76f8\u540c\u3002",
+    "limitation": "\u539f\u7a0b\u5e8f\u5728\u90bb\u5c45\u5c11\u4e8e 5 \u65f6\u4e0d\u5199\u51fa\u8be5\u70b9\uff0c\u5e76\u4e14\u6309\u516b\u53c9\u6811\u987a\u5e8f\u8f93\u51fa\u3002\u8bc4\u5206\u628a\u8f93\u51fa\u5f53\u4f5c\u70b9\u96c6\u3002\u8de8\u5c42\u7387\u7528\u6765\u6e90\u70b9\u7684\u6700\u8fd1\u5e26\u566a\u70b9\u7ee7\u627f\u5c42\u53f7\u3002",
+    "sha256": "dff1a30fa3ce428d12268759197a2d9d72d0d7e702a18ccd05f0342f1ed8d0fe"
+  },
+  "cgal_baseline": {
+    "name": "cgal_jet",
+    "path": "/private/tmp/pfd-cgal-build/pfdenoise_cgal_jet",
+    "sha256": "378aab93ebac7f70355c4d4b4dbed65933f0452cd60995872f27e0b1201f385c",
+    "parameters": {
+      "k": 48,
+      "degree_fitting": 2,
+      "degree_monge": 2,
+      "execution": "sequential"
+    }
+  },
+  "rows": [
+    {
+      "solver": "none",
+      "n_out": 2000,
+      "output_sha256": "5956a5155f8760f5a039ac00ee7181691a9c4792decf29f54e0008e0a203e10a",
+      "p2t": 0.007065186780735137,
+      "p2t_p95": 0.017602077430824065,
+      "seconds_including_distance": 0.13756300000022748
+    },
+    {
+      "solver": "fixed_plane",
+      "n_out": 2000,
+      "output_sha256": "ee9b4535122ff9c67dece554b61cc75e8cd3e5af24988951292e48ff80ba0d99",
+      "p2t": 0.004548653266887818,
+      "p2t_p95": 0.011435619006757856,
+      "seconds_including_distance": 0.2527289589997963
+    },
+    {
+      "solver": "fixed_quadric",
+      "n_out": 2000,
+      "output_sha256": "cc43374d2deb4c6762dc0d78927895e02de760d8011830462041bc9136383657",
+      "p2t": 0.004586954971195913,
+      "p2t_p95": 0.01129065517526662,
+      "seconds_including_distance": 0.2732716669997899
+    },
+    {
+      "solver": "ipol_bilateral",
+      "n_out": 2000,
+      "output_sha256": "ffa04da1e41d183d0bed081b2cc2b54e8f7946aaddd21c80af6b32e06a91758f",
+      "p2t": 0.008426289838870367,
+      "p2t_p95": 0.01881427192622315,
+      "seconds_including_distance": 0.2069520420009212
+    },
+    {
+      "solver": "cgal_jet",
+      "n_out": 2000,
+      "output_sha256": "3c41b28fafa77c5769243b7ee98cde21881a650ddb675f33e081fc58a001155c",
+      "p2t": 0.004862573883600849,
+      "p2t_p95": 0.0117140519648309,
+      "seconds_including_distance": 0.17133116700097162
+    }
+  ],
+  "python": "3.12.16",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "source_sha256": {
+    "__init__.py": "9f66e9d696f2e4c9835cfb30b9d1cf77a0da1da193ecb273b544e5f6d7f4620c",
+    "__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+    "adaptive_quadric.py": "1fcb9b4ca98ac8942e3f715affde591e23bd13a7fe52b56da474bdd1ab2b2bfa",
+    "benchmark.py": "14a9b29bd07bafd3020b4a95db8a9eac936f163a2c45938814da1b4ace846e50",
+    "cgal_external.py": "53e81cadb116ac76de18a99ba0e96f08277eaaf8c56db76285968cca311b9fa9",
+    "cli.py": "e425a7bb514c9a816f73d89823c49c7c61a320afab5602349c44d85915a87400",
+    "confirm_cells.py": "04b54c8ddf81cf9ef9ef07827bee4e3836d10c259b9976484bf7ade14d7cc9e1",
+    "confirm_evidence.py": "8646993574137835fbefe864a8c0b8b685c6b20ffdee9caf6d08a0801dc325f0",
+    "confirm_fixture_matrix.py": "c8fc04ee8b8293a22603d7e35495cb1b3c577c82221459f5803666fb89e8c540",
+    "confirm_lock.py": "6ed6392550bf5f9907779901323a66552ffeb99e0f8a1cd18b04207a215c1f44",
+    "exchange.py": "45f7dba221c5e58b2e6ec5020e8de67b84d7bdd0a11135596df90765ed8882b9",
+    "ipol_external.py": "2fb93017aa360944274845bb55d72cf767ff775f8362fa109868c71f9f2b761a",
+    "matrix_run.py": "0761162f7b8178cc7a2fe841d5f0f6ad99e33973f24b46860bf64a405aa7df3f",
+    "mesh_development.py": "16f7f8ee89958ab58333be1caa3c8c384c8ba8a11281c95b3030604bddb6cac9",
+    "mesh_distance.py": "4186ed5cb429658a450c71a983bfdb77b139fbf219dcfbf517cd21e26c12968f",
+    "mesh_io.py": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938",
+    "metrics.py": "0c3b8591903bb4f5ac9566d19ae6767ab91525f276633c89cec86fb292e08cb2",
+    "noise.py": "014c91f8f899d88e4c5ca7b711251946fad48742ac4061677a3caa48287502e3",
+    "prereg_lock.py": "f344496349b21b65ed5affa64563fca4642e2aac1078aa13502ce0b4054248a5",
+    "protocol.py": "b73db4ebae13b7835c1925896d07863626e94431e6dd2f549ca050c61871f2e6",
+    "quadric.py": "cc36c6879ed714b3e941cc917afb6b6393fceaca371236dcc21faeb850e921b7",
+    "shapes.py": "42744d261215767c5fcd0c0b73b4e80c49711ccd24ee18f71859016ac37ea910",
+    "solvers.py": "2cd5efe1687d9877142a8c4e7087d302efe869faac222a4372b8533fad01d11e"
+  },
+  "limitations": [
+    "development data and sampling only; no independent confirmation",
+    "no external baseline or real-sensor noise validation"
+  ],
+  "launcher_sha256": "bb2f9dd0f06e76e4ddc007c9fd67f35261c7d22431eeaf0e3dfdccfd7bff7532"
+}

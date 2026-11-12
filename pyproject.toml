@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pfdenoise"
-version = "0.1.0"
+version = "0.1.1"
 description = "Physics-prior point-cloud/mesh denoising benchmark: noise models as first-class objects, phase-field solvers, and a label-free evaluation protocol."
 readme = "README.md"
 requires-python = ">=3.9"

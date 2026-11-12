@@ -1,0 +1,40 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "packages": {
+    "cgal-cpp": {
+      "version": "6.1.1",
+      "build": "hd63ab6d_1"
+    },
+    "eigen": {
+      "version": "3.4.0",
+      "build": "h784d473_2"
+    },
+    "libboost-devel": {
+      "version": "1.88.0",
+      "build": "hf450f58_7"
+    },
+    "gmp": {
+      "version": "6.3.0",
+      "build": "hf5e55b1_3"
+    },
+    "mpfr": {
+      "version": "4.2.2",
+      "build": "h72846b0_1"
+    },
+    "cmake": {
+      "version": "4.4.5",
+      "build": "h07a7c03_0"
+    }
+  },
+  "wrapper_sha256": "084c0352e4b4101b1bb00328615caf7789a6c55ec66bcc04c5657d6714c488f8",
+  "cmake_source_sha256": "591769ef267b58dff0ef2e2d19e6bccec405e49228bdb9ae570711e6d131dc51",
+  "binary_sha256": "378aab93ebac7f70355c4d4b4dbed65933f0452cd60995872f27e0b1201f385c",
+  "linked_libraries": [
+    "\t@rpath/libgmpxx.4.dylib (compatibility version 12.0.0, current version 12.0.0)",
+    "\t@rpath/libmpfr.6.dylib (compatibility version 9.0.0, current version 9.2.0)",
+    "\t@rpath/libgmp.10.dylib (compatibility version 16.0.0, current version 16.0.0)",
+    "\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.27.0)",
+    "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)"
+  ]
+}

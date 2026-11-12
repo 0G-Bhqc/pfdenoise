@@ -149,6 +149,24 @@ def test_point_to_triangle_is_not_the_cloud_proxy():
     assert metrics["p2m_is"] == "point_to_cloud"
 
 
+def test_mesh_metric_handles_thin_and_degenerate_faces():
+    from pfdenoise.metrics import point_to_triangles
+
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [1., 1e-10, 0.]])
+    point = np.array([[.75, 1e-10, 0.]])
+    reference = np.array([[.75, 0., 0.]])
+    normals = np.array([[0., 0., 1.]])
+    metrics = evaluate(point, reference, normals, triangles=(vertices, [[0, 1, 2]]))
+    assert metrics["p2t"] == pytest.approx(2.5e-11, abs=1e-20)
+    assert point_to_triangles([[1.5, 1., 0.]], [[0., 0., 0.], [1., 0., 0.],
+                                               [2., 0., 0.]], [[0, 1, 2]]) == pytest.approx([1.])
+    assert point_to_triangles(point, vertices, []).size == 0
+    with pytest.raises(ValueError, match="faces"):
+        point_to_triangles(point, vertices, [[0, 1, -1]])
+    with pytest.raises(ValueError, match="faces"):
+        point_to_triangles(point, vertices, [[0., 1., 2.]])
+
+
 def test_estimated_benchmark_does_not_pass_reference_normals():
     seen = {}
 

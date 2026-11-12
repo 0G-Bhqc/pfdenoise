@@ -5,7 +5,9 @@ from pathlib import Path
 import pytest
 
 from pfdenoise.cli import main
-from pfdenoise.confirm_lock import judge, load_protocol, refusal_reasons
+from pfdenoise.confirm_lock import (
+    ConfirmRefused, _judge_statistics, judge, load_protocol, refusal_reasons,
+)
 from pfdenoise.quadric import FROZEN_ALPHA, FROZEN_K
 
 PROTOCOL = Path(__file__).parents[2] / "fieldmate" / "examples" / (
@@ -92,23 +94,22 @@ def _rows(doc, *, quad_scale=0.8, plane_gap=0.0, cross_gap=0.0):
 
 def test_acceptance_needs_the_primary_claim_and_both_guardrails():
     doc = _filled(_protocol())
-    assert refusal_reasons(doc) == []
-    passed = judge(doc, _rows(doc))
+    passed = _judge_statistics(doc, _rows(doc))
     assert passed["primary"]["pass"] is True
     assert passed["plane_degradation"]["pass"] is True
     assert passed["bilayer_cross"]["pass"] is True
     assert passed["accepted"] is True
 
-    plane_fail = judge(doc, _rows(doc, plane_gap=0.8))
+    plane_fail = _judge_statistics(doc, _rows(doc, plane_gap=0.8))
     assert plane_fail["primary"]["pass"] is True
     assert plane_fail["plane_degradation"]["pass"] is False
     assert plane_fail["accepted"] is False
 
-    layer_fail = judge(doc, _rows(doc, cross_gap=0.436))
+    layer_fail = _judge_statistics(doc, _rows(doc, cross_gap=0.436))
     assert layer_fail["bilayer_cross"]["pass"] is False
     assert layer_fail["accepted"] is False
 
-    weak = judge(doc, _rows(doc, quad_scale=0.97))
+    weak = _judge_statistics(doc, _rows(doc, quad_scale=0.97))
     assert weak["primary"]["pass"] is False
     assert weak["accepted"] is False
 
@@ -117,7 +118,7 @@ def test_a_missing_guardrail_cell_is_not_acceptance():
     doc = _filled(_protocol())
     rows = _rows(doc)
     rows.pop()
-    verdict = judge(doc, rows)
+    verdict = _judge_statistics(doc, rows)
     assert verdict["bilayer_cross"]["pass"] is False
     assert verdict["accepted"] is False
 
@@ -128,3 +129,50 @@ def test_confirm_command_exits_without_writing(tmp_path, monkeypatch):
         main(["confirm", "--prereg", str(PROTOCOL)])
     assert caught.value.code == 2
     assert list(tmp_path.iterdir()) == []
+
+
+def test_invalid_rows_cannot_produce_acceptance():
+    doc = _filled(_protocol())
+    rows = _rows(doc)
+    with pytest.raises(ConfirmRefused, match="重复"):
+        _judge_statistics(doc, rows + [dict(rows[0])])
+    rows[0]["error"] = "failed"
+    with pytest.raises(ConfirmRefused, match="失败"):
+        _judge_statistics(doc, rows)
+    del rows[0]["error"]
+    rows[0]["p2s_none"] = float("nan")
+    with pytest.raises(ConfirmRefused, match="指标"):
+        _judge_statistics(doc, rows)
+
+
+def test_boolean_and_filled_list_do_not_substitute_for_bound_evidence():
+    doc = _filled(_protocol())
+    assert any("附件尚未接入内容绑定核验" in reason for reason in refusal_reasons(doc))
+    with pytest.raises(ConfirmRefused, match="附件尚未接入内容绑定核验"):
+        judge(doc, _rows(doc))
+
+
+def test_confirm_with_ledger_reports_errors_and_still_refuses(tmp_path, capsys):
+    missing = tmp_path / "missing.json"
+    with pytest.raises(SystemExit) as caught:
+        main(["confirm", "--prereg", str(PROTOCOL), "--object-ledger", str(missing)])
+    assert caught.value.code == 2
+    output = capsys.readouterr().out
+    assert "对象台账机械检查" in output
+    assert "不采样，不写结果" in output
+
+
+def test_minimum_cannot_be_lowered():
+    doc = _protocol()
+    doc["primary"]["min_objects"] = 0
+    assert any("至少需要 20" in reason for reason in refusal_reasons(doc))
+
+
+def test_frozen_fields_and_malformed_candidate_are_rejected():
+    doc = _filled(_protocol())
+    doc["guardrails"]["bilayer_cross"]["max_mean_increase"] = 0.2
+    with pytest.raises(ConfirmRefused, match="冻结字段"):
+        judge(doc, _rows(doc))
+    doc = _protocol()
+    doc["candidate"] = ["invalid"]
+    assert any("冻结字段" in reason for reason in refusal_reasons(doc))

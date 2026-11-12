@@ -1,0 +1,38 @@
+{
+  "cell": {
+    "role": "plane_degradation",
+    "n": 2000,
+    "noise": "gaussian",
+    "seed": 20261111
+  },
+  "row": {
+    "role": "plane_degradation",
+    "n": 2000,
+    "noise": "gaussian",
+    "seed": 20261111,
+    "p2s_none": 0.007916931885138735,
+    "p2s_fixed_plane": 0.00134135916950722,
+    "p2s_fixed_quadric": 0.0024234344546422326
+  },
+  "evidence": {
+    "noise_record": {
+      "name": "gaussian",
+      "assumption": "零均值、各向同性、逐点独立；sigma=0.0100（坐标绝对长度，apply 不会按 bbox 再缩放）",
+      "n2n_compatible": true,
+      "sigma_unit": "absolute_coordinate_length",
+      "bbox_half_width": 0.9998533760556585,
+      "clean_sha256": "3ae9152762a6bc7a84a1d393ad48deda85d831352a751538619bb42bdb6a08d8",
+      "noisy_sha256": "489371c313f97e4d51ec5f87ec130a1e7f582f58eaf87364f3d22f8e7e78247d",
+      "sigma": 0.01,
+      "sigma_over_bbox": 0.010001466454460753,
+      "index_aligned": true,
+      "n_noisy": 2000,
+      "displacement_rms": 0.017337726451391297
+    },
+    "output_sha256": {
+      "none": "489371c313f97e4d51ec5f87ec130a1e7f582f58eaf87364f3d22f8e7e78247d",
+      "fixed_plane": "dbf9c67792ee9c5b34d3164f109daaf1a8fab51a542ed8c4ed090b5c850b6281",
+      "fixed_quadric": "ae98a4fbefe9805ad7c9654deb7f1d9d0dd808fe45a5e3f36b903b5b4bc06c9d"
+    }
+  }
+}

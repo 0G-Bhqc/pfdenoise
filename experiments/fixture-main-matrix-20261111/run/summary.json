@@ -1,0 +1,142 @@
+{
+  "experiment_id": "exp-main-matrix-fixture",
+  "prereg_sha256": "794e3d7f88cd2fce9076b3f4fcb31dee1c4f73047a4d3e937a4e927b1b0bd36c",
+  "cells": [
+    {
+      "noise": "gaussian",
+      "seed": 101,
+      "experiment_id": "exp-main-matrix-fixture/gaussian/seed-101",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.016977480127069275,
+          "fixed_plane": 0.48944483033741526
+        },
+        "radius_drift": {
+          "none": -0.26523368347836157,
+          "fixed_plane": -47.78551122706334
+        },
+        "p2s": {
+          "none": 0.00942669780509581,
+          "fixed_plane": 0.48151037945005604
+        }
+      },
+      "backfilled": false,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "REFUTED",
+          "observed": "p2s: fixed_plane=0.48151 vs none=0.0094267"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian",
+      "seed": 102,
+      "experiment_id": "exp-main-matrix-fixture/gaussian/seed-102",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.015405402403147233,
+          "fixed_plane": 0.5039779301667755
+        },
+        "radius_drift": {
+          "none": 0.014797627758013047,
+          "fixed_plane": -49.29827255425268
+        },
+        "p2s": {
+          "none": 0.007337455162033078,
+          "fixed_plane": 0.499805535793872
+        }
+      },
+      "backfilled": false,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "REFUTED",
+          "observed": "p2s: fixed_plane=0.499806 vs none=0.00733746"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian_hi",
+      "seed": 101,
+      "experiment_id": "exp-main-matrix-fixture/gaussian_hi/seed-101",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.041810210025853396,
+          "fixed_plane": 0.4827269766759723
+        },
+        "radius_drift": {
+          "none": -0.623889583636419,
+          "fixed_plane": -47.62614366473214
+        },
+        "p2s": {
+          "none": 0.02353996390032948,
+          "fixed_plane": 0.47966121768866143
+        }
+      },
+      "backfilled": false,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "REFUTED",
+          "observed": "p2s: fixed_plane=0.479661 vs none=0.02354"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    },
+    {
+      "noise": "gaussian_hi",
+      "seed": 102,
+      "experiment_id": "exp-main-matrix-fixture/gaussian_hi/seed-102",
+      "res_floor": null,
+      "failures": [],
+      "metrics": {
+        "chamfer": {
+          "none": 0.038369727980842226,
+          "fixed_plane": 0.5029977855133803
+        },
+        "radius_drift": {
+          "none": 0.0720967904890775,
+          "fixed_plane": -49.49932426604956
+        },
+        "p2s": {
+          "none": 0.018373281846405555,
+          "fixed_plane": 0.5017146971915418
+        }
+      },
+      "backfilled": false,
+      "hypotheses": [
+        {
+          "id": "H1",
+          "verdict": "REFUTED",
+          "observed": "p2s: fixed_plane=0.501715 vs none=0.0183733"
+        }
+      ],
+      "verify_exit": 5,
+      "verify_error": null
+    }
+  ],
+  "expected_cells": 4,
+  "recorded_cells": 4,
+  "all_cells_recorded": true,
+  "counts": {
+    "H1": {
+      "SUPPORTED": 0,
+      "REFUTED": 4,
+      "INCONCLUSIVE": 0,
+      "UNTESTED": 0
+    }
+  },
+  "interpretation": "每一格单独计数。多数格方向一致也不是一条新的合并假设，不能外推到矩阵以外的形状、点数或分辨率。"
+}

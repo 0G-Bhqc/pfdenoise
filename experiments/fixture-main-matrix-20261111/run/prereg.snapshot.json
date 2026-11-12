@@ -1,0 +1,39 @@
+{
+  "id": "exp-main-matrix-fixture",
+  "created": "2026-01-01T00:00:00Z",
+  "status": "registered",
+  "claim": "Synthetic fixture to verify main matrix execution, not scientific evidence.",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "p2s(fixed_plane) < p2s(none)",
+      "metric": "p2s",
+      "compare": "fixed_plane vs none",
+      "expected": "pf_smaller",
+      "falsification": "p2s not smaller",
+      "support_required": []
+    }
+  ],
+  "confounds": [
+    "synthetic test"
+  ],
+  "matrix": {
+    "protocol": "pfdenoise.main/1",
+    "shape": "sphere",
+    "n": 64,
+    "dense_mult": 1,
+    "noises": [
+      "gaussian",
+      "gaussian_hi"
+    ],
+    "seeds": [
+      101,
+      102
+    ],
+    "solvers": [
+      "none",
+      "fixed_plane"
+    ],
+    "solver_kwargs": {}
+  }
+}

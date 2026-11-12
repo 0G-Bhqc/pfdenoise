@@ -1,0 +1,11 @@
+{
+  "schema": "pfdenoise.confirm-fixture/1",
+  "object_id": "stanford:drill-development",
+  "mesh_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "distance_backend": "tree",
+  "cells": [
+    {"role": "primary", "n": 2000, "noise": "gaussian", "seed": 20261111},
+    {"role": "plane_degradation", "n": 2000, "noise": "gaussian", "seed": 20261111},
+    {"role": "bilayer_cross", "n": 2000, "noise": "gaussian", "seed": 20261111}
+  ]
+}

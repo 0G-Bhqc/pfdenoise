@@ -120,3 +120,36 @@ def test_bad_input_is_rejected():
     with pytest.raises(ValueError, match="strength"):
         denoise_xyz(np.zeros((8, 3)), strength=1.2)
     assert denoise_xyz(np.zeros((0, 3))).shape == (0, 3)
+
+
+def test_invalid_configuration_rejected_even_for_empty_input():
+    for options in ({"k": 3}, {"alpha": 0}, {"alpha": float("nan")}, {"ridge": -1}):
+        with pytest.raises(ValueError):
+            denoise_xyz(np.zeros((0, 3)), **options)
+
+
+def test_block_size_preserves_output_and_diagnostics():
+    rng = np.random.default_rng(42)
+    pts = rng.normal(size=(80, 3))
+    reference, info = denoise_xyz(pts, k=12, block_size=100, return_info=True)
+    actual, other = denoise_xyz(pts, k=12, block_size=7, return_info=True)
+    assert np.allclose(reference, actual)
+    assert np.allclose(info["q"], other["q"], equal_nan=True)
+    assert np.array_equal(info["reason"], other["reason"])
+    with pytest.raises(ValueError, match="block_size"):
+        denoise_xyz(pts, block_size=0)
+
+
+def test_basic_diagnostics_do_not_compute_stability(monkeypatch):
+    from pfdenoise import quadric
+    points = np.random.default_rng(51).normal(size=(64, 3))
+    research, full = quadric.denoise_xyz(points, k=12, return_info=True)
+    def unexpected(*args):
+        raise AssertionError("basic diagnostics computed stability")
+    monkeypatch.setattr(quadric, "_stability", unexpected)
+    basic, info = quadric.denoise_xyz(points, k=12, return_info=True, diagnostics="basic")
+    assert np.allclose(basic, research)
+    assert "q" not in info and "q" in full
+    assert np.array_equal(info["reason"], full["reason"])
+    with pytest.raises(ValueError, match="q_max"):
+        quadric.denoise_xyz(points, q_max=float("nan"))

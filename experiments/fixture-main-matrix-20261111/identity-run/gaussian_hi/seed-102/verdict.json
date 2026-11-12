@@ -1,0 +1,25 @@
+{
+  "prereg_id": "exp-main-matrix-fixture",
+  "created": "2026-01-01T00:00:00Z",
+  "backfilled": false,
+  "status": "ok",
+  "binding": "matched",
+  "supported": [],
+  "refuted": [
+    "H1"
+  ],
+  "inconclusive": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "p2s(fixed_plane) < p2s(none)",
+      "metric": "p2s",
+      "verdict": "REFUTED",
+      "observed": "p2s: fixed_plane=0.501715 vs none=0.0183733",
+      "reason": "预注册方向不成立，且无已知混淆因素可解释",
+      "confound": "",
+      "recommended_action": "**如实写入论文的负结果。** 先检查实现是否有缺陷（对照缺陷库 D-REP-*），确认无误后再下结论；不要改指标或换基线。"
+    }
+  ],
+  "notes": []
+}

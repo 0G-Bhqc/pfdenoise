@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(pfdenoise_cgal_jet LANGUAGES CXX)
+find_package(CGAL REQUIRED)
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
+add_executable(pfdenoise_cgal_jet main.cpp)
+target_link_libraries(pfdenoise_cgal_jet PRIVATE CGAL::CGAL Eigen3::Eigen)
+target_compile_definitions(pfdenoise_cgal_jet PRIVATE CGAL_EIGEN3_ENABLED)
+target_compile_features(pfdenoise_cgal_jet PRIVATE cxx_std_17)

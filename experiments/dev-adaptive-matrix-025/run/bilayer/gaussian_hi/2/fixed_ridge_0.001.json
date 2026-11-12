@@ -1,0 +1,23 @@
+{
+  "shape": "bilayer",
+  "noise": "gaussian_hi",
+  "seed": 2,
+  "method": "fixed_ridge_0.001",
+  "input_sha256": "1197d2c9cd00a4932a8bb948a1ceab597b120c495f9f83a4ec4fca99f2d18876",
+  "clean_sha256": "68bbfbfc8d9f7f8df2a7c6ff0e050c400a02ac0d1b146c93e3157fb6b6572b2c",
+  "process_peak_rss_native_units": 158236672,
+  "status": "ok",
+  "seconds": 0.7823614999997517,
+  "metrics": {
+    "p2s": 0.01795347102068552,
+    "p2s_p95": 0.041278867562391304,
+    "reverse_point_coverage": 0.024447598787291455,
+    "n_out": 10000,
+    "mis_move_rate": 0.4994,
+    "coverage": 0.9973,
+    "mean_displacement": 0.023580697552268107,
+    "source_layer_p2s": 0.018468715644762136,
+    "source_layer_cross_rate": 0.0254
+  },
+  "output_sha256": "4cd9bc66032894301211edebb3225706c69b47cd4de374310a084ba9f14a96fd"
+}

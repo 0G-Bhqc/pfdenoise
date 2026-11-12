@@ -318,3 +318,20 @@ ruff check .
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
+
+## 实验算子：固定二次拟合
+
+`denoise_xyz` 接收有限的 `(N, 3)` 坐标，保留点数、点序和输入坐标系。它使用局部二次曲面拟合，不需要真值法向或预训练模型。小样本和退化邻域保留原位置。`diagnostics="basic"` 返回基础诊断，`diagnostics="research"` 额外计算邻域稳定性分数，后者与先前 `return_info=True` 的行为一致。
+
+```python
+import numpy as np
+from pfdenoise import denoise_xyz
+
+points = np.loadtxt("input.xyz")[:, :3]
+clean, info = denoise_xyz(points, block_size=1024, return_info=True, diagnostics="basic")
+np.savetxt("output.xyz", clean)
+```
+
+也可运行 `python -m pfdenoise denoise -i input.xyz -o output.xyz --solver fixed_quadric`。文件入口先进行归一化，再还原原坐标系。
+
+本算子为实验实现。现有开发结果显示其在球面和环面上的降噪收益，平面上弱于局部平面拟合，薄双层可能发生跨层，无噪声且采样密度突变时也可能移动点。独立网格确认尚未完成，详细实验条件见 [复现说明](docs/REPRODUCE_LOOP.md)。

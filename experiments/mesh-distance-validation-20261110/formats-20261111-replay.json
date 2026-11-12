@@ -1,0 +1,62 @@
+{
+  "role": "development mesh, never an independent confirmation object",
+  "input_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "seed": 20261112,
+  "point_count": 160,
+  "points_sha256_float64_native": "e2b15c6475a2993dcc795b1ae68b639ccd397aa501b2a06be8840a1fef9d3942",
+  "tolerance_normalized": 1e-06,
+  "normalization": "translate by original coordinate minimum, divide by original bounding-box diagonal",
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "trimesh": "5.2.0",
+  "script_sha256": "b161b6f8825c0c8c7051a78872214066fcd29fe5fd6e42a0fe82eb3e05e0ee15",
+  "mesh_io_sha256": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938",
+  "mesh_distance_sha256": "11a85ea5d62d469b9971ef07bbb5b06c10dc073ba5eb77ad8d21569d0cb96b96",
+  "formats": {
+    "ascii_ply": {
+      "file_sha256": "c9f4e0728834108f2ffb95464e53ca3cc03b15961c64ccef5ccb7d0e687d374a",
+      "vertices": 881,
+      "faces": 1288,
+      "topology_equal": true,
+      "parse_max_abs_normalized": 1.7428334070445535e-07,
+      "distance_max_abs_normalized": 1.2363420573424655e-07,
+      "distance_p95_abs_normalized": 6.681841972118458e-08,
+      "seconds": {
+        "pfdenoise": 0.05109779199983677,
+        "trimesh_naive": 0.052440915999795834
+      },
+      "passed": true
+    },
+    "binary_ply": {
+      "file_sha256": "714200b7b63f9b385d45403e67c0812cdb50635142c2681f797908fbb3d6a35d",
+      "vertices": 881,
+      "faces": 1288,
+      "topology_equal": true,
+      "parse_max_abs_normalized": 0.0,
+      "distance_max_abs_normalized": 4.163336342344337e-17,
+      "distance_p95_abs_normalized": 0.0,
+      "seconds": {
+        "pfdenoise": 0.032856750000064494,
+        "trimesh_naive": 0.03957133399990198
+      },
+      "passed": true
+    },
+    "obj": {
+      "file_sha256": "2ca20ad4b43740edbd10c82217e0e7b9bcf1b9b0268c4cecc0d75e00fc1838d4",
+      "vertices": 881,
+      "faces": 1288,
+      "topology_equal": true,
+      "parse_max_abs_normalized": 0.0,
+      "distance_max_abs_normalized": 4.163336342344337e-17,
+      "distance_p95_abs_normalized": 0.0,
+      "seconds": {
+        "pfdenoise": 0.028310666999914247,
+        "trimesh_naive": 0.03497574999983044
+      },
+      "passed": true
+    }
+  },
+  "passed": true,
+  "limits": "One reconstructed object and derived serializations; box-distributed points; no independent confirmation or large-mesh performance claim."
+}

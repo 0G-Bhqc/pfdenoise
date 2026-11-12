@@ -1,0 +1,36 @@
+{
+  "cell": {
+    "role": "bilayer_cross",
+    "n": 2000,
+    "noise": "gaussian",
+    "seed": 20261111
+  },
+  "row": {
+    "role": "bilayer_cross",
+    "n": 2000,
+    "noise": "gaussian",
+    "seed": 20261111,
+    "cross_none": 0.0,
+    "cross_fixed_quadric": 0.4615
+  },
+  "evidence": {
+    "noise_record": {
+      "name": "gaussian",
+      "assumption": "零均值、各向同性、逐点独立；sigma=0.0100（坐标绝对长度，apply 不会按 bbox 再缩放）",
+      "n2n_compatible": true,
+      "sigma_unit": "absolute_coordinate_length",
+      "bbox_half_width": 0.9998533760556585,
+      "clean_sha256": "d6e5d9b16794b404275a481c917a778b5ee813217e00951d95fb1e4936640f6c",
+      "noisy_sha256": "f1c69c2eaee061be5cf581947b895dae91a39fda9ff0b9abf7dae0928e0e3e02",
+      "sigma": 0.01,
+      "sigma_over_bbox": 0.010001466454460753,
+      "index_aligned": true,
+      "n_noisy": 2000,
+      "displacement_rms": 0.017337726451391297
+    },
+    "output_sha256": {
+      "none": "f1c69c2eaee061be5cf581947b895dae91a39fda9ff0b9abf7dae0928e0e3e02",
+      "fixed_quadric": "621f667c0d8bf1d4e6da1a366b3845602d0d9b0de54b1e6fa03903b435335a73"
+    }
+  }
+}

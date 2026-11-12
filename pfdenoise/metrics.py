@@ -101,50 +101,14 @@ def p2m(P, ref, nn=None, pct=None):
     return float(d.mean() if pct is None else np.percentile(d, pct))
 
 
-def _point_triangle_distance(point: np.ndarray, tri: np.ndarray) -> float:
-    """点到三角形的无符号距离。三角形顶点按 (3, 3) 给出。"""
-    a, b, c = tri
-    ab, ac, ap = b - a, c - a, point - a
-    d1, d2 = float(np.dot(ab, ap)), float(np.dot(ac, ap))
-    if d1 <= 0.0 and d2 <= 0.0:
-        return float(np.linalg.norm(ap))
-    bp = point - b
-    d3, d4 = float(np.dot(ab, bp)), float(np.dot(ac, bp))
-    if d3 >= 0.0 and d4 <= d3:
-        return float(np.linalg.norm(bp))
-    vc = d1 * d4 - d3 * d2
-    if vc <= 0.0 and d1 >= 0.0 and d3 <= 0.0:
-        v = d1 / (d1 - d3)
-        return float(np.linalg.norm(a + v * ab - point))
-    cp = point - c
-    d5, d6 = float(np.dot(ab, cp)), float(np.dot(ac, cp))
-    if d6 >= 0.0 and d5 <= d6:
-        return float(np.linalg.norm(cp))
-    vb = d5 * d2 - d1 * d6
-    if vb <= 0.0 and d2 >= 0.0 and d6 <= 0.0:
-        w = d2 / (d2 - d6)
-        return float(np.linalg.norm(a + w * ac - point))
-    va = d3 * d6 - d5 * d4
-    if va <= 0.0 and (d4 - d3) >= 0.0 and (d5 - d6) >= 0.0:
-        w = (d4 - d3) / ((d4 - d3) + (d5 - d6))
-        return float(np.linalg.norm(b + w * (c - b) - point))
-    denom = va + vb + vc
-    v = vb / denom
-    w = vc / denom
-    return float(np.linalg.norm(a + ab * v + ac * w - point))
-
-
 def point_to_triangles(P, vertices, faces):
-    """每个点到三角网格的无符号距离。索引建在三角形上，不复用点云最近邻。"""
+    """每个点到三角网格的无符号距离。空点集或空面集返回空数组。"""
+    from .mesh_distance import point_mesh_distance
+
     points = np.asarray(P, dtype=np.float64)
-    verts = np.asarray(vertices, dtype=np.float64)
-    tris = verts[np.asarray(faces, dtype=np.int64)]
-    if points.size == 0 or len(tris) == 0:
+    if points.size == 0 or len(faces) == 0:
         return np.asarray([], dtype=np.float64)
-    out = np.empty(len(points), dtype=np.float64)
-    for i, point in enumerate(points):
-        out[i] = min(_point_triangle_distance(point, tri) for tri in tris)
-    return out
+    return point_mesh_distance(points, vertices, faces)
 
 
 def estimate_normals(P, k=12, nn=None):
@@ -231,17 +195,17 @@ def convex_hull_volume(P: np.ndarray) -> float:
         return float("nan")
 
 
-def volume_drift(P_est: np.ndarray, P_ref: np.ndarray) -> float:
-    """基于真封闭外包络或凸包的体积漂移百分比 (%)。
-    
-    若 scipy 可用且点云非退化，报基于凸包的高精度真体积漂移；
-    若不可用或计算失败，自动退回到 radius_drift。
-    """
+def _volume_drift_with_source(P_est: np.ndarray, P_ref: np.ndarray) -> tuple[float, str]:
     v0 = convex_hull_volume(P_ref)
     v1 = convex_hull_volume(P_est)
     if np.isfinite(v0) and np.isfinite(v1) and v0 > 1e-12:
-        return float(100.0 * (v1 - v0) / v0)
-    return radius_drift(P_est, P_ref)
+        return float(100.0 * (v1 - v0) / v0), "convex_hull"
+    return radius_drift(P_est, P_ref), "radius_drift_proxy"
+
+
+def volume_drift(P_est: np.ndarray, P_ref: np.ndarray) -> float:
+    """凸包体积漂移百分比；凸包不可用时返回半径漂移代理。"""
+    return _volume_drift_with_source(P_est, P_ref)[0]
 
 
 def thickness(P_est, P_ref, nn=None):
@@ -304,6 +268,7 @@ def evaluate(P_est, P_ref, N_ref, ref_dense=None, res_floor=None, nn_ref=None,
     cloud = P_ref if ref_dense is None else ref_dense
     p2c = point_to_cloud(P_est, cloud)
     p2c_p95 = point_to_cloud(P_est, cloud, pct=95)
+    volume, volume_source = _volume_drift_with_source(P_est, P_ref)
     out = {
         "chamfer": chamfer(P_est, P_ref, nn_ref),
         "p2c": p2c,
@@ -314,7 +279,8 @@ def evaluate(P_est, P_ref, N_ref, ref_dense=None, res_floor=None, nn_ref=None,
         "hausdorff": hausdorff(P_est, P_ref),
         "normal_err": normal_error(P_est, P_ref, N_ref, nn_ref=nn_ref),
         "radius_drift": radius_drift(P_est, P_ref),
-        "volume_drift": volume_drift(P_est, P_ref),
+        "volume_drift": volume,
+        "volume_drift_source": volume_source,
         "thickness": thickness(P_est, P_ref, nn=nn_ref),
     }
     if surface is not None:

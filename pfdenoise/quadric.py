@@ -21,8 +21,9 @@ COND_LIMIT = 1e8
 
 
 def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
-                strength=1.0, ridge=RIDGE, q_max=None, return_info=False):
-    """去噪一份有限坐标。strength 为 0 时返回副本。不改输入数组。"""
+                strength=1.0, ridge=RIDGE, q_max=None, return_info=False, block_size=1024,
+                diagnostics="research", _ridge_selector=None):
+    """去噪有限坐标。basic 跳过稳定性评分，research 保持历史诊断。"""
     src = np.asarray(points, dtype=np.float64)
     if src.ndim != 2 or src.shape[1] != 3:
         raise ValueError(f"需要形状 (N, 3)，收到 {src.shape}")
@@ -33,41 +34,66 @@ def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
         raise ValueError("strength 必须在 [0, 1]")
     if model not in ("plane", "quadric"):
         raise ValueError("model 只能是 plane 或 quadric")
+    if diagnostics not in ("basic", "research"):
+        raise ValueError("diagnostics 只能是 basic 或 research")
+    if _ridge_selector is not None and (model != "quadric" or q_max is not None
+                                        or (return_info and diagnostics == "research")):
+        raise ValueError("自适应正则只支持二次拟合和基础诊断")
+    if isinstance(k, (bool, np.bool_)) or not isinstance(k, (int, np.integer)) or k < 6:
+        raise ValueError("k 必须为至少 6 的整数")
+    alpha = float(alpha)
+    ridge = float(ridge)
+    if not np.isfinite(alpha) or alpha <= 0:
+        raise ValueError("alpha 必须为有限正数")
+    if not np.isfinite(ridge) or ridge < 0:
+        raise ValueError("ridge 必须为有限非负数")
+    if q_max is not None and np.isnan(float(q_max)):
+        raise ValueError("q_max 不能为 NaN")
+    if isinstance(block_size, (bool, np.bool_)) or not isinstance(block_size, (int, np.integer)) or block_size < 1:
+        raise ValueError("block_size 必须为正整数")
     out = src.copy()
     n = len(src)
-    info = _empty_info(n)
+    info = _empty_info(n, include_stability=diagnostics == "research") if return_info else None
     if n == 0 or strength == 0.0:
         return (out, info) if return_info else out
     k = int(k)
     if k < 6:
         raise ValueError("k 至少为 6，二次模型才有六个系数")
     if n <= k:
-        info["reason"][:] = "sample"
+        if info is not None:
+            info["reason"][:] = "sample"
         return (out, info) if return_info else out
 
-    _, idx = _NN(src).query(src, k + 1)
-    alpha = float(alpha)
-    for i in range(n):
-        nbr = [int(j) for j in idx[i] if int(j) != i][:k]
-        if len(nbr) < k:
-            info["reason"][i] = "sample"
-            continue
-        block = src[np.asarray(nbr)]
-        step, rec = _step(src[i], block, model, alpha, ridge)
-        if rec["reason"] == "" and (q_max is not None or return_info):
-            rec["q"] = _stability(src[i], block, model, alpha, ridge, rec["scale"])
-        if (q_max is not None and rec["reason"] == ""
-                and (not np.isfinite(rec["q"]) or rec["q"] > float(q_max))):
-            step = np.zeros(3)
-            rec["kept"] = False
-            rec["reason"] = "gate"
-            rec["displacement"] = 0.0
-        else:
-            step = step * strength
-            rec["displacement"] = float(rec["displacement"] * strength)
-        out[i] = src[i] - step
-        for key, value in rec.items():
-            info[key][i] = value
+    index = _NN(src)
+    for start in range(0, n, block_size):
+        stop = min(start + block_size, n)
+        _, indices = index.query(src[start:stop], k + 1)
+        for offset, neighbours in enumerate(indices):
+            i = start + offset
+            nbr = [int(j) for j in neighbours if int(j) != i][:k]
+            if len(nbr) < k:
+                if info is not None:
+                    info["reason"][i] = "sample"
+                continue
+            block = src[np.asarray(nbr)]
+            step, rec = _step(src[i], block, model, alpha,
+                              _ridge_selector if _ridge_selector is not None else ridge)
+            if rec["reason"] == "" and (q_max is not None or (return_info and diagnostics == "research")):
+                rec["q"] = _stability(src[i], block, model, alpha, ridge, rec["scale"])
+            if (q_max is not None and rec["reason"] == ""
+                    and (not np.isfinite(rec["q"]) or rec["q"] > float(q_max))):
+                step = np.zeros(3)
+                rec["kept"] = False
+                rec["reason"] = "gate"
+                rec["displacement"] = 0.0
+            else:
+                step = step * strength
+                rec["displacement"] = float(rec["displacement"] * strength)
+            out[i] = src[i] - step
+            if info is not None:
+                for key, value in rec.items():
+                    if key in info:
+                        info[key][i] = value
     if return_info:
         return out, info
     return out
@@ -83,16 +109,19 @@ def fixed_quadric(P, N, k=FROZEN_K, alpha=FROZEN_ALPHA, strength=1.0, **kw):
     return denoise_xyz(P, model="quadric", k=k, alpha=alpha, strength=strength, **kw)
 
 
-def _empty_info(n):
-    return {
+def _empty_info(n, *, include_stability=True):
+    info = {
         "kept": np.ones(n, dtype=bool),
         "reason": np.full(n, "", dtype=object),
         "scale": np.zeros(n),
         "displacement": np.zeros(n),
         "rank": np.zeros(n, dtype=int),
         "cond": np.full(n, np.nan),
-        "q": np.full(n, np.nan),
+        "ridge": np.full(n, np.nan),
     }
+    if include_stability:
+        info["q"] = np.full(n, np.nan)
+    return info
 
 
 def _distance_halves(point, nbr):
@@ -116,7 +145,7 @@ def _stability(point, nbr, model, alpha, ridge, scale):
 
 def _step(point, nbr, model, alpha, ridge):
     rec = {"kept": True, "reason": "", "scale": 0.0, "displacement": 0.0,
-           "rank": 0, "cond": np.nan, "q": np.nan}
+           "rank": 0, "cond": np.nan, "q": np.nan, "ridge": np.nan}
     delta = nbr - point
     dist = np.linalg.norm(delta, axis=1)
     positive = dist[dist > 1e-15]
@@ -153,7 +182,10 @@ def _step(point, nbr, model, alpha, ridge):
         rec["kept"] = False
         rec["reason"] = "condition"
         return np.zeros(3), rec
-    coeff = _solve(weighted, z * np.sqrt(weight), model, ridge)
+    target = z * np.sqrt(weight)
+    selected_ridge = ridge(weighted, target) if callable(ridge) else ridge
+    rec["ridge"] = float(selected_ridge)
+    coeff = _solve(weighted, target, model, selected_ridge)
     predicted, grad = _eval(coeff, ui, model)
     residual = zi - predicted
     denom = 1.0 + float(grad @ grad)

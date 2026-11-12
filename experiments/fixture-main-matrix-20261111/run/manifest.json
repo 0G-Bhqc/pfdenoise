@@ -1,0 +1,50 @@
+{
+  "schema": "pfdenoise.matrix.manifest/1",
+  "protocol": "pfdenoise.main/1",
+  "prereg_sha256": "794e3d7f88cd2fce9076b3f4fcb31dee1c4f73047a4d3e937a4e927b1b0bd36c",
+  "spec": {
+    "experiment_id": "exp-main-matrix-fixture",
+    "shape": "sphere",
+    "n": 64,
+    "dense_mult": 1,
+    "noises": [
+      "gaussian",
+      "gaussian_hi"
+    ],
+    "seeds": [
+      101,
+      102
+    ],
+    "solvers": [
+      "none",
+      "fixed_plane"
+    ],
+    "protocol": "pfdenoise.main/1",
+    "solver_kwargs": {}
+  },
+  "source_sha256": {
+    "__init__.py": "9f66e9d696f2e4c9835cfb30b9d1cf77a0da1da193ecb273b544e5f6d7f4620c",
+    "__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+    "adaptive_quadric.py": "1fcb9b4ca98ac8942e3f715affde591e23bd13a7fe52b56da474bdd1ab2b2bfa",
+    "benchmark.py": "14a9b29bd07bafd3020b4a95db8a9eac936f163a2c45938814da1b4ace846e50",
+    "cli.py": "02fd5da5d3e4f442479f0f4ae1a028aba284e2af689c5a1463ee4b49a0faf2fd",
+    "confirm_evidence.py": "004a50eb05902462e6f2774d6a0de36a2d71eef965c1c5c105ba3088e1602c44",
+    "confirm_lock.py": "6ed6392550bf5f9907779901323a66552ffeb99e0f8a1cd18b04207a215c1f44",
+    "exchange.py": "45f7dba221c5e58b2e6ec5020e8de67b84d7bdd0a11135596df90765ed8882b9",
+    "ipol_external.py": "2fb93017aa360944274845bb55d72cf767ff775f8362fa109868c71f9f2b761a",
+    "matrix_run.py": "d891074378c54307237e4f23d090e24ad8febeacf6d6c6f8202ea4f5792aa3f2",
+    "mesh_distance.py": "d939b13380e3d852b062ba252dc33547d0343a5ab64afbd250f6c2af5cd9ba9d",
+    "mesh_io.py": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938",
+    "metrics.py": "0c3b8591903bb4f5ac9566d19ae6767ab91525f276633c89cec86fb292e08cb2",
+    "noise.py": "014c91f8f899d88e4c5ca7b711251946fad48742ac4061677a3caa48287502e3",
+    "prereg_lock.py": "f344496349b21b65ed5affa64563fca4642e2aac1078aa13502ce0b4054248a5",
+    "protocol.py": "b73db4ebae13b7835c1925896d07863626e94431e6dd2f549ca050c61871f2e6",
+    "quadric.py": "cc36c6879ed714b3e941cc917afb6b6393fceaca371236dcc21faeb850e921b7",
+    "shapes.py": "42744d261215767c5fcd0c0b73b4e80c49711ccd24ee18f71859016ac37ea910",
+    "solvers.py": "2cd5efe1687d9877142a8c4e7087d302efe869faac222a4372b8533fad01d11e"
+  },
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "scipy": null,
+  "benchmark": "builtin"
+}

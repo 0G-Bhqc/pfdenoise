@@ -1,0 +1,19 @@
+{
+  "id": "dev-adaptive-pilot-024",
+  "role": "development_timing_pilot",
+  "purpose": "Time and inspect curvature regularization on representative existing development inputs before freezing the full development matrix. This pilot is neither independent confirmation nor parameter selection.",
+  "shapes": ["plane", "sphere", "torus", "bilayer"],
+  "n": 10000,
+  "noise": "gaussian",
+  "seed": 0,
+  "dense_mult": 1,
+  "k": 48,
+  "alpha": 1.0,
+  "strength": 1.0,
+  "ridge_grid": [0.001, 0.1, 10.0],
+  "selection": "alternating distance-ranked two folds, weighted held-out prediction error plus 0.1 times training residual variance times effective degrees of freedom divided by training size",
+  "complexity_penalty": 0.1,
+  "methods": ["none", "fixed_plane", "fixed_ridge_0.001", "fixed_ridge_0.1", "fixed_ridge_10", "adaptive"],
+  "reported_metrics": ["p2s", "p2s_p95", "source_layer_p2s", "source_layer_cross_rate", "mean_displacement", "seconds", "selected_ridge_fraction"],
+  "followup": "Repeat the three slowest individual method/shape cells and estimate the full development budget plus 30 percent. Parameters and decision rules for the full matrix will be registered before its execution."
+}

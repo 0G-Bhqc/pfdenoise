@@ -47,6 +47,7 @@ from . import metrics, solvers, noise, shapes, mesh_io
 from .benchmark import (run_benchmark, run_n2n, run_bias_variance,
                         make_table, make_bv_table, DEFAULT_SOLVERS)
 from .protocol import run_main_protocol
+from .quadric import denoise_xyz
 from .mesh_io import (load_point_cloud, save_point_cloud, normalize_cloud, denoise_file,
                       load_ply, save_ply, load_obj, save_obj, load_mat_volume)
 from . import benchmark
@@ -63,7 +64,7 @@ __all__ = [
     "phase_field_ac_conserved", "phase_field_ac_anisotropic",
     "phase_field_ac_convex", "phase_field_ac_convex_adaptive",
     "project_to_zero_level",
-    "run_benchmark", "run_n2n", "run_bias_variance", "run_main_protocol",
+    "run_benchmark", "run_n2n", "run_bias_variance", "run_main_protocol", "denoise_xyz",
     "make_table", "make_bv_table",
     "DEFAULT_SOLVERS",
     "load_point_cloud", "save_point_cloud", "normalize_cloud", "denoise_file",

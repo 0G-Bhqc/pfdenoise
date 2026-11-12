@@ -1,0 +1,59 @@
+{
+  "dataset_role": "measurement development only; exclude Stanford drill from independent confirmation",
+  "mesh_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "vertices": 881,
+  "faces": 1288,
+  "bbox_diagonal_original_units": 0.02866637050635116,
+  "exact_zero_area_faces": 0,
+  "minimum_double_area_normalized": 1.059177130822307e-06,
+  "coordinate_parse_max_abs_normalized": 2.594242728920031e-07,
+  "topology_identical": true,
+  "preprocessing": "translate by componentwise minimum and divide uniformly by bbox diagonal; no filtering or repair",
+  "seed": 20261111,
+  "points_sha256_float64_native": "70a9c2f18b611acc492152c6b2caf2af9d19748ae48eac4d81a4bd23102d39df",
+  "point_count": 160,
+  "tolerance_normalized": 1e-06,
+  "groups": {
+    "box": {
+      "count": 64,
+      "max_abs": 4.466912950640278e-17,
+      "p95_abs": 1.2316536679435271e-17
+    },
+    "face": {
+      "count": 32,
+      "max_abs": 3.469446951953614e-17,
+      "p95_abs": 2.994566400404963e-17
+    },
+    "edge": {
+      "count": 32,
+      "max_abs": 2.523003507504118e-14,
+      "p95_abs": 2.685026680160351e-17
+    },
+    "vertex": {
+      "count": 32,
+      "max_abs": 3.3393426912553537e-17,
+      "p95_abs": 2.1235454800844212e-17
+    }
+  },
+  "distance_max_abs_normalized": 2.523003507504118e-14,
+  "accelerated_vs_naive_max_abs_normalized": 8.132372441324413e-07,
+  "slsqp_selected_face_count": 20,
+  "slsqp_selected_face_max_abs_normalized": 1.3957174988237647e-11,
+  "timings_seconds": {
+    "pfdenoise_bruteforce": 0.022730291999323526,
+    "trimesh_naive": 0.028220000000146683,
+    "trimesh_rtree_first_call": 0.004828250000173284
+  },
+  "peak_rss_process_raw": 115638272,
+  "peak_rss_unit": "bytes on macOS, KiB on Linux; process-wide, not per-method",
+  "python": "3.14.9",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "trimesh": "5.2.0",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "script_sha256": "51f57ea553c36a119d60335e7d0c2c22f5932247ac8700dfe1ee8af6cf272805",
+  "mesh_distance_sha256": "11a85ea5d62d469b9971ef07bbb5b06c10dc073ba5eb77ad8d21569d0cb96b96",
+  "mesh_io_sha256": "cec6fcb3b7071ba8fec008e0edd1f99437c61a0b2a71309d64d7c20df1003edc",
+  "limits": "One reconstructed scan; normalized distances only. SLSQP checks selected face, not global search. Timings include first index build; peak RSS is shared. This does not validate an accelerated pfdenoise path or independent confirmation.",
+  "passed": true
+}

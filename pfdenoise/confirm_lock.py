@@ -17,6 +17,50 @@ from .quadric import FROZEN_ALPHA, FROZEN_K
 
 _RELATIVE_FLOOR = 1e-12
 
+# Fields registered in exp-pfdenoise-023. Object evidence is separate.
+_FROZEN_023 = {'id': 'exp-pfdenoise-023',
+ 'candidate': {'solver': 'fixed_quadric',
+               'model': 'quadric',
+               'k': 48,
+               'alpha': 1.0,
+               'strength': 1.0,
+               'q_max': None,
+               'gate': False},
+ 'development_shapes': ['sphere', 'torus', 'plane', 'bilayer', 'superquadric', 'bumpy'],
+ 'development_seeds': [0, 1, 2, 7, 17, 101, 202, 303, 707, 808, 909],
+ 'guardrails': {'plane_degradation': {'shape': 'plane',
+                                      'metric': 'p2s',
+                                      'versus_plane_fit': '(p2s(fixed_quadric) - p2s(fixed_plane)) '
+                                                          '/ p2s(fixed_plane)',
+                                      'versus_input': '(p2s(fixed_quadric) - p2s(none)) / '
+                                                      'p2s(none)',
+                                      'max_mean_relative': 0.02,
+                                      'noises': ['gaussian', 'gaussian_hi'],
+                                      'n': [2000, 10000],
+                                      'seeds': [1009, 1013, 1021],
+                                      'solvers': ['none', 'fixed_plane', 'fixed_quadric']},
+                'bilayer_cross': {'shape': 'bilayer',
+                                  'metric': 'source_layer_cross_rate',
+                                  'comparison': 'source_layer_cross_rate(fixed_quadric) - '
+                                                'source_layer_cross_rate(none)',
+                                  'max_mean_increase': 0.02,
+                                  'noises': ['gaussian', 'gaussian_hi'],
+                                  'n': [2000, 10000],
+                                  'seeds': [1009, 1013, 1021],
+                                  'solvers': ['none', 'fixed_quadric']}},
+ 'primary': {'population': 'smooth_single_layer',
+             'metric': 'p2s',
+             'baseline': 'none',
+             'improvement': '1 - p2s(fixed_quadric) / p2s(none)',
+             'aggregate': 'median_over_objects',
+             'bootstrap': {'unit': 'object', 'draws': 5000, 'seed': 23, 'lower_percentile': 2.5},
+             'pass': {'median_improvement_min': 0.05, 'lower_bound_gt': 0.0},
+             'noises': ['gaussian', 'gaussian_hi'],
+             'n': [2000, 10000],
+             'seeds': [4001, 4003, 4007],
+             'min_objects': 20}}
+
+
 
 class ConfirmRefused(RuntimeError):
     """确认不能开始。调用方不得补跑或补写结果。"""
@@ -32,8 +76,23 @@ def load_protocol(path: str | Path) -> dict[str, Any]:
 
 
 def refusal_reasons(doc: dict[str, Any]) -> list[str]:
-    """返回阻止运行的原因。空列表只表示名单和距离门槛已满足，本模块仍不负责开跑。"""
+    """返回阻止运行的原因；对象与测量证据尚未接入时始终拒绝。"""
     reasons: list[str] = []
+    if not isinstance(doc, dict):
+        return ["确认协议必须是对象"]
+    primary_doc = doc.get("primary")
+    if not isinstance(primary_doc, dict):
+        return ["primary 必须是对象"]
+    current = {key: doc.get(key) for key in _FROZEN_023 if key != "primary"}
+    current["primary"] = {key: primary_doc.get(key) for key in _FROZEN_023["primary"]}
+    if json.dumps(current, sort_keys=True, ensure_ascii=False) != json.dumps(
+            _FROZEN_023, sort_keys=True, ensure_ascii=False):
+        return ["确认协议冻结字段不匹配，至少需要 20 个独立对象且不得变更冻结条件"]
+    # A list of names and a boolean cannot prove provenance, object-level
+    # independence, or that a distance-validation attachment matches the code
+    # and data being used.  Remain closed until those checks are implemented;
+    # never remove this guard merely because a caller supplies a true flag.
+    reasons.append("对象来源、开发对象排除及网格距离验证附件尚未接入内容绑定核验")
     candidate = doc.get("candidate") or {}
     if candidate.get("solver") != "fixed_quadric" or candidate.get("gate") is not False:
         reasons.append("候选只能是不带稳定性筛选的 fixed_quadric")
@@ -56,7 +115,10 @@ def refusal_reasons(doc: dict[str, Any]) -> list[str]:
     if not isinstance(objects, list):
         reasons.append("主名单不是列表")
         objects = []
-    minimum = int(primary.get("min_objects") or 0)
+    minimum = primary.get("min_objects")
+    if type(minimum) is not int or minimum < 20:
+        reasons.append("确认至少需要 20 个独立对象")
+        minimum = 20
     if len(objects) < minimum:
         reasons.append(f"主名单只有 {len(objects)} 个对象，确认至少需要 {minimum} 个")
     if primary.get("mesh_distance_verified") is not True:
@@ -164,6 +226,37 @@ def _guard_rows(rows: list[dict[str, Any]], name: str, spec: dict[str, Any]) -> 
 
 def judge(doc: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
     """按已冻结的阈值给出三项判定。缺格不能算通过。"""
+    refuse_to_run(doc)
+    return _judge_statistics(doc, rows)
+
+
+def _judge_statistics(doc: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """内部统计计算；未核验协议或证据，输出不得作为确认结果。"""
+    seen = set()
+    roles = {"primary", "plane_degradation", "bilayer_cross"}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("role") not in roles or "error" in row:
+            raise ConfirmRefused("结果行无效或包含失败标记")
+        role = row["role"]
+        key = (role, row.get("object") if role == "primary" else None,
+               row.get("n"), row.get("noise"), row.get("seed"))
+        if key in seen:
+            raise ConfirmRefused("结果包含重复工况")
+        seen.add(key)
+        fields = (["p2s_none", "p2s_fixed_quadric"] if role == "primary" else
+                  ["p2s_none", "p2s_fixed_plane", "p2s_fixed_quadric"]
+                  if role == "plane_degradation" else ["cross_none", "cross_fixed_quadric"])
+        for field in fields:
+            value = row.get(field)
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not np.isfinite(value) or value < 0
+                    or (field.startswith("cross_") and value > 1)):
+                raise ConfirmRefused(f"结果指标无效: {field}")
+        if role == "primary" and row.get("object") not in {o["id"] for o in doc["primary"]["objects"]}:
+            raise ConfirmRefused("结果包含未注册对象")
+        spec = doc["primary"] if role == "primary" else doc["guardrails"][role]
+        if (row.get("n"), row.get("noise"), row.get("seed")) not in _design_keys(spec):
+            raise ConfirmRefused("结果包含未注册工况")
     primary_spec = doc["primary"]["pass"]
     gains = _object_gains(doc, rows) if doc["primary"]["objects"] else None
     if not gains:

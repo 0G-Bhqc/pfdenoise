@@ -1,0 +1,27 @@
+{
+  "shape": "sphere",
+  "noise": "gaussian_hi",
+  "seed": 0,
+  "method": "adaptive",
+  "input_sha256": "f7bf4bd1dc8d7cc5a9f0760d60bd1a2eeb7d73072f1e051f9d87969415cee392",
+  "clean_sha256": "8fe114aa6809e5e69ced075b07ae070bc6babbdcc4624bd40d11683ba5aa3987",
+  "process_peak_rss_native_units": 133382144,
+  "status": "ok",
+  "seconds": 2.7035748339999373,
+  "metrics": {
+    "p2s": 0.005246423420662217,
+    "p2s_p95": 0.012288933654106948,
+    "reverse_point_coverage": 0.018797686510655272,
+    "n_out": 10000,
+    "mis_move_rate": 0.1567,
+    "coverage": 0.9968,
+    "mean_displacement": 0.019593314527166176,
+    "selected_ridge_fraction": {
+      "0.001": 0.0385,
+      "0.1": 0.1473,
+      "10.0": 0.8142
+    },
+    "not_selected_fraction": 0.0
+  },
+  "output_sha256": "d7ec672aba7371ea611e11aa127fc399168356e5ae63aced3247f0f469176d4d"
+}

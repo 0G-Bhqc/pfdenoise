@@ -24,7 +24,7 @@ uv run --with pytest python -m pytest tests/test_result_schema.py -q
 - H2：拉普拉斯的 Chamfer 小于不做处理
 - H3：守恒相场的 Chamfer 小于不做处理，且必须看 `res_floor`
 
-`radius_drift` 是平均半径的百分比，不是体积。没有 SciPy 时 `volume_drift` 与它相同，结果里的 `volume_drift_source` 会写成 `radius_drift_proxy`。`res_floor` 是体素半格长度，只挂在 H3 这种长度指标上。
+`radius_drift` 是平均半径的百分比，不是体积。没有 SciPy 或凸包计算失败时 `volume_drift` 与它相同。新结果的每行 `volume_drift_source` 记录实际采用的 `convex_hull` 或 `radius_drift_proxy`，顶层 provenance 中同名字段反映环境是否安装 SciPy。历史结果可能没有逐行来源字段。`res_floor` 是体素半格长度，只挂在 H3 这种长度指标上。
 
 ## 命令
 
@@ -84,6 +84,10 @@ uv run python -m pfdenoise matrix \
 ```
 
 每格写入 `experiments/exp-pfdenoise-004/<噪声>/seed-<种子>/results.json` 和 `verdict.json`。`summary.json` 只计数。退出码 5 表示该格有假设被推翻，矩阵命令本身仍以 0 结束。求解器抛错时该格三行都只有 `error`，不补 0，对应假设记为 UNTESTED。
+
+新版矩阵汇总额外记录 `expected_cells`、`recorded_cells` 和 `all_cells_recorded`。运行或恢复开始时先写空汇总，每完成一格再原子更新；中途停止时可据此识别尚未记录的格。`all_cells_recorded` 只表示格数齐全，各格仍需检查求解失败和核验错误。旧汇总可能没有这些字段。基准修改预注册快照，或核验器修改结果文件时，运行会停止，恢复也会检查结果摘要。未指定矩阵协议的历史预注册继续使用 `legacy_oracle`。
+
+新预注册可在 `matrix.protocol` 显式指定 `pfdenoise.main/1`，并冻结形状、点数、噪声、种子、求解器、密度倍数和可选 `solver_kwargs`。每格运行主协议并产出 v2 结果，FieldMate 使用严格摘要核验。单格准备失败时写入 `failure.json` 并停止，恢复时归档该失败后重试；求解器失败行可用 `--resume --retry-failed` 归档并重跑。恢复要求协议、包源码和 Python、NumPy、SciPy 版本与 manifest 一致。通过 `--fieldmate` 指定的项目源码和包内资源会记录摘要，选用 `ipol_bilateral` 时也记录其可执行文件摘要；执行前后及恢复时检查这些身份。自定义核验回调、FieldMate 解释器、动态库与系统环境没有由此绑定。可复现夹具和限制见 [主协议矩阵夹具](../experiments/fixture-main-matrix-20261111/README.md)。023 的网格确认执行器尚未接入。
 
 ## 矩阵归档（2026-11-02）
 

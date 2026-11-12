@@ -53,6 +53,7 @@ def resolve_run(prereg_path: str | Path | None, *, shape: str, n: int, noise: st
                 seed: int, solvers: list[str], experiment_id: str | None,
                 dense_mult: int = 4, solver_kwargs: dict[str, Any] | None = None,
                 prereg_bytes: bytes | None = None,
+                allow_main_matrix: bool = False,
                 ) -> str | None:
     """没有预注册时原样返回实验 ID。有预注册时，ID 以文件里的为准。"""
     if not prereg_path:
@@ -70,6 +71,28 @@ def resolve_run(prereg_path: str | Path | None, *, shape: str, n: int, noise: st
             "冻结条件与本次运行不一致：" + "；".join(problems)
         )
     pid = str(doc.get("id") or "").strip()
+    if allow_main_matrix and "matrix" in doc:
+        from .matrix_run import MatrixSpecError, parse_matrix
+        try:
+            spec = parse_matrix(doc)
+        except (MatrixSpecError, TypeError, ValueError) as exc:
+            raise PreregLockError(f"矩阵预注册无效：{exc}") from exc
+        if spec.get("protocol") != "pfdenoise.main/1":
+            raise PreregLockError("主协议矩阵必须显式声明 pfdenoise.main/1")
+        expected = {
+            "shape": spec["shape"], "n": spec["n"], "solvers": spec["solvers"],
+            "dense_mult": spec["dense_mult"], "solver_kwargs": spec["solver_kwargs"],
+        }
+        problems = lock_problems(expected, actual)
+        if (type(noise) is not str or type(seed) is not int
+                or noise not in spec["noises"] or seed not in spec["seeds"]):
+            problems.append("噪声或种子不在矩阵中")
+        cell_id = f"{pid}/{noise}/seed-{seed}"
+        if experiment_id is not None and experiment_id != cell_id:
+            problems.append("矩阵单元编号与条件不一致")
+        if problems:
+            raise PreregLockError("冻结条件与本次运行不一致：" + "；".join(problems))
+        return cell_id
     if experiment_id and pid and str(experiment_id) != pid:
         raise PreregLockError(f"实验 ID {experiment_id} 与预注册 {pid} 不一致")
     if experiment_id:

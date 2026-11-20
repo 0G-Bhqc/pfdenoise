@@ -42,9 +42,16 @@ def parse_matrix(prereg: dict[str, Any]) -> dict[str, Any]:
                if key not in spec]
     if missing:
         raise MatrixSpecError(f"matrix 缺少 {missing}")
-    noises = [str(item) for item in spec["noises"]]
-    seeds = [int(item) for item in spec["seeds"]]
-    solvers = [str(item) for item in spec["solvers"]]
+    if (not isinstance(spec["noises"], list)
+            or any(type(item) is not str or not item.strip() for item in spec["noises"])
+            or not isinstance(spec["seeds"], list)
+            or any(type(item) is not int or isinstance(item, bool) for item in spec["seeds"])
+            or not isinstance(spec["solvers"], list)
+            or any(type(item) is not str or not item.strip() for item in spec["solvers"])):
+        raise MatrixSpecError("matrix.noises、seeds、solvers 必须使用非空字符串或整数列表")
+    noises = list(spec["noises"])
+    seeds = list(spec["seeds"])
+    solvers = list(spec["solvers"])
     if len(noises) < 2 or len(set(noises)) != len(noises):
         raise MatrixSpecError("matrix.noises 至少两种，且不能重复")
     if len(seeds) < 2 or len(set(seeds)) != len(seeds):
@@ -57,10 +64,14 @@ def parse_matrix(prereg: dict[str, Any]) -> dict[str, Any]:
     unknown_solver = [name for name in solvers if name not in SOLVERS]
     if unknown_solver:
         raise MatrixSpecError(f"未知求解器 {unknown_solver}")
-    shape = str(spec["shape"])
+    if type(spec["shape"]) is not str or not spec["shape"].strip():
+        raise MatrixSpecError("matrix.shape 必须是非空字符串")
+    shape = spec["shape"]
     if shape not in SHAPES:
         raise MatrixSpecError(f"未知曲面 {shape!r}")
-    n = int(spec["n"])
+    if type(spec["n"]) is not int or isinstance(spec["n"], bool):
+        raise MatrixSpecError("matrix.n 必须是整数")
+    n = spec["n"]
     if n < 1:
         raise MatrixSpecError("matrix.n 必须是正整数")
     study = str(prereg.get("id") or "").strip()
@@ -70,11 +81,14 @@ def parse_matrix(prereg: dict[str, Any]) -> dict[str, Any]:
         "experiment_id": study,
         "shape": shape,
         "n": n,
-        "dense_mult": int(spec.get("dense_mult", 4)),
+        "dense_mult": spec.get("dense_mult", 4),
         "noises": noises,
         "seeds": seeds,
         "solvers": solvers,
     }
+    if (type(result["dense_mult"]) is not int or isinstance(result["dense_mult"], bool)
+            or result["dense_mult"] < 1):
+        raise MatrixSpecError("matrix.dense_mult 必须是正整数")
     protocol = spec.get("protocol", "legacy_oracle")
     if protocol not in ("legacy_oracle", "pfdenoise.main/1"):
         raise MatrixSpecError("未知矩阵协议")

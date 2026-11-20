@@ -45,6 +45,26 @@ def test_parse_rejects_missing_matrix():
         parse_matrix({"id": "x"})
 
 
+@pytest.mark.parametrize("field, value", [
+    ("noises", "gaussian"),
+    ("noises", ["gaussian", 1]),
+    ("seeds", ["7", 11]),
+    ("seeds", True),
+    ("solvers", ["none", None]),
+    ("n", "32"),
+    ("n", True),
+    ("dense_mult", 0),
+])
+def test_parse_rejects_implicitly_coerced_matrix_values(field, value):
+    doc = _prereg()
+    if field in ("noises", "seeds", "solvers"):
+        doc["matrix"][field] = value
+    else:
+        doc["matrix"][field] = value
+    with pytest.raises(MatrixSpecError):
+        parse_matrix(doc)
+
+
 def test_run_writes_each_cell_and_keeps_solver_failure(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()), encoding="utf-8")

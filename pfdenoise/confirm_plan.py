@@ -9,10 +9,32 @@ from .confirm_evidence import audit_measurement_manifest, audit_object_ledger
 from .confirm_lock import _FROZEN_023, ConfirmRefused, _design_keys, refusal_reasons
 
 
+def _snapshot(path):
+    """Return bytes for an evidence file, or ``None`` when it is unreadable."""
+    try:
+        return Path(path).read_bytes()
+    except OSError:
+        return None
+
+
+def _check_snapshot(label, path, before, reasons):
+    """Report evidence changes that happen while the plan is being checked."""
+    if before is None:
+        return
+    after = _snapshot(path)
+    if after is None:
+        reasons.append(f"{label}在预检期间无法读取")
+    elif after != before:
+        reasons.append(f"{label}在预检期间发生变化")
+
+
 def build_confirm_plan(protocol_path, *, object_ledger=None, measurement_manifest=None):
     """Enumerate registered cells without sampling or producing a verdict."""
     path = Path(protocol_path)
     raw = path.read_bytes()
+    ledger_raw = _snapshot(object_ledger) if object_ledger is not None else None
+    manifest_raw = (_snapshot(measurement_manifest)
+                    if measurement_manifest is not None else None)
     doc = json.loads(raw)
     if not isinstance(doc, dict) or not isinstance(doc.get("primary"), dict):
         raise ConfirmRefused("确认协议结构无效")
@@ -52,7 +74,9 @@ def build_confirm_plan(protocol_path, *, object_ledger=None, measurement_manifes
         reasons.append("测量清单检查需要对象台账")
     else:
         reasons.extend(audit_measurement_manifest(path, object_ledger, measurement_manifest))
-    if path.read_bytes() != raw:
+    _check_snapshot("对象台账", object_ledger, ledger_raw, reasons)
+    _check_snapshot("测量清单", measurement_manifest, manifest_raw, reasons)
+    if _snapshot(path) != raw:
         raise ConfirmRefused("预注册在预检期间发生变化")
     return {
         "schema": "pfdenoise.confirm.plan/1",

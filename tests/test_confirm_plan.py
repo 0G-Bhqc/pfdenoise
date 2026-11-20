@@ -5,6 +5,7 @@ import pytest
 
 from pfdenoise.cli import main
 from pfdenoise.confirm_lock import ConfirmRefused
+from pfdenoise import confirm_plan as confirm_plan_module
 from pfdenoise.confirm_plan import build_confirm_plan
 
 PROTOCOL = Path(__file__).parents[2] / "fieldmate/examples" / (
@@ -55,3 +56,59 @@ def test_cli_outputs_machine_readable_plan_and_exits_blocked(capsys):
     output = json.loads(capsys.readouterr().out)
     assert output["expected_cells"] == 24
     assert output["executable"] is False
+
+
+def test_plan_reports_evidence_attachment_changes_during_preflight(tmp_path, monkeypatch):
+    doc = json.loads(PROTOCOL.read_text())
+    doc["primary"]["objects"] = [
+        {"id": f"object-{i}", "shape": "heldout", "distance": "mesh"}
+        for i in range(20)
+    ]
+    doc["primary"]["mesh_distance_verified"] = True
+    protocol = tmp_path / "protocol.json"
+    protocol.write_text(json.dumps(doc))
+    ledger = tmp_path / "objects.json"
+    ledger.write_text("before-ledger")
+    manifest = tmp_path / "measurement.json"
+    manifest.write_text("before-manifest")
+
+    def audit_ledger(*args):
+        ledger.write_text("after-ledger")
+        return []
+
+    monkeypatch.setattr(confirm_plan_module, "audit_object_ledger", audit_ledger)
+    monkeypatch.setattr(confirm_plan_module, "audit_measurement_manifest", lambda *args: [])
+    plan = build_confirm_plan(protocol, object_ledger=ledger, measurement_manifest=manifest)
+    assert any("对象台账在预检期间发生变化" in reason
+               for reason in plan["refusal_reasons"])
+
+    ledger.write_text("before-ledger")
+
+    def audit_manifest(*args):
+        manifest.write_text("after-manifest")
+        return []
+
+    monkeypatch.setattr(confirm_plan_module, "audit_object_ledger", lambda *args: [])
+    monkeypatch.setattr(confirm_plan_module, "audit_measurement_manifest", audit_manifest)
+    plan = build_confirm_plan(protocol, object_ledger=ledger, measurement_manifest=manifest)
+    assert any("测量清单在预检期间发生变化" in reason
+               for reason in plan["refusal_reasons"])
+
+
+def test_plan_keeps_missing_ledger_and_empty_manifest_blocked(tmp_path):
+    doc = json.loads(PROTOCOL.read_text())
+    doc["primary"]["objects"] = [
+        {"id": f"object-{i}", "shape": "heldout", "distance": "mesh"}
+        for i in range(20)
+    ]
+    protocol = tmp_path / "protocol.json"
+    protocol.write_text(json.dumps(doc))
+    missing_ledger = tmp_path / "missing-objects.json"
+    empty_manifest = tmp_path / "measurement.json"
+    empty_manifest.write_text("")
+
+    plan = build_confirm_plan(
+        protocol, object_ledger=missing_ledger, measurement_manifest=empty_manifest
+    )
+    assert any("无法读取对象台账" in reason for reason in plan["refusal_reasons"])
+    assert any("无法读取测量清单" in reason for reason in plan["refusal_reasons"])

@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import inspect
+
 import numpy as np
 
 from .noise import _NN
@@ -51,6 +53,15 @@ def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
         raise ValueError("q_max 不能为 NaN")
     if isinstance(block_size, (bool, np.bool_)) or not isinstance(block_size, (int, np.integer)) or block_size < 1:
         raise ValueError("block_size 必须为正整数")
+    # 正则回调统一为 (weighted, target, scale) 三参约定:scale 是 _step 在该点算出的
+    # sᵢ(非零距离中位数)。旧的两参回调在此包一层适配,数值行为不变。
+    ridge_arg = ridge
+    if _ridge_selector is not None:
+        base = _ridge_selector
+        if _selector_arity(base) >= 3:
+            ridge_arg = base
+        else:
+            ridge_arg = lambda weighted, target, scale: base(weighted, target)
     out = src.copy()
     n = len(src)
     info = _empty_info(n, include_stability=diagnostics == "research") if return_info else None
@@ -76,8 +87,7 @@ def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
                     info["reason"][i] = "sample"
                 continue
             block = src[np.asarray(nbr)]
-            step, rec = _step(src[i], block, model, alpha,
-                              _ridge_selector if _ridge_selector is not None else ridge)
+            step, rec = _step(src[i], block, model, alpha, ridge_arg)
             if rec["reason"] == "" and (q_max is not None or (return_info and diagnostics == "research")):
                 rec["q"] = _stability(src[i], block, model, alpha, ridge, rec["scale"])
             if (q_max is not None and rec["reason"] == ""
@@ -124,6 +134,22 @@ def _empty_info(n, *, include_stability=True):
     return info
 
 
+def _selector_arity(selector):
+    """正则回调可接收的位置参数个数;无法内省时按旧的两参约定。"""
+    try:
+        parameters = inspect.signature(selector).parameters.values()
+    except (TypeError, ValueError):
+        return 2
+    positional = 0
+    for parameter in parameters:
+        if parameter.kind in (inspect.Parameter.POSITIONAL_ONLY,
+                              inspect.Parameter.POSITIONAL_OR_KEYWORD):
+            positional += 1
+        elif parameter.kind is inspect.Parameter.VAR_POSITIONAL:
+            return 3
+    return positional
+
+
 def _distance_halves(point, nbr):
     """按到目标点的距离分成两组。距离相同再按偏移坐标排序，不看输入下标。"""
     offset = nbr - point
@@ -144,8 +170,11 @@ def _stability(point, nbr, model, alpha, ridge, scale):
 
 
 def _step(point, nbr, model, alpha, ridge):
+    """单点一步拟合。ridge 为数值,或回调 (weighted, target, scale) -> λ,
+    scale 是该点的 sᵢ(非零距离中位数),供按点标定的正则使用。"""
     rec = {"kept": True, "reason": "", "scale": 0.0, "displacement": 0.0,
-           "rank": 0, "cond": np.nan, "q": np.nan, "ridge": np.nan}
+           "rank": 0, "cond": np.nan, "q": np.nan, "ridge": np.nan,
+           "residual": np.nan}
     delta = nbr - point
     dist = np.linalg.norm(delta, axis=1)
     positive = dist[dist > 1e-15]
@@ -183,11 +212,15 @@ def _step(point, nbr, model, alpha, ridge):
         rec["reason"] = "condition"
         return np.zeros(3), rec
     target = z * np.sqrt(weight)
-    selected_ridge = ridge(weighted, target) if callable(ridge) else ridge
+    selected_ridge = ridge(weighted, target, scale) if callable(ridge) else ridge
     rec["ridge"] = float(selected_ridge)
     coeff = _solve(weighted, target, model, selected_ridge)
     predicted, grad = _eval(coeff, ui, model)
     residual = zi - predicted
+    # 诊断量:有符号法向残差(局部标架 z 向,即邻域 PCA 法向),世界尺度,
+    # 未做 1/(1+|g|²) 投影、未限幅、未乘 strength。info 不含此字段,只供
+    # 标定通道(如 2pass 的 σ̂ 估计)读取。
+    rec["residual"] = scale * float(residual)
     denom = 1.0 + float(grad @ grad)
     step = scale * residual * np.array([-grad[0], -grad[1], 1.0]) / denom
     world = frame @ step

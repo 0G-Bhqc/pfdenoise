@@ -10,11 +10,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
+import subprocess
 import tempfile
 import uuid
-import platform
 from contextlib import contextmanager
-import subprocess
 from pathlib import Path
 from typing import Any, Callable
 
@@ -167,7 +167,8 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 def _write_snapshot(path: Path, raw: bytes) -> None:
     name = None
     try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".matrix-", delete=False) as stream:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".matrix-",
+                                         delete=False) as stream:
             name = stream.name
             stream.write(raw)
             stream.flush()
@@ -250,7 +251,8 @@ def _cell_record(cell: dict[str, Any], results: dict[str, Any],
         "res_floor": results.get("res_floor"),
         "failures": failures,
         "metrics": {key: _metric_map(rows, key) for key in (
-            _METRIC_KEYS + (("p2s",) if results.get("schema") == "pfdenoise.fieldmate.results/2" else ())
+            _METRIC_KEYS + (("p2s",) if results.get("schema")
+                            == "pfdenoise.fieldmate.results/2" else ())
         )},
         "backfilled": None if verdict is None else bool(verdict.get("backfilled")),
         "hypotheses": hypotheses,
@@ -260,7 +262,8 @@ def _cell_record(cell: dict[str, Any], results: dict[str, Any],
 
 
 def summarize(study_id: str, prereg_sha256: str,
-              cells: list[dict[str, Any]], *, expected_cells: int | None = None) -> dict[str, Any]:
+              cells: list[dict[str, Any]], *,
+              expected_cells: int | None = None) -> dict[str, Any]:
     """分格计数。调用方不得把计数最多的判定写成整体 SUPPORTED。"""
     order: list[str] = []
     counts: dict[str, dict[str, int]] = {}
@@ -327,7 +330,8 @@ def _external_identity(spec: dict[str, Any], fieldmate_project: Path | None) -> 
             files.append(project / "uv.lock")
         identity["fieldmate"] = {
             "project": str(project),
-            "files": {str(path.relative_to(project)): hashlib.sha256(path.read_bytes()).hexdigest()
+            "files": {str(path.relative_to(project)):
+                      hashlib.sha256(path.read_bytes()).hexdigest()
                       for path in sorted(files)},
         }
     if "ipol_bilateral" in spec["solvers"]:
@@ -436,7 +440,8 @@ def _run_cells(prereg_path, out_dir, raw, spec, run, verify, retry_failed,
                 from .protocol import run_main_protocol
                 failure_path = cell_dir / "failure.json"
                 if failure_path.exists():
-                    os.replace(failure_path, cell_dir / f"failure.previous.{uuid.uuid4().hex}.json")
+                    os.replace(failure_path,
+                               cell_dir / f"failure.previous.{uuid.uuid4().hex}.json")
                 try:
                     doc = run_main_protocol(
                         shape=spec["shape"], n=spec["n"], noise=cell["noise"],

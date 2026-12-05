@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
+from pfdenoise import confirm_plan as confirm_plan_module
 from pfdenoise.cli import main
 from pfdenoise.confirm_lock import ConfirmRefused
-from pfdenoise import confirm_plan as confirm_plan_module
 from pfdenoise.confirm_plan import build_confirm_plan
 
 PROTOCOL = Path(__file__).parents[2] / "fieldmate/examples" / (

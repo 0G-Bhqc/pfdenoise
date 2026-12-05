@@ -47,6 +47,7 @@ def test_obj_rejects_polygons_and_invalid_indices(tmp_path):
 
 def test_binary_ply_triangles_with_face_scalar_and_truncation(tmp_path):
     import struct
+
     import numpy as np
     path = tmp_path / "triangles.ply"
     header = (b"ply\nformat binary_little_endian 1.0\nelement vertex 3\n"

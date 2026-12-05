@@ -129,11 +129,12 @@ def _sample_bumpy(rng, n, R=1.0, amp=0.12, k=7):
     P = d * rad[:, None]
     # 数值法向（该曲面的解析梯度太啰嗦，且我们只要真值精度到 1e-3 量级）
     eps = 1e-4
-    f = lambda Q: (np.linalg.norm(Q, axis=1) - R * (1.0 + amp * (
-        0.6 * np.sin(3 * np.arctan2(Q[:, 1], Q[:, 0])) * np.cos(2 * Q[:, 2])
-        + 0.4 * np.sin(4 * np.arctan2(Q[:, 2], Q[:, 0]) + 0.7)
-        + 0.25 * np.sin(k * Q[:, 0] + 1.1) * np.sin(k * Q[:, 1] + 0.4)
-        * np.cos(k * Q[:, 2]))))
+    def f(Q):
+        return (np.linalg.norm(Q, axis=1) - R * (1.0 + amp * (
+            0.6 * np.sin(3 * np.arctan2(Q[:, 1], Q[:, 0])) * np.cos(2 * Q[:, 2])
+            + 0.4 * np.sin(4 * np.arctan2(Q[:, 2], Q[:, 0]) + 0.7)
+            + 0.25 * np.sin(k * Q[:, 0] + 1.1) * np.sin(k * Q[:, 1] + 0.4)
+            * np.cos(k * Q[:, 2]))))
     Nv = np.stack([(f(P + eps * np.eye(3)[j]) - f(P - eps * np.eye(3)[j])) / (2 * eps)
                    for j in range(3)], axis=1)
     Nv /= np.linalg.norm(Nv, axis=1, keepdims=True)

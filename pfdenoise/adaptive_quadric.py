@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .quadric import denoise_xyz, _solve
+from .quadric import _solve, denoise_xyz
 
 DEFAULT_RIDGES = (0.001, 0.1, 10.0)
 DEFAULT_PENALTY = 0.1
@@ -32,7 +32,8 @@ def select_ridge(weighted, target, candidates=DEFAULT_RIDGES, penalty=DEFAULT_PE
             gram = x_train.T @ x_train
             regularizer = np.diag([0.0, 0.0, 0.0, ridge, 2 * ridge, ridge])
             effective_df = float(np.trace(np.linalg.pinv(gram + regularizer) @ gram))
-            errors.append(prediction_error + penalty * train_residual * effective_df / len(y_train))
+            errors.append(
+                prediction_error + penalty * train_residual * effective_df / len(y_train))
         scores.append(float(np.mean(errors)))
     return float(candidates[int(np.argmin(scores))])
 

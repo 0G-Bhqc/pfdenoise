@@ -30,7 +30,8 @@ _FROZEN_023 = {'id': 'exp-pfdenoise-023',
  'development_seeds': [0, 1, 2, 7, 17, 101, 202, 303, 707, 808, 909],
  'guardrails': {'plane_degradation': {'shape': 'plane',
                                       'metric': 'p2s',
-                                      'versus_plane_fit': '(p2s(fixed_quadric) - p2s(fixed_plane)) '
+                                      'versus_plane_fit': '(p2s(fixed_quadric)'
+                                                          ' - p2s(fixed_plane)) '
                                                           '/ p2s(fixed_plane)',
                                       'versus_input': '(p2s(fixed_quadric) - p2s(none)) / '
                                                       'p2s(none)',
@@ -53,7 +54,8 @@ _FROZEN_023 = {'id': 'exp-pfdenoise-023',
              'baseline': 'none',
              'improvement': '1 - p2s(fixed_quadric) / p2s(none)',
              'aggregate': 'median_over_objects',
-             'bootstrap': {'unit': 'object', 'draws': 5000, 'seed': 23, 'lower_percentile': 2.5},
+             'bootstrap': {'unit': 'object', 'draws': 5000, 'seed': 23,
+                           'lower_percentile': 2.5},
              'pass': {'median_improvement_min': 0.05, 'lower_bound_gt': 0.0},
              'noises': ['gaussian', 'gaussian_hi'],
              'n': [2000, 10000],
@@ -100,7 +102,8 @@ def refusal_reasons(doc: dict[str, Any]) -> list[str]:
         reasons.append("确认协议不接受筛选阈值 q_max")
     if candidate.get("k") != FROZEN_K or candidate.get("alpha") != FROZEN_ALPHA:
         reasons.append(
-            f"候选参数与代码冻结值不一致：协议 k={candidate.get('k')} alpha={candidate.get('alpha')}，"
+            f"候选参数与代码冻结值不一致：协议 k={candidate.get('k')}"
+            f" alpha={candidate.get('alpha')}，"
             f"代码 k={FROZEN_K} alpha={FROZEN_ALPHA}"
         )
     if float(candidate.get("strength", -1)) != 1.0:
@@ -212,7 +215,8 @@ def _bootstrap_lower(values: list[float], doc: dict[str, Any]) -> float:
     return float(np.percentile(stats, float(spec["lower_percentile"])))
 
 
-def _guard_rows(rows: list[dict[str, Any]], name: str, spec: dict[str, Any]) -> dict[tuple, dict[str, Any]] | None:
+def _guard_rows(rows: list[dict[str, Any]], name: str,
+                spec: dict[str, Any]) -> dict[tuple, dict[str, Any]] | None:
     found = {}
     for row in rows:
         if row.get("role") != name:
@@ -252,7 +256,8 @@ def _judge_statistics(doc: dict[str, Any], rows: list[dict[str, Any]]) -> dict[s
                     or not np.isfinite(value) or value < 0
                     or (field.startswith("cross_") and value > 1)):
                 raise ConfirmRefused(f"结果指标无效: {field}")
-        if role == "primary" and row.get("object") not in {o["id"] for o in doc["primary"]["objects"]}:
+        if role == "primary" and row.get("object") not in {
+                o["id"] for o in doc["primary"]["objects"]}:
             raise ConfirmRefused("结果包含未注册对象")
         spec = doc["primary"] if role == "primary" else doc["guardrails"][role]
         if (row.get("n"), row.get("noise"), row.get("seed")) not in _design_keys(spec):
@@ -281,8 +286,10 @@ def _judge_statistics(doc: dict[str, Any], rows: list[dict[str, Any]]) -> dict[s
         versus_plane = []
         versus_input = []
         for row in plane_rows.values():
-            versus_plane.append(_relative_increase(float(row["p2s_fixed_quadric"]), float(row["p2s_fixed_plane"])))
-            versus_input.append(_relative_increase(float(row["p2s_fixed_quadric"]), float(row["p2s_none"])))
+            versus_plane.append(_relative_increase(
+                float(row["p2s_fixed_quadric"]), float(row["p2s_fixed_plane"])))
+            versus_input.append(_relative_increase(
+                float(row["p2s_fixed_quadric"]), float(row["p2s_none"])))
         if any(item is None for item in versus_plane + versus_input):
             plane = {"pass": False, "reason": "平面参照距离接近零，相对退化无法计算"}
         else:

@@ -48,5 +48,13 @@ target-version = "py39"
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E741"]
 
+[tool.ruff.lint.per-file-ignores]
+# 包入口先做 UTF-8 兜底、再按固定顺序导入子模块，是刻意安排的导入期副作用，不挪导入。
+"pfdenoise/__init__.py" = ["E402", "I001"]
+"pfdenoise/cli.py" = ["E402"]
+# 一次性分析脚本与测试：不查行长；脚本的导入写在 sys.path 处理之后，位置不动。
+"scripts/**" = ["E501", "E402"]
+"tests/**" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

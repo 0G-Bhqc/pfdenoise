@@ -135,7 +135,8 @@ def run_n2n(shape="bumpy", n=6000, noise="gaussian", seed=0,
     if verbose:
         print(f"无标签协议  曲面={shape}  噪声={noise}")
         print(f"  噪声假设: {nm.assumption_text()}")
-        print(f"  N2N 理论适用: {'是' if nm.n2n_compatible else '否 —— 一致性数值不可按 N2N 解读'}")
+        print(f"  N2N 理论适用: "
+              f"{'是' if nm.n2n_compatible else '否 —— 一致性数值不可按 N2N 解读'}")
         print(f"  原始两观测一致性 = {M.n2n_consistency(A, B):.4f}（应作为下界参考）\n")
 
     rows = []
@@ -229,7 +230,8 @@ def run_bias_variance(shape="bumpy", n=3000, noise="realistic", k_runs=3,
         bv_rows.append(row)
         if verbose:
             print(f"  {name:<22} Var={row['variance']:.6f}  Consist={row['consistency']:.4f}  "
-                  f"BiasCD={row['bias_cd']:.4f}  TotalMSE={row['total_mse']:.6f}  ({dt_s:.2f}s/run)")
+                  f"BiasCD={row['bias_cd']:.4f}  TotalMSE={row['total_mse']:.6f}"
+                  f"  ({dt_s:.2f}s/run)")
     return bv_rows
 
 
@@ -267,7 +269,7 @@ def make_table(rows, fmt="markdown", title=None):
     out.append("|" + "|".join(["---"] * len(cols)) + "|")
     for r in rows:
         cells = []
-        for key, label, kind in cols:
+        for key, _label, kind in cols:
             v = r.get(key, "")
             if kind == "num" and v != "":
                 sign = f"{v:+.2f}" if key in ABS_METRICS else f"{v:.4f}"
@@ -310,7 +312,7 @@ def make_bv_table(rows, fmt="markdown", title=None):
     out.append("|" + "|".join(["---"] * len(cols)) + "|")
     for r in rows:
         cells = []
-        for key, label, kind in cols:
+        for key, _label, kind in cols:
             v = r.get(key, "")
             if kind == "num" and v != "":
                 cells.append(f"{v:.4f}")

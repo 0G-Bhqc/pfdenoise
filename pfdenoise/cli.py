@@ -10,8 +10,14 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, OSError):
         pass
 
-from .benchmark import (DEFAULT_SOLVERS, make_table, make_bv_table,
-                        run_benchmark, run_n2n, run_bias_variance)
+from .benchmark import (
+    DEFAULT_SOLVERS,
+    make_bv_table,
+    make_table,
+    run_benchmark,
+    run_bias_variance,
+    run_n2n,
+)
 from .mesh_io import denoise_file
 from .noise import NOISE_MODELS
 from .shapes import SHAPES, VERIFIED_SHAPES
@@ -106,7 +112,9 @@ def cmd_bv(args):
                              solver_names=args.solvers,
                              solver_kwargs={s: {} for s in args.solvers})
     print()
-    print(make_bv_table(rows, title=f"偏差-方差分解协议: {args.shape} / {args.noise} / n={args.n} / K={args.k}"))
+    print(make_bv_table(
+        rows,
+        title=f"偏差-方差分解协议: {args.shape} / {args.noise} / n={args.n} / K={args.k}"))
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(make_bv_table(rows, fmt="csv"))
@@ -195,8 +203,8 @@ def cmd_matrix(args):
             raise SystemExit(f"找不到 FieldMate 项目目录：{project}")
 
     try:
-        summary = run_matrix(args.prereg, args.out, fieldmate_project=project, resume=args.resume,
-                             retry_failed=args.retry_failed)
+        summary = run_matrix(args.prereg, args.out, fieldmate_project=project,
+                             resume=args.resume, retry_failed=args.retry_failed)
     except MatrixSpecError as exc:
         raise SystemExit(f"预注册矩阵无效：{exc}") from exc
     print(f"矩阵已写入 {args.out}")
@@ -275,7 +283,8 @@ def main(argv=None):
 
     pc = sub.add_parser("confirm", help="检查固定二次拟合的独立确认协议，不运行确认")
     pc.add_argument("--prereg", required=True, help="exp-pfdenoise-023 的预注册")
-    pc.add_argument("--object-ledger", default=None, help="仅做对象台账文件与摘要机械检查，不解除确认阻断")
+    pc.add_argument("--object-ledger", default=None,
+                    help="仅做对象台账文件与摘要机械检查，不解除确认阻断")
     pc.add_argument("--measurement-manifest", default=None,
                     help="检查测量报告与协议、台账、源码及环境的内容绑定")
     pc.set_defaults(func=cmd_confirm)

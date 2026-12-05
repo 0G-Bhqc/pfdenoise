@@ -6,7 +6,11 @@ import pytest
 
 from pfdenoise.cli import main
 from pfdenoise.confirm_lock import (
-    ConfirmRefused, _judge_statistics, judge, load_protocol, refusal_reasons,
+    ConfirmRefused,
+    _judge_statistics,
+    judge,
+    load_protocol,
+    refusal_reasons,
 )
 from pfdenoise.quadric import FROZEN_ALPHA, FROZEN_K
 

@@ -51,7 +51,8 @@ def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
         raise ValueError("ridge 必须为有限非负数")
     if q_max is not None and np.isnan(float(q_max)):
         raise ValueError("q_max 不能为 NaN")
-    if isinstance(block_size, (bool, np.bool_)) or not isinstance(block_size, (int, np.integer)) or block_size < 1:
+    if (isinstance(block_size, (bool, np.bool_))
+            or not isinstance(block_size, (int, np.integer)) or block_size < 1):
         raise ValueError("block_size 必须为正整数")
     # 正则回调统一为 (weighted, target, scale) 三参约定:scale 是 _step 在该点算出的
     # sᵢ(非零距离中位数)。旧的两参回调在此包一层适配,数值行为不变。
@@ -61,7 +62,8 @@ def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
         if _selector_arity(base) >= 3:
             ridge_arg = base
         else:
-            ridge_arg = lambda weighted, target, scale: base(weighted, target)
+            def ridge_arg(weighted, target, scale):
+                return base(weighted, target)
     out = src.copy()
     n = len(src)
     info = _empty_info(n, include_stability=diagnostics == "research") if return_info else None
@@ -88,7 +90,8 @@ def denoise_xyz(points, *, model="quadric", k=FROZEN_K, alpha=FROZEN_ALPHA,
                 continue
             block = src[np.asarray(nbr)]
             step, rec = _step(src[i], block, model, alpha, ridge_arg)
-            if rec["reason"] == "" and (q_max is not None or (return_info and diagnostics == "research")):
+            if rec["reason"] == "" and (
+                    q_max is not None or (return_info and diagnostics == "research")):
                 rec["q"] = _stability(src[i], block, model, alpha, ridge, rec["scale"])
             if (q_max is not None and rec["reason"] == ""
                     and (not np.isfinite(rec["q"]) or rec["q"] > float(q_max))):

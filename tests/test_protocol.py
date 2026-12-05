@@ -287,7 +287,8 @@ def test_density_jump_thins_one_side_and_keeps_coordinates():
     again = model.apply(P, N, np.random.default_rng(3))
     assert model.preserves_index is False
     assert np.array_equal(out, again)
-    keys = lambda Q: set(map(tuple, np.round(Q, 10)))
+    def keys(Q):
+        return set(map(tuple, np.round(Q, 10)))
     low = P[:, 0] < np.median(P[:, 0])
     assert keys(P[low]) <= keys(out)
     assert keys(out) < keys(P)

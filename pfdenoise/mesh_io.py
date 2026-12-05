@@ -16,8 +16,6 @@
 """
 from __future__ import annotations
 
-import os
-import re
 from pathlib import Path
 from typing import Any
 
@@ -130,7 +128,7 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
                         and prop[3] in ("vertex_indices", "vertex_index")]
         if n_faces and len(face_indices) != 1:
             raise ValueError("PLY 面必须声明一组三角索引")
-        with open(p, "r", encoding="utf-8", errors="replace") as f:
+        with open(p, encoding="utf-8", errors="replace") as f:
             # 跳过 header
             for line in f:
                 if line.strip() == "end_header":
@@ -252,12 +250,14 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
                         if len(count_raw) != count_dtype.itemsize:
                             raise ValueError("二进制 PLY 面数据不完整")
                         count = int(np.frombuffer(count_raw, dtype=count_dtype)[0])
-                        if name not in ("vertex_indices", "vertex_index") or count != 3 or indices is not None:
+                        if (name not in ("vertex_indices", "vertex_index")
+                                or count != 3 or indices is not None):
                             raise ValueError("二进制 PLY 面必须是单组三角索引")
                         data = f.read(count * item_dtype.itemsize)
                         if len(data) != count * item_dtype.itemsize:
                             raise ValueError("二进制 PLY 面数据不完整")
-                        indices = [int(index) for index in np.frombuffer(data, dtype=item_dtype)]
+                        indices = [int(index)
+                                   for index in np.frombuffer(data, dtype=item_dtype)]
                         if any(index < 0 or index >= n_vertices for index in indices):
                             raise ValueError("二进制 PLY 面的顶点索引越界")
                     elif len(prop) == 2 and prop[0] in dtype_map:
@@ -340,7 +340,7 @@ def load_obj(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
     norms: list[list[float]] = []
     faces: list[list[int]] = []
 
-    with open(p, "r", encoding="utf-8", errors="replace") as f:
+    with open(p, encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#"):

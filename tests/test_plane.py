@@ -3,7 +3,7 @@
 import numpy as np
 
 from pfdenoise.metrics import chamfer
-from pfdenoise.noise import Gaussian, _NN
+from pfdenoise.noise import _NN, Gaussian
 from pfdenoise.shapes import make_shape
 from pfdenoise.solvers import bilateral, laplacian, plane
 

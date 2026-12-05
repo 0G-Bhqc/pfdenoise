@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 import scipy
 import trimesh
+from validate_mesh_distance import reference
 
 from pfdenoise.mesh_distance import point_mesh_distance
 from pfdenoise.mesh_io import load_ply
-from validate_mesh_distance import reference
 
 
 def sha(data):

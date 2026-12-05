@@ -16,6 +16,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # 确认协议的用例读取同级目录下 fieldmate 仓的预注册文件（tests/test_confirm_*.py）。
+      # 工作区是 <runner 工作目录>/pfdenoise，兄弟仓要放在 <runner 工作目录>/fieldmate。
+      - uses: actions/checkout@v4
+        with:
+          repository: 0G-Bhqc/fieldmate
+          path: ${{ github.workspace }}/../fieldmate
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}

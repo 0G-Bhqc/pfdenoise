@@ -334,7 +334,7 @@ ruff check .
 
 2026-11-12 使用本地 Python 3.12 运行 `pytest -q -p no:cacheprovider`，227 项通过、1 项跳过。该结果覆盖当时的代码与测试，固定二次算子的独立网格确认仍在进行，详见下方实验算子说明和[确认台账](docs/confirm-object-ledger.md)。
 
-2026-12-05 使用本地 Python 3.14（Windows，`.venv`）运行 `pytest -q -p no:cacheprovider`：270 项通过、25 项跳过、0 项失败；`ruff check .` 全部通过。新增跳过的 23 项均为 Windows 平台差异：21 项依赖 Unix `fcntl` 文件锁（`matrix_run` 矩阵运行与确认矩阵夹具），1 项伪造的 dyld 快照输出使用 POSIX 绝对路径、Windows 临时目录路径解析不出来，1 项需要管理员特权才能创建符号链接；这些用例在 macOS/Linux CI 矩阵中仍会正常执行。
+2026-12-05 使用本地 Python 3.14（Windows，`.venv`）运行 `pytest -q -p no:cacheprovider`：270 项通过、25 项跳过、0 项失败；`ruff check .` 全部通过。新增跳过的 23 项均为 Windows 平台差异：21 项依赖 Unix `fcntl` 文件锁（`matrix_run` 矩阵运行与确认矩阵夹具），1 项伪造的 dyld 快照输出使用 POSIX 绝对路径、Windows 临时目录路径解析不出来，1 项需要管理员特权才能创建符号链接；这些用例在 Linux CI 作业上仍会正常执行；两个逐位冻结的回归用例只在参考环境（Windows + numpy ≥ 2.5）可比，CI 的其余作业会跳过它们。
 
 ## License
 

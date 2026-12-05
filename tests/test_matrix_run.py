@@ -8,6 +8,13 @@ import pytest
 from pfdenoise.exchange import validate_exchange
 from pfdenoise.matrix_run import MatrixSpecError, parse_matrix, run_matrix
 
+try:
+    import fcntl
+except ImportError:  # Windows 没有 fcntl；包内对这种平台本来就声明"矩阵运行不可用"
+    fcntl = None
+
+needs_file_lock = pytest.mark.skipif(fcntl is None, reason="矩阵运行依赖 fcntl 文件锁")
+
 
 def _prereg():
     return {
@@ -65,6 +72,7 @@ def test_parse_rejects_implicitly_coerced_matrix_values(field, value):
         parse_matrix(doc)
 
 
+@needs_file_lock
 def test_run_writes_each_cell_and_keeps_solver_failure(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()), encoding="utf-8")
@@ -111,6 +119,7 @@ def test_run_writes_each_cell_and_keeps_solver_failure(tmp_path):
     assert summary["cells"][3]["failures"][0]["error"].startswith("RuntimeError")
 
 
+@needs_file_lock
 def test_interrupted_run_resumes_without_recomputing_and_rejects_mismatch(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -142,6 +151,7 @@ def test_interrupted_run_resumes_without_recomputing_and_rejects_mismatch(tmp_pa
         run_matrix(prereg, out, benchmark=benchmark, resume=True, benchmark_id="test-v1")
 
 
+@needs_file_lock
 def test_resume_rejects_tampered_results(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -153,6 +163,7 @@ def test_resume_rejects_tampered_results(tmp_path):
         run_matrix(prereg, out, benchmark=lambda **kw: [], resume=True, benchmark_id="test-v1")
 
 
+@needs_file_lock
 @pytest.mark.parametrize("change", ["noise", "prereg", "solver"])
 def test_resume_rejects_mismatched_cell_even_with_updated_marker(tmp_path, change):
     prereg = tmp_path / "prereg.json"
@@ -178,6 +189,7 @@ def test_resume_rejects_mismatched_cell_even_with_updated_marker(tmp_path, chang
                    benchmark_id="test-v1")
 
 
+@needs_file_lock
 def test_failed_verifier_cannot_reuse_old_verdict(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -192,6 +204,7 @@ def test_failed_verifier_cannot_reuse_old_verdict(tmp_path):
     assert len(list(stale.parent.glob("verdict.previous.*.json"))) == 1
 
 
+@needs_file_lock
 def test_verifier_uses_original_snapshot_when_source_changes(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -207,6 +220,7 @@ def test_verifier_uses_original_snapshot_when_source_changes(tmp_path):
     assert seen == [original] * 4
 
 
+@needs_file_lock
 def test_rejects_snapshot_changed_by_benchmark_without_verifier(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -222,6 +236,7 @@ def test_rejects_snapshot_changed_by_benchmark_without_verifier(tmp_path):
     assert not (out / "gaussian" / "seed-7" / "results.json").exists()
 
 
+@needs_file_lock
 def test_rejects_results_changed_by_verifier_before_counting(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -248,6 +263,7 @@ def test_rejects_results_changed_by_verifier_before_counting(tmp_path):
         run_matrix(prereg, out, benchmark=lambda **kw: [], benchmark_id="test", resume=True)
 
 
+@needs_file_lock
 def test_resume_repairs_initial_interruption_before_snapshot(tmp_path, monkeypatch):
     from pfdenoise import matrix_run
     prereg = tmp_path / "prereg.json"
@@ -264,6 +280,7 @@ def test_resume_repairs_initial_interruption_before_snapshot(tmp_path, monkeypat
     assert (output / "prereg.snapshot.json").read_bytes() == prereg.read_bytes()
 
 
+@needs_file_lock
 def test_retry_failed_preserves_attempt_and_does_not_rerun_successes(tmp_path):
     prereg = tmp_path / "prereg.json"
     prereg.write_text(json.dumps(_prereg()))
@@ -287,6 +304,7 @@ def test_retry_failed_preserves_attempt_and_does_not_rerun_successes(tmp_path):
     assert "first attempt failed" in archived[0].read_text()
 
 
+@needs_file_lock
 def test_main_protocol_matrix_recovers_with_same_non_timing_results(tmp_path, monkeypatch):
     from pfdenoise import protocol
 
@@ -345,6 +363,7 @@ def test_main_protocol_matrix_blocks_historical_and_unregistered_inputs(tmp_path
         run_main_protocol(experiment_id="exp-pfdenoise-004/gaussian/seed-7")
 
 
+@needs_file_lock
 def test_main_matrix_archives_preparation_failure_before_retry(tmp_path, monkeypatch):
     from pfdenoise import protocol
 
@@ -368,6 +387,7 @@ def test_main_matrix_archives_preparation_failure_before_retry(tmp_path, monkeyp
     assert len(list(cell.glob("failure.previous.*.json"))) == 1
 
 
+@needs_file_lock
 def test_main_matrix_rejects_changed_fieldmate_before_resume_and_during_verify(
         tmp_path, monkeypatch):
     from pfdenoise import matrix_run
@@ -408,6 +428,7 @@ def test_main_matrix_rejects_changed_fieldmate_before_resume_and_during_verify(
     assert not summary["all_cells_recorded"]
 
 
+@needs_file_lock
 def test_main_matrix_rejects_replaced_external_binary_on_resume(tmp_path, monkeypatch):
     from pfdenoise import protocol
 

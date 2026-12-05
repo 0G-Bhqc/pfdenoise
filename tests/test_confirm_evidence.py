@@ -3,6 +3,7 @@ import json
 import platform
 
 import numpy as np
+import pytest
 
 from pfdenoise import confirm_evidence
 from pfdenoise.confirm_evidence import audit_measurement_manifest, audit_object_ledger
@@ -70,7 +71,10 @@ def test_reject_traversal_symlink_and_duplicate_content(tmp_path):
     path, protocol, ledger = _ledger(tmp_path)
     outside = tmp_path.parent / f"{tmp_path.name}-outside.ply"
     outside.write_text("outside", encoding="utf-8")
-    (tmp_path / "escape.ply").symlink_to(outside)
+    try:
+        (tmp_path / "escape.ply").symlink_to(outside)
+    except OSError as exc:  # 无特权的 Windows 建不了符号链接（WinError 1314）
+        pytest.skip(f"此平台无法创建符号链接：{exc}")
     ledger["objects"][0]["path"] = "escape.ply"
     ledger["objects"][1]["path"] = f"../{outside.name}"
     ledger["objects"][2]["sha256"] = ledger["objects"][3]["sha256"]

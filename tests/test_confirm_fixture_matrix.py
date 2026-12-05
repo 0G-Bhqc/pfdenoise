@@ -8,6 +8,13 @@ from pfdenoise import confirm_fixture_matrix as matrix
 from pfdenoise.matrix_run import MatrixSpecError, _matrix_lock
 from pfdenoise.mesh_io import save_ply
 
+try:
+    import fcntl
+except ImportError:  # Windows 没有 fcntl；包内对这种平台本来就声明"矩阵运行不可用"
+    fcntl = None
+
+needs_file_lock = pytest.mark.skipif(fcntl is None, reason="矩阵运行依赖 fcntl 文件锁")
+
 
 def _setup(tmp_path):
     mesh = tmp_path / "mesh.ply"
@@ -25,6 +32,7 @@ def _setup(tmp_path):
     return path, mesh
 
 
+@needs_file_lock
 def test_interrupted_fixture_resume_matches_fresh_run(tmp_path, monkeypatch):
     design, mesh = _setup(tmp_path)
     original = matrix.guard_fixture
@@ -44,6 +52,7 @@ def test_interrupted_fixture_resume_matches_fresh_run(tmp_path, monkeypatch):
     assert original is matrix.guard_fixture
 
 
+@needs_file_lock
 def test_fixture_refuses_tamper_and_changed_mesh(tmp_path):
     design, mesh = _setup(tmp_path)
     out = tmp_path / "out"
@@ -57,6 +66,7 @@ def test_fixture_refuses_tamper_and_changed_mesh(tmp_path):
         matrix.run_fixture_matrix(design, mesh, out, resume=True)
 
 
+@needs_file_lock
 def test_fixture_keeps_failed_attempt_then_retries(tmp_path, monkeypatch):
     design, mesh = _setup(tmp_path)
     out = tmp_path / "out"
@@ -73,6 +83,7 @@ def test_fixture_keeps_failed_attempt_then_retries(tmp_path, monkeypatch):
     assert len(list(folder.glob("failure.previous.*.json"))) == 1
 
 
+@needs_file_lock
 def test_fixture_recovers_interruption_before_snapshot(tmp_path, monkeypatch):
     design, mesh = _setup(tmp_path)
     out = tmp_path / "out"
@@ -86,6 +97,7 @@ def test_fixture_recovers_interruption_before_snapshot(tmp_path, monkeypatch):
     assert matrix.run_fixture_matrix(design, mesh, out, resume=True)["completed_cells"] == 3
 
 
+@needs_file_lock
 def test_fixture_rejects_concurrent_writer(tmp_path):
     design, mesh = _setup(tmp_path)
     out = tmp_path / "out"

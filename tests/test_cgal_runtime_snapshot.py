@@ -1,4 +1,5 @@
 import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -6,6 +7,8 @@ import pytest
 from pfdenoise import cgal_runtime as snapshot_cgal_runtime
 
 
+@pytest.mark.skipif(sys.platform == "win32",
+                    reason="伪造的 dyld 输出使用 POSIX 绝对路径，Windows 临时目录路径解析不出来")
 def test_snapshot_records_loaded_files_and_detects_changes(tmp_path, monkeypatch):
     binary, library = tmp_path / "jet", tmp_path / "lib.dylib"
     binary.write_bytes(b"jet")

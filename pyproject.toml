@@ -30,9 +30,9 @@ plot = ["matplotlib>=3.5"]
 dev = ["pytest>=7", "ruff>=0.4"]
 
 [project.urls]
-Homepage = "https://github.com/your-org/pfdenoise"
-Repository = "https://github.com/your-org/pfdenoise"
-Issues = "https://github.com/your-org/pfdenoise/issues"
+Homepage = "https://github.com/0G-Bhqc/pfdenoise"
+Repository = "https://github.com/0G-Bhqc/pfdenoise"
+Issues = "https://github.com/0G-Bhqc/pfdenoise/issues"
 
 [project.scripts]
 pfdenoise = "pfdenoise.cli:main"

@@ -1,0 +1,21 @@
+{
+  "shape": "plane",
+  "noise": "gaussian",
+  "seed": 1,
+  "method": "fixed_ridge_0.1",
+  "input_sha256": "bccd98b1453176a57aec2ee3b910bba5469acbe93527e328c29f5fbdfe7b1fa5",
+  "clean_sha256": "d176436309c3ffda8be61a31ee8a22fddeaefb956bda9fb0aabaffb18fb8b4d4",
+  "process_peak_rss_native_units": 104693760,
+  "status": "ok",
+  "seconds": 0.7027849159999278,
+  "metrics": {
+    "p2s": 0.002215074227980439,
+    "p2s_p95": 0.005527165840894474,
+    "reverse_point_coverage": 0.010444715365292519,
+    "n_out": 10000,
+    "mis_move_rate": 0.1654,
+    "coverage": 0.9929,
+    "mean_displacement": 0.008275227775992832
+  },
+  "output_sha256": "c3e46e5092729516be8b426edb38a08dfaf7e0e9054513cf09682478bb0e9016"
+}

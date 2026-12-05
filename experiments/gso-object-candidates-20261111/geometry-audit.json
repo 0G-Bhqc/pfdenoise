@@ -1,0 +1,230 @@
+{
+  "schema": "pfdenoise.mesh-candidate-audit/1",
+  "manifest_sha256": "cbe2d0daa830a2788f0da47e64fa570e7b424653cbf46958250967b47bb30b75",
+  "script_sha256": "b2b55f4ae35c75d585417002a239585402420d9918bf6ba2e0ac2d9d462e1fda",
+  "mesh_io_sha256": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938",
+  "numpy": "2.5.4",
+  "objects": [
+    {
+      "id": "Weisshai_Great_White_Shark",
+      "mesh_sha256": "d2c6823767376d90347296a37cd1495ccb402fbc1159353ee67c10216317c28f",
+      "vertices": 2958,
+      "faces": 5912,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Vtech_Roll_Learn_Turtle",
+      "mesh_sha256": "93fb38393069c4df4e3fd9583219ead8ece2525fb3075cf4d85f9ea29da9a002",
+      "vertices": 15331,
+      "faces": 30686,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Vtech_Cruise_Learn_Car_25_Years",
+      "mesh_sha256": "adbe523c664706aeca5b2c9f7a0a866f9fdf4c5df177e534f18b6169efeb3915",
+      "vertices": 9235,
+      "faces": 18502,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Victor_Reversible_Bookend",
+      "mesh_sha256": "7b7e740402532a5782185c1007a1faa37aaf9928a8ae871f039f48aa5ef60813",
+      "vertices": 8157,
+      "faces": 16418,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Utana_5_Porcelain_Ramekin_Large",
+      "mesh_sha256": "7b46d9c795bf8c7535c87becec002fac8583481e9bdc70b75b7a93a8cdbdbefa",
+      "vertices": 9337,
+      "faces": 18670,
+      "unused_vertices": 0,
+      "zero_area_faces": 2,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Ubisoft_RockSmith_Real_Tone_Cable_Xbox_360",
+      "mesh_sha256": "f5cb74223b595cd18d049a961c90ed68df17f2ced9ec5b50b8ec017d79677e94",
+      "vertices": 18871,
+      "faces": 37794,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "TriStar_Products_PPC_Power_Pressure_Cooker_XL_in_Black",
+      "mesh_sha256": "a7a43ba26d49670c9fafa62f207d1376bb0cb4b0a091aae20b932cbf0aba4414",
+      "vertices": 12527,
+      "faces": 25054,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Toysmith_Windem_Up_Flippin_Animals_Dog",
+      "mesh_sha256": "92c37b46ebb59800ab3b739381686e6798c2fe8cf74ff5ba63387f5f4860a91a",
+      "vertices": 7836,
+      "faces": 15672,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Toys_R_Us_Treat_Dispenser_Smart_Puzzle_Foobler",
+      "mesh_sha256": "eba0e07df792f922ee3ef15da4b933961587045a075e91acd58eab2411d6e30e",
+      "vertices": 4428,
+      "faces": 8852,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Top_Paw_Dog_Bowl_Blue_Paw_Bone_Ceramic_25_fl_oz_total",
+      "mesh_sha256": "dd38b8fc8d1a6e8d3f81f5784425369099157edcb408a9ed69dd57afae5a1238",
+      "vertices": 2308,
+      "faces": 4612,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Tray_Rectangle_Porcelain",
+      "mesh_sha256": "a37913eabcfdae48d8f7f4be857ecffd914f9fe97a0c76cc2853f8fb0a8d8829",
+      "vertices": 1372,
+      "faces": 2740,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Salad_Plate_Square_Rim_Porcelain",
+      "mesh_sha256": "071fb1691447bb074a88ac894893e81ee8d7ba7eccec0599260000fba7fb829f",
+      "vertices": 1899,
+      "faces": 3794,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Porcelain_Teapot_White",
+      "mesh_sha256": "3573de18679033cdd4ad9e8f1a03753942987449a623539192e89d585473d28a",
+      "vertices": 4162,
+      "faces": 8324,
+      "unused_vertices": 0,
+      "zero_area_faces": 2,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Porcelain_Pitcher_White",
+      "mesh_sha256": "0458fb14f62b3fb1e612d27bda0cc3fd6b7ced872f92d02b5a0cec44b122f93a",
+      "vertices": 4674,
+      "faces": 9344,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Porcelain_Coffee_Mug_All_Over_Bead_White",
+      "mesh_sha256": "54687d579123bd57cb0b3ea939f5bf2b98188dfa26a045dc65c7898beb5e3540",
+      "vertices": 8322,
+      "faces": 16644,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Textured_Damask_Bath_Towel_Pink",
+      "mesh_sha256": "3743c353bf9cf41840a87b85cfdbdfc29b27b120965466764875971c000a78ac",
+      "vertices": 21860,
+      "faces": 43716,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Basket_Natural_Finish_Fabric_Liner_Small",
+      "mesh_sha256": "06ff21dad63cdf1d39ed94114d077ccf3db9b50b87be8c1660ec87a97f971777",
+      "vertices": 33143,
+      "faces": 66390,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Threshold_Bamboo_Ceramic_Soap_Dish",
+      "mesh_sha256": "859a1f8d0a2bc101ac65d459850fe45be29c903186bce4987f1b8ad97cc01c3c",
+      "vertices": 5912,
+      "faces": 11820,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Sushi_Mat",
+      "mesh_sha256": "518018d93ea4aa4395e5aa81bd7c51b09c6e0cd49e708d8c1854bec22d8a917b",
+      "vertices": 9028,
+      "faces": 18076,
+      "unused_vertices": 0,
+      "zero_area_faces": 2,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    },
+    {
+      "id": "Shurtape_Tape_Purple_CP28",
+      "mesh_sha256": "76cd2fea350c30eac37268ca3bc741ce2a0da006830aab02baf033ef5e3b7589",
+      "vertices": 2362,
+      "faces": 4724,
+      "unused_vertices": 0,
+      "zero_area_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "status": "pending_review"
+    }
+  ],
+  "limitations": "Edge counts and exact degeneracy do not establish physical-object independence, smoothness, single-layer geometry or confirmation eligibility."
+}

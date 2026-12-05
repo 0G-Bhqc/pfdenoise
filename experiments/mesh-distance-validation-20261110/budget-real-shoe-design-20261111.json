@@ -1,0 +1,17 @@
+{
+  "role": "independent development-object measurement",
+  "source": "GoogleResearch/adizero_5Tool_25 version 1",
+  "input_sha256": "3ef1a312213874d230fb49b6de053be3f0050cbd1375c2b7b87edb11efd16bee",
+  "seed": 20261111,
+  "point_counts": [2000, 10000],
+  "reference_points": 160,
+  "sampling": "area-weighted uniform surface samples with independent Gaussian coordinate noise",
+  "sigma_normalized": 0.01,
+  "normalization": "translate by coordinate minimum and divide by bbox diagonal",
+  "project_point_block": 128,
+  "project_face_block": 256,
+  "comparison_tolerance_normalized": 1e-6,
+  "repetitions": 1,
+  "timing": "distance query; trimesh R-tree includes initial index construction",
+  "memory": "peak RSS of each fresh child process"
+}

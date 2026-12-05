@@ -1,0 +1,2193 @@
+{
+  "role": "development",
+  "script_sha256": "ea512666150f2c566caba9a4bbfd2f0d2743c6fc8578f83e709355f7b3d4c54e",
+  "config": {
+    "n": 10000,
+    "shapes": [
+      "plane",
+      "sphere",
+      "torus",
+      "bilayer"
+    ],
+    "noises": [
+      "gaussian",
+      "gaussian_hi"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "k": 48,
+    "alpha": 1.0,
+    "ridge": 0.001,
+    "coverage_of_eligible": 0.75,
+    "distance_tolerance": 0.0001,
+    "uniform_strengths": [
+      0.25,
+      0.5,
+      1.0
+    ],
+    "bilayer_gap": 0.1
+  },
+  "provenance": {
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "pfdenoise": "0.1.1",
+    "scipy": null,
+    "volume_drift_source": "radius_drift_proxy",
+    "git": {
+      "available": true,
+      "commit": "bc62ea9415cf3dad4d155ce15f996fd59104d4d6",
+      "dirty": true,
+      "porcelain": [
+        " M docs/REPRODUCE_LOOP.md",
+        " M experiments/exp-pfdenoise-004/aniso/seed-11/results.json",
+        " M experiments/exp-pfdenoise-004/aniso/seed-11/verdict.json",
+        " M experiments/exp-pfdenoise-004/aniso/seed-19/results.json",
+        " M experiments/exp-pfdenoise-004/aniso/seed-19/verdict.json",
+        " M experiments/exp-pfdenoise-004/aniso/seed-7/results.json",
+        " M experiments/exp-pfdenoise-004/aniso/seed-7/verdict.json",
+        " M experiments/exp-pfdenoise-004/gaussian/seed-11/results.json",
+        " M experiments/exp-pfdenoise-004/gaussian/seed-11/verdict.json",
+        " M experiments/exp-pfdenoise-004/gaussian/seed-19/results.json",
+        " M experiments/exp-pfdenoise-004/gaussian/seed-19/verdict.json",
+        " M experiments/exp-pfdenoise-004/gaussian/seed-7/results.json",
+        " M experiments/exp-pfdenoise-004/gaussian/seed-7/verdict.json",
+        " M experiments/exp-pfdenoise-004/summary.json",
+        " M experiments/exp-pfdenoise-005/gaussian/seed-101/results.json",
+        " M experiments/exp-pfdenoise-005/gaussian/seed-101/verdict.json",
+        " M experiments/exp-pfdenoise-005/gaussian/seed-202/results.json",
+        " M experiments/exp-pfdenoise-005/gaussian/seed-202/verdict.json",
+        " M experiments/exp-pfdenoise-005/gaussian/seed-303/results.json",
+        " M experiments/exp-pfdenoise-005/gaussian/seed-303/verdict.json",
+        " M experiments/exp-pfdenoise-005/gaussian_hi/seed-101/results.json",
+        " M experiments/exp-pfdenoise-005/gaussian_hi/seed-101/verdict.json",
+        " M experiments/exp-pfdenoise-005/gaussian_hi/seed-202/results.json",
+        " M experiments/exp-pfdenoise-005/gaussian_hi/seed-202/verdict.json",
+        " M experiments/exp-pfdenoise-005/gaussian_hi/seed-303/results.json",
+        " M experiments/exp-pfdenoise-005/gaussian_hi/seed-303/verdict.json",
+        " M experiments/exp-pfdenoise-005/summary.json",
+        " M experiments/exp-pfdenoise-006/gaussian/seed-707/results.json",
+        " M experiments/exp-pfdenoise-006/gaussian/seed-707/verdict.json",
+        " M experiments/exp-pfdenoise-006/gaussian/seed-808/results.json",
+        " M experiments/exp-pfdenoise-006/gaussian/seed-808/verdict.json",
+        " M experiments/exp-pfdenoise-006/gaussian/seed-909/results.json",
+        " M experiments/exp-pfdenoise-006/gaussian/seed-909/verdict.json",
+        " M experiments/exp-pfdenoise-006/gaussian_hi/seed-707/results.json",
+        " M experiments/exp-pfdenoise-006/gaussian_hi/seed-707/verdict.json",
+        " M experiments/exp-pfdenoise-006/gaussian_hi/seed-808/results.json",
+        " M experiments/exp-pfdenoise-006/gaussian_hi/seed-808/verdict.json",
+        " M experiments/exp-pfdenoise-006/gaussian_hi/seed-909/results.json",
+        " M experiments/exp-pfdenoise-006/gaussian_hi/seed-909/verdict.json",
+        " M experiments/exp-pfdenoise-006/summary.json",
+        " M pfdenoise/cli.py",
+        " M pfdenoise/exchange.py",
+        " M pfdenoise/prereg_lock.py",
+        " M pfdenoise/protocol.py",
+        " M pfdenoise/solvers.py",
+        " M tests/test_protocol.py",
+        "?? experiments/dev-g2-gate-full/",
+        "?? experiments/dev-g2-gate/",
+        "?? experiments/exp-pfdenoise-011/",
+        "?? experiments/exp-pfdenoise-012/",
+        "?? experiments/exp-pfdenoise-013/",
+        "?? pfdenoise/quadric.py",
+        "?? scripts/run_quadric_development.py",
+        "?? tests/test_quadric.py"
+      ]
+    }
+  },
+  "external_baseline": {
+    "name": "ipol_2017_179_bilateral",
+    "present": true,
+    "path": "/Users/guojihui/Library/CloudStorage/GoogleDrive-bhqc20@gmail.com/我的云端硬盘/GitHub/pfdenoise/third_party/ipol-2017.179/BilateralFilter/build-bilateralfilter",
+    "version": "1.0",
+    "license": "GPL-3.0-or-later",
+    "source": "https://www.ipol.im/pub/art/2017/179/BilateralFilter.zip",
+    "citation": "Digne and de Franchis, IPOL 2017, https://doi.org/10.5201/ipol.2017.179",
+    "build": "clang++ -O2 -std=c++98，没有 OpenMP，没有 -Werror。本机没有 cmake。",
+    "parameters": {
+      "radius": 0.2,
+      "normal_radius": 0.2,
+      "iterations": 1,
+      "oriented": false,
+      "parallel": false
+    },
+    "sample_check": "用官方 sample 和 -R -r 0.04 -n 0.04 -N 1 重跑，点数同为 30000，与随包 sphere_denoised.txt 的 Chamfer 约 0.002，最大约 0.024。不把这次构建说成与作者随包结果逐点相同。",
+    "limitation": "原程序在邻居少于 5 时不写出该点，并且按八叉树顺序输出。评分把输出当作点集。跨层率用来源点的最近带噪点继承层号。",
+    "sha256": "dff1a30fa3ce428d12268759197a2d9d72d0d7e702a18ccd05f0342f1ed8d0fe"
+  },
+  "summary": {
+    "best_uniform_on_seed_0": "fixed_quadric",
+    "development_checks": 16,
+    "joint_gate_wins": 4,
+    "external_failures": 0
+  },
+  "cells": [
+    {
+      "shape": "plane",
+      "noise": "gaussian",
+      "seed": 0,
+      "input_sha256": "02a157baa8cc174c600dbd5e797fc655e54a4d6f830ac2fa290a3455d65b2d76",
+      "eligible": 9917,
+      "retained": 7437,
+      "quadric_with_diagnostics_seconds": 2.5865477089992055,
+      "rows": {
+        "none": {
+          "p2s": 0.007872730478146904,
+          "p2s_p95": 0.01937659294765679,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.0013117019508808471,
+          "p2s_p95": 0.003300484724900984,
+          "mis_move_rate": 0.0937,
+          "coverage": 0.9924,
+          "mean_displacement": 0.007605382519907258,
+          "n_out": 10000,
+          "seconds": 0.9169097909998527
+        },
+        "fixed_quadric": {
+          "p2s": 0.002350384658987921,
+          "p2s_p95": 0.0059054217693160676,
+          "mis_move_rate": 0.1801,
+          "coverage": 0.9917,
+          "mean_displacement": 0.008274211125056703,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.003668854249602478,
+          "p2s_p95": 0.012116613998977935,
+          "mis_move_rate": 0.1331,
+          "coverage": 0.7437,
+          "mean_displacement": 0.006240744352609593,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.002453443153952723,
+          "p2s_p95": 0.006119697606771096,
+          "mis_move_rate": 0.0805,
+          "coverage": 0.7437,
+          "mean_displacement": 0.007852396114332172,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.003690947641957004,
+          "p2s_p95": 0.012500830208855482,
+          "mis_move_rate": 0.133,
+          "coverage": 0.7437,
+          "mean_displacement": 0.006248746614424897,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.005926871828326328,
+          "p2s_p95": 0.014634636848204628,
+          "mis_move_rate": 0.0885,
+          "coverage": 0.9689,
+          "mean_displacement": 0.0020685527812641757,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004098762257653988,
+          "p2s_p95": 0.010223074695274998,
+          "mis_move_rate": 0.1136,
+          "coverage": 0.9845,
+          "mean_displacement": 0.0041371055625283515,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.0009035673331597747,
+          "p2s_p95": 0.0023966541783910257,
+          "n_out": 10000,
+          "seconds": 0.29717079199872387
+        }
+      }
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian",
+      "seed": 1,
+      "input_sha256": "bccd98b1453176a57aec2ee3b910bba5469acbe93527e328c29f5fbdfe7b1fa5",
+      "eligible": 9918,
+      "retained": 7438,
+      "quadric_with_diagnostics_seconds": 2.3799796660005086,
+      "rows": {
+        "none": {
+          "p2s": 0.007994088467807026,
+          "p2s_p95": 0.019593159559560067,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.001292791225270542,
+          "p2s_p95": 0.0031793698727744274,
+          "mis_move_rate": 0.0912,
+          "coverage": 0.9911,
+          "mean_displacement": 0.007724323362597579,
+          "n_out": 10000,
+          "seconds": 0.8505162080000446
+        },
+        "fixed_quadric": {
+          "p2s": 0.0023671972582918264,
+          "p2s_p95": 0.005923089368417552,
+          "mis_move_rate": 0.1731,
+          "coverage": 0.9918,
+          "mean_displacement": 0.008349929344581892,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.003760652942287394,
+          "p2s_p95": 0.012843208305696652,
+          "mis_move_rate": 0.1302,
+          "coverage": 0.7438,
+          "mean_displacement": 0.006261326248707364,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.0024966356032418927,
+          "p2s_p95": 0.00617318518811192,
+          "mis_move_rate": 0.0804,
+          "coverage": 0.7438,
+          "mean_displacement": 0.007918741104583562,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.003736473870696721,
+          "p2s_p95": 0.012740893004903681,
+          "mis_move_rate": 0.1262,
+          "coverage": 0.7438,
+          "mean_displacement": 0.006295029984579742,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.006023933816090049,
+          "p2s_p95": 0.014790282009873023,
+          "mis_move_rate": 0.0862,
+          "coverage": 0.9703,
+          "mean_displacement": 0.002087482336145473,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004169890919596035,
+          "p2s_p95": 0.010236512443959256,
+          "mis_move_rate": 0.1093,
+          "coverage": 0.984,
+          "mean_displacement": 0.004174964672290946,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.0008629519147278122,
+          "p2s_p95": 0.0021605574646066487,
+          "n_out": 10000,
+          "seconds": 0.2465707499995915
+        }
+      }
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian",
+      "seed": 2,
+      "input_sha256": "79ae49ea4a4369e928f72a71e1378c4455342f97b5d703d62f5a22f50ee68ac7",
+      "eligible": 9927,
+      "retained": 7445,
+      "quadric_with_diagnostics_seconds": 3.1326535000007425,
+      "rows": {
+        "none": {
+          "p2s": 0.007923296870346343,
+          "p2s_p95": 0.01910952853909616,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.001249612056064181,
+          "p2s_p95": 0.0031354418815250714,
+          "mis_move_rate": 0.0831,
+          "coverage": 0.9914,
+          "mean_displacement": 0.007654531211685787,
+          "n_out": 10000,
+          "seconds": 0.8184609580002871
+        },
+        "fixed_quadric": {
+          "p2s": 0.0023585665235605832,
+          "p2s_p95": 0.005728511395470245,
+          "mis_move_rate": 0.1747,
+          "coverage": 0.9927,
+          "mean_displacement": 0.00829504077838176,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.0036943335193576382,
+          "p2s_p95": 0.012367267196868512,
+          "mis_move_rate": 0.1308,
+          "coverage": 0.7445,
+          "mean_displacement": 0.006268216261244406,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.002471897046358983,
+          "p2s_p95": 0.006015026619870699,
+          "mis_move_rate": 0.0777,
+          "coverage": 0.7445,
+          "mean_displacement": 0.007863099292655511,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.0037227991596931304,
+          "p2s_p95": 0.012517082205528692,
+          "mis_move_rate": 0.1313,
+          "coverage": 0.7445,
+          "mean_displacement": 0.00626088540345423,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.005967182338101325,
+          "p2s_p95": 0.014436856899315407,
+          "mis_move_rate": 0.0869,
+          "coverage": 0.9689,
+          "mean_displacement": 0.00207376019459544,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004123729019892787,
+          "p2s_p95": 0.010104539034314018,
+          "mis_move_rate": 0.1116,
+          "coverage": 0.9847,
+          "mean_displacement": 0.00414752038919088,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.000835982119304997,
+          "p2s_p95": 0.0021046233972052382,
+          "n_out": 10000,
+          "seconds": 0.2931702919995587
+        }
+      }
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "input_sha256": "f07be00db4eb1cce04082efdf5317c7e54aabee5c5e14fd7c0d86f3f278e10ca",
+      "eligible": 9967,
+      "retained": 7475,
+      "quadric_with_diagnostics_seconds": 2.9272839580007712,
+      "rows": {
+        "none": {
+          "p2s": 0.019681826195367264,
+          "p2s_p95": 0.04844148236914198,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.005370133558323232,
+          "p2s_p95": 0.013123017832138857,
+          "mis_move_rate": 0.091,
+          "coverage": 0.995,
+          "mean_displacement": 0.01566991133401521,
+          "n_out": 10000,
+          "seconds": 0.8964748750004219
+        },
+        "fixed_quadric": {
+          "p2s": 0.005384850163988039,
+          "p2s_p95": 0.013591629622800042,
+          "mis_move_rate": 0.1616,
+          "coverage": 0.9967,
+          "mean_displacement": 0.019440908845620688,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.009372047406437864,
+          "p2s_p95": 0.03482763371156368,
+          "mis_move_rate": 0.1245,
+          "coverage": 0.7475,
+          "mean_displacement": 0.014028278946938064,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.005639951511711038,
+          "p2s_p95": 0.014157533599991473,
+          "mis_move_rate": 0.0646,
+          "coverage": 0.7475,
+          "mean_displacement": 0.018489175215427697,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.008814136314406196,
+          "p2s_p95": 0.030805294279513146,
+          "mis_move_rate": 0.1201,
+          "coverage": 0.7475,
+          "mean_displacement": 0.01469350090277332,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.015152505545059324,
+          "p2s_p95": 0.03722937018826099,
+          "mis_move_rate": 0.0961,
+          "coverage": 0.9873,
+          "mean_displacement": 0.004860227211405172,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.01081981165826127,
+          "p2s_p95": 0.026811800975714225,
+          "mis_move_rate": 0.1141,
+          "coverage": 0.9939,
+          "mean_displacement": 0.009720454422810342,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.004952680214719896,
+          "p2s_p95": 0.012720945350657717,
+          "n_out": 10000,
+          "seconds": 0.23146333399927244
+        }
+      }
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "input_sha256": "5ebeddd85f2049ce8c9873114711499cd802cc5d48d1d70135d7a16658461ef4",
+      "eligible": 9966,
+      "retained": 7474,
+      "quadric_with_diagnostics_seconds": 2.21010141700026,
+      "rows": {
+        "none": {
+          "p2s": 0.019985221169517568,
+          "p2s_p95": 0.04898289889890017,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.005466187845712128,
+          "p2s_p95": 0.013151831452393695,
+          "mis_move_rate": 0.0904,
+          "coverage": 0.9957,
+          "mean_displacement": 0.015872769251010575,
+          "n_out": 10000,
+          "seconds": 0.7335815410006035
+        },
+        "fixed_quadric": {
+          "p2s": 0.005401594776947228,
+          "p2s_p95": 0.013554028899357373,
+          "mis_move_rate": 0.1616,
+          "coverage": 0.9966,
+          "mean_displacement": 0.019735911041244687,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.00925393962657342,
+          "p2s_p95": 0.03386242831767073,
+          "mis_move_rate": 0.1212,
+          "coverage": 0.7474,
+          "mean_displacement": 0.014385375569937565,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.005687062294578179,
+          "p2s_p95": 0.014342185336805226,
+          "mis_move_rate": 0.0635,
+          "coverage": 0.7474,
+          "mean_displacement": 0.018726728530327138,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.00904573690428514,
+          "p2s_p95": 0.0319815581278357,
+          "mis_move_rate": 0.1233,
+          "coverage": 0.7474,
+          "mean_displacement": 0.014818105268939211,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.015374148745342348,
+          "p2s_p95": 0.037622076214368375,
+          "mis_move_rate": 0.0962,
+          "coverage": 0.9887,
+          "mean_displacement": 0.004933977760311172,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010967616736323299,
+          "p2s_p95": 0.02707945842430873,
+          "mis_move_rate": 0.1127,
+          "coverage": 0.9937,
+          "mean_displacement": 0.009867955520622343,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.005035908553867897,
+          "p2s_p95": 0.012541920389952813,
+          "n_out": 10000,
+          "seconds": 0.24326441700031864
+        }
+      }
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "input_sha256": "8fb558e0600d2704d654664a24f0bd36566736a3bfe7b461f9e2ac088676fc16",
+      "eligible": 9967,
+      "retained": 7475,
+      "quadric_with_diagnostics_seconds": 2.3768644579995453,
+      "rows": {
+        "none": {
+          "p2s": 0.01980824217586586,
+          "p2s_p95": 0.0477738213477404,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.005431907790418056,
+          "p2s_p95": 0.012990391166718162,
+          "mis_move_rate": 0.0898,
+          "coverage": 0.9957,
+          "mean_displacement": 0.01572694066326389,
+          "n_out": 10000,
+          "seconds": 0.8842811669983348
+        },
+        "fixed_quadric": {
+          "p2s": 0.005419089283446398,
+          "p2s_p95": 0.01317149216200057,
+          "mis_move_rate": 0.1639,
+          "coverage": 0.9967,
+          "mean_displacement": 0.019620026071022416,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.009202530593075698,
+          "p2s_p95": 0.0336638018190187,
+          "mis_move_rate": 0.1243,
+          "coverage": 0.7475,
+          "mean_displacement": 0.014366986744407026,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.005688206290389636,
+          "p2s_p95": 0.013899020969341196,
+          "mis_move_rate": 0.0674,
+          "coverage": 0.7475,
+          "mean_displacement": 0.01864106472282692,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009087420203825074,
+          "p2s_p95": 0.0320462678000983,
+          "mis_move_rate": 0.1241,
+          "coverage": 0.7475,
+          "mean_displacement": 0.014651292248667807,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.015218455130988332,
+          "p2s_p95": 0.036789909002099205,
+          "mis_move_rate": 0.0927,
+          "coverage": 0.9881,
+          "mean_displacement": 0.004905006517755604,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010845997148873736,
+          "p2s_p95": 0.026362572678530007,
+          "mis_move_rate": 0.1117,
+          "coverage": 0.9941,
+          "mean_displacement": 0.009810013035511208,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.004967555790809968,
+          "p2s_p95": 0.012366563621252442,
+          "n_out": 10000,
+          "seconds": 0.22486812500028464
+        }
+      }
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 0,
+      "input_sha256": "0c6c842daed480d0a54ab4c5b744b9d694637ec5bcd93e28a6bc178087949722",
+      "eligible": 9929,
+      "retained": 7446,
+      "quadric_with_diagnostics_seconds": 2.22638891600036,
+      "rows": {
+        "none": {
+          "p2s": 0.007953103699891068,
+          "p2s_p95": 0.019565342493931354,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.004192465643454112,
+          "p2s_p95": 0.006876541417875387,
+          "mis_move_rate": 0.311,
+          "coverage": 0.993,
+          "mean_displacement": 0.008645590266987253,
+          "n_out": 10000,
+          "seconds": 0.7802828749991022
+        },
+        "fixed_quadric": {
+          "p2s": 0.0024103446042905785,
+          "p2s_p95": 0.0060956043852871435,
+          "mis_move_rate": 0.1794,
+          "coverage": 0.9929,
+          "mean_displacement": 0.00833400442696813,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.003709214115727466,
+          "p2s_p95": 0.012466637029459009,
+          "mis_move_rate": 0.1312,
+          "coverage": 0.7446,
+          "mean_displacement": 0.006320682578210519,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.002512327015684638,
+          "p2s_p95": 0.006263558989154016,
+          "mis_move_rate": 0.081,
+          "coverage": 0.7446,
+          "mean_displacement": 0.007904805356266455,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.003804063621988798,
+          "p2s_p95": 0.012541942752852897,
+          "mis_move_rate": 0.1369,
+          "coverage": 0.7446,
+          "mean_displacement": 0.006251138390715936,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.005994747751550659,
+          "p2s_p95": 0.01466875651212323,
+          "mis_move_rate": 0.0927,
+          "coverage": 0.9709,
+          "mean_displacement": 0.0020835011067420325,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004152589447365319,
+          "p2s_p95": 0.010141924475838015,
+          "mis_move_rate": 0.1164,
+          "coverage": 0.9855,
+          "mean_displacement": 0.004167002213484065,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.00405405467272661,
+          "p2s_p95": 0.006897397020841415,
+          "n_out": 10000,
+          "seconds": 0.12309166700106289
+        }
+      }
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 1,
+      "input_sha256": "f5c39aa173515d5536f6ccf000e0438628302c26a1b244df599ac16f32113b1d",
+      "eligible": 9912,
+      "retained": 7434,
+      "quadric_with_diagnostics_seconds": 2.4701921249998122,
+      "rows": {
+        "none": {
+          "p2s": 0.007925180353626899,
+          "p2s_p95": 0.019590087463224975,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.004022116262539921,
+          "p2s_p95": 0.007013831358434391,
+          "mis_move_rate": 0.3019,
+          "coverage": 0.9924,
+          "mean_displacement": 0.008586265971895162,
+          "n_out": 10000,
+          "seconds": 0.8981487080000079
+        },
+        "fixed_quadric": {
+          "p2s": 0.002530764542775184,
+          "p2s_p95": 0.006303790161694827,
+          "mis_move_rate": 0.1906,
+          "coverage": 0.9912,
+          "mean_displacement": 0.00826017271053518,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.0038553120024204055,
+          "p2s_p95": 0.012413723031216349,
+          "mis_move_rate": 0.144,
+          "coverage": 0.7434,
+          "mean_displacement": 0.0062262559477517364,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.002639814503817692,
+          "p2s_p95": 0.006521009628113948,
+          "mis_move_rate": 0.0914,
+          "coverage": 0.7434,
+          "mean_displacement": 0.007827410755507379,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.003864931789277968,
+          "p2s_p95": 0.012630229535024039,
+          "mis_move_rate": 0.1439,
+          "coverage": 0.7434,
+          "mean_displacement": 0.006232631516446558,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.006000781294256085,
+          "p2s_p95": 0.014832840152357505,
+          "mis_move_rate": 0.0979,
+          "coverage": 0.9664,
+          "mean_displacement": 0.002065043177633796,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004211349833699773,
+          "p2s_p95": 0.01047455030502962,
+          "mis_move_rate": 0.1249,
+          "coverage": 0.9821,
+          "mean_displacement": 0.00413008635526759,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.00391071301297871,
+          "p2s_p95": 0.00687582428176529,
+          "n_out": 10000,
+          "seconds": 0.13288070899943705
+        }
+      }
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 2,
+      "input_sha256": "56d122824386dfb47a15337018873ba9bfe28b7c2258109fbd9e4a26a539c801",
+      "eligible": 9917,
+      "retained": 7437,
+      "quadric_with_diagnostics_seconds": 2.405378292000023,
+      "rows": {
+        "none": {
+          "p2s": 0.007875282992061678,
+          "p2s_p95": 0.019067487878818214,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.0041173931062597,
+          "p2s_p95": 0.007059017489985797,
+          "mis_move_rate": 0.3133,
+          "coverage": 0.9927,
+          "mean_displacement": 0.008569788633970671,
+          "n_out": 10000,
+          "seconds": 0.8591225829986797
+        },
+        "fixed_quadric": {
+          "p2s": 0.0024047826783312304,
+          "p2s_p95": 0.005964224280159333,
+          "mis_move_rate": 0.1824,
+          "coverage": 0.9917,
+          "mean_displacement": 0.008229908719410907,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.003745121861870468,
+          "p2s_p95": 0.012488778385638276,
+          "mis_move_rate": 0.1352,
+          "coverage": 0.7437,
+          "mean_displacement": 0.006194971466194545,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.0024928528242672415,
+          "p2s_p95": 0.006214298073591962,
+          "mis_move_rate": 0.0792,
+          "coverage": 0.7437,
+          "mean_displacement": 0.007808958330510419,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.0037452425976752125,
+          "p2s_p95": 0.012294803320422945,
+          "mis_move_rate": 0.1376,
+          "coverage": 0.7437,
+          "mean_displacement": 0.006217065249779501,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.005937476765623619,
+          "p2s_p95": 0.014373919859285636,
+          "mis_move_rate": 0.0901,
+          "coverage": 0.9674,
+          "mean_displacement": 0.0020574771798527267,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.0041154425388703186,
+          "p2s_p95": 0.00999473577176537,
+          "mis_move_rate": 0.1156,
+          "coverage": 0.982,
+          "mean_displacement": 0.0041149543597054535,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.003986292967066975,
+          "p2s_p95": 0.006945014935906718,
+          "n_out": 10000,
+          "seconds": 0.13624704199901316
+        }
+      }
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "input_sha256": "f7bf4bd1dc8d7cc5a9f0760d60bd1a2eeb7d73072f1e051f9d87969415cee392",
+      "eligible": 9971,
+      "retained": 7478,
+      "quadric_with_diagnostics_seconds": 2.384802000000491,
+      "rows": {
+        "none": {
+          "p2s": 0.019878089740985837,
+          "p2s_p95": 0.048843858365808956,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.005080116260393734,
+          "p2s_p95": 0.011527667971515752,
+          "mis_move_rate": 0.1485,
+          "coverage": 0.9958,
+          "mean_displacement": 0.01869125654731036,
+          "n_out": 10000,
+          "seconds": 0.8975799159998132
+        },
+        "fixed_quadric": {
+          "p2s": 0.005827943673253327,
+          "p2s_p95": 0.014635239330254837,
+          "mis_move_rate": 0.1799,
+          "coverage": 0.9971,
+          "mean_displacement": 0.020886171978855974,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.009239833179081489,
+          "p2s_p95": 0.03126561259068241,
+          "mis_move_rate": 0.1349,
+          "coverage": 0.7478,
+          "mean_displacement": 0.015785298205841177,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.0061169231388240675,
+          "p2s_p95": 0.015276993728552672,
+          "mis_move_rate": 0.0824,
+          "coverage": 0.7478,
+          "mean_displacement": 0.019825883701286386,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009230996375173885,
+          "p2s_p95": 0.031681456317813536,
+          "mis_move_rate": 0.1335,
+          "coverage": 0.7478,
+          "mean_displacement": 0.015748044694561644,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.01496458292456394,
+          "p2s_p95": 0.03675494598759836,
+          "mis_move_rate": 0.0986,
+          "coverage": 0.9879,
+          "mean_displacement": 0.0052215429947139935,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.01033549796799571,
+          "p2s_p95": 0.02514996090735028,
+          "mis_move_rate": 0.1182,
+          "coverage": 0.9936,
+          "mean_displacement": 0.010443085989427987,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.006654499744677423,
+          "p2s_p95": 0.016205482766008437,
+          "n_out": 10000,
+          "seconds": 0.1350640000000567
+        }
+      }
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "input_sha256": "054811ed3779469c326d56361d780b2bfc5cccf4b05edeab2aa6f541196c4a0c",
+      "eligible": 9967,
+      "retained": 7475,
+      "quadric_with_diagnostics_seconds": 2.3811708749999525,
+      "rows": {
+        "none": {
+          "p2s": 0.019809876011642764,
+          "p2s_p95": 0.04893861633142573,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.004953894876094391,
+          "p2s_p95": 0.011517046344136882,
+          "mis_move_rate": 0.1469,
+          "coverage": 0.9964,
+          "mean_displacement": 0.018604968162816312,
+          "n_out": 10000,
+          "seconds": 0.9009932500011928
+        },
+        "fixed_quadric": {
+          "p2s": 0.005979074696391519,
+          "p2s_p95": 0.014879946762431706,
+          "mis_move_rate": 0.186,
+          "coverage": 0.9967,
+          "mean_displacement": 0.020719967510633562,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.00928055440755507,
+          "p2s_p95": 0.030826456921380065,
+          "mis_move_rate": 0.1384,
+          "coverage": 0.7475,
+          "mean_displacement": 0.015659472283754347,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.006260350882513377,
+          "p2s_p95": 0.015346831366699452,
+          "mis_move_rate": 0.0857,
+          "coverage": 0.7475,
+          "mean_displacement": 0.01967306845286866,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009521760330950155,
+          "p2s_p95": 0.032388644193065565,
+          "mis_move_rate": 0.1417,
+          "coverage": 0.7475,
+          "mean_displacement": 0.015436731696753794,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.014958684741214383,
+          "p2s_p95": 0.03685593070000874,
+          "mis_move_rate": 0.1016,
+          "coverage": 0.9882,
+          "mean_displacement": 0.00517999187765839,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010409048377890537,
+          "p2s_p95": 0.02566884432500538,
+          "mis_move_rate": 0.1224,
+          "coverage": 0.9934,
+          "mean_displacement": 0.010359983755316781,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.006576914659230474,
+          "p2s_p95": 0.01635422420227463,
+          "n_out": 10000,
+          "seconds": 0.13705429199944774
+        }
+      }
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "input_sha256": "6767789e2becd8da4275bbfbec56c216bacc17db5731bf26d0233360037772f3",
+      "eligible": 9966,
+      "retained": 7474,
+      "quadric_with_diagnostics_seconds": 2.3552739580009074,
+      "rows": {
+        "none": {
+          "p2s": 0.019686570741031504,
+          "p2s_p95": 0.047886885861895385,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.004978756756556626,
+          "p2s_p95": 0.011534614651258785,
+          "mis_move_rate": 0.1423,
+          "coverage": 0.9963,
+          "mean_displacement": 0.01855354959026288,
+          "n_out": 10000,
+          "seconds": 0.8829018340002222
+        },
+        "fixed_quadric": {
+          "p2s": 0.00576808578700571,
+          "p2s_p95": 0.014384626870012072,
+          "mis_move_rate": 0.1739,
+          "coverage": 0.9966,
+          "mean_displacement": 0.02064063059863782,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.009086663670029107,
+          "p2s_p95": 0.030375361459972414,
+          "mis_move_rate": 0.1282,
+          "coverage": 0.7474,
+          "mean_displacement": 0.01563633464043738,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.006056827347719523,
+          "p2s_p95": 0.014968160314949071,
+          "mis_move_rate": 0.0778,
+          "coverage": 0.7474,
+          "mean_displacement": 0.019622064761863737,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009176108295183897,
+          "p2s_p95": 0.030898045279747748,
+          "mis_move_rate": 0.1282,
+          "coverage": 0.7474,
+          "mean_displacement": 0.015528672121726754,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.014811322523621641,
+          "p2s_p95": 0.03583061858671891,
+          "mis_move_rate": 0.0945,
+          "coverage": 0.9865,
+          "mean_displacement": 0.005160157649659456,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010202357247210915,
+          "p2s_p95": 0.024941003046700865,
+          "mis_move_rate": 0.1137,
+          "coverage": 0.9936,
+          "mean_displacement": 0.01032031529931891,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.006482093781183781,
+          "p2s_p95": 0.01603106702755699,
+          "n_out": 10000,
+          "seconds": 0.12527100000079372
+        }
+      }
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian",
+      "seed": 0,
+      "input_sha256": "2c7d7ec26a6815416ef27370e55264d8ed6c4f8e1eff146f5b4e2e92591615e8",
+      "eligible": 9927,
+      "retained": 7445,
+      "quadric_with_diagnostics_seconds": 2.4029799590007315,
+      "rows": {
+        "none": {
+          "p2s": 0.007856761501233604,
+          "p2s_p95": 0.01925173811402814,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.006406902315046445,
+          "p2s_p95": 0.010890479610820588,
+          "mis_move_rate": 0.4614,
+          "coverage": 0.9943,
+          "mean_displacement": 0.009659028397219816,
+          "n_out": 10000,
+          "seconds": 0.8778964160010219
+        },
+        "fixed_quadric": {
+          "p2s": 0.002332435001693188,
+          "p2s_p95": 0.0057977094568224695,
+          "mis_move_rate": 0.1808,
+          "coverage": 0.9927,
+          "mean_displacement": 0.008296598769734587,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.0037019543363823715,
+          "p2s_p95": 0.01263136617860596,
+          "mis_move_rate": 0.136,
+          "coverage": 0.7445,
+          "mean_displacement": 0.00622610192526457,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.0024327030815829162,
+          "p2s_p95": 0.006041667988559363,
+          "mis_move_rate": 0.0796,
+          "coverage": 0.7445,
+          "mean_displacement": 0.007871315125162962,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.003729686999977116,
+          "p2s_p95": 0.013018296576803614,
+          "mis_move_rate": 0.1354,
+          "coverage": 0.7445,
+          "mean_displacement": 0.006205574573581451,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.00590418873453716,
+          "p2s_p95": 0.014370413523597846,
+          "mis_move_rate": 0.0913,
+          "coverage": 0.9694,
+          "mean_displacement": 0.002074149692433646,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004064483424226756,
+          "p2s_p95": 0.00993862048410186,
+          "mis_move_rate": 0.1183,
+          "coverage": 0.984,
+          "mean_displacement": 0.004148299384867294,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.005067919505247376,
+          "p2s_p95": 0.008961444552050076,
+          "n_out": 10000,
+          "seconds": 0.11940116599907924
+        }
+      }
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian",
+      "seed": 1,
+      "input_sha256": "84e3a8af34bb8e58fccfcc9eca10741d8e15c992898b5e1e4a96e511f2044265",
+      "eligible": 9931,
+      "retained": 7448,
+      "quadric_with_diagnostics_seconds": 2.46479404099955,
+      "rows": {
+        "none": {
+          "p2s": 0.007980887531866711,
+          "p2s_p95": 0.0193993670403454,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.006467404863682559,
+          "p2s_p95": 0.01108407479683649,
+          "mis_move_rate": 0.4591,
+          "coverage": 0.9947,
+          "mean_displacement": 0.009723299702526049,
+          "n_out": 10000,
+          "seconds": 0.899568625000029
+        },
+        "fixed_quadric": {
+          "p2s": 0.002445924855420158,
+          "p2s_p95": 0.006052420866836659,
+          "mis_move_rate": 0.1843,
+          "coverage": 0.9931,
+          "mean_displacement": 0.008349611666247236,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.0038069966722786746,
+          "p2s_p95": 0.012860891565951557,
+          "mis_move_rate": 0.1366,
+          "coverage": 0.7448,
+          "mean_displacement": 0.00628235486987182,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.0025460484921598367,
+          "p2s_p95": 0.00626839285729075,
+          "mis_move_rate": 0.0815,
+          "coverage": 0.7448,
+          "mean_displacement": 0.007905309390228087,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.0038453603319514285,
+          "p2s_p95": 0.012661390434433045,
+          "mis_move_rate": 0.1387,
+          "coverage": 0.7448,
+          "mean_displacement": 0.006258003225076225,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.006023213906922064,
+          "p2s_p95": 0.014687333404339392,
+          "mis_move_rate": 0.0974,
+          "coverage": 0.9716,
+          "mean_displacement": 0.0020874029165618086,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004180084791085542,
+          "p2s_p95": 0.010180672052182194,
+          "mis_move_rate": 0.121,
+          "coverage": 0.9863,
+          "mean_displacement": 0.004174805833123618,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.005160094194577364,
+          "p2s_p95": 0.009279016808465426,
+          "n_out": 10000,
+          "seconds": 0.12040637500103912
+        }
+      }
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian",
+      "seed": 2,
+      "input_sha256": "98d18d05d12196b547740b869341237f40b9d25ac9df00e135413c9c6e9656f0",
+      "eligible": 9907,
+      "retained": 7430,
+      "quadric_with_diagnostics_seconds": 2.5156703329994343,
+      "rows": {
+        "none": {
+          "p2s": 0.007908319970273383,
+          "p2s_p95": 0.019203558573217837,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.006519487647898166,
+          "p2s_p95": 0.010910696319396257,
+          "mis_move_rate": 0.4649,
+          "coverage": 0.9939,
+          "mean_displacement": 0.00963268291290547,
+          "n_out": 10000,
+          "seconds": 0.901102499999979
+        },
+        "fixed_quadric": {
+          "p2s": 0.0025420851690045342,
+          "p2s_p95": 0.0062680742656349205,
+          "mis_move_rate": 0.1883,
+          "coverage": 0.9907,
+          "mean_displacement": 0.008212261363642642,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.00386863636988611,
+          "p2s_p95": 0.012670703008152939,
+          "mis_move_rate": 0.1413,
+          "coverage": 0.743,
+          "mean_displacement": 0.006200661471678473,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.0026342604019974564,
+          "p2s_p95": 0.006488124663383358,
+          "mis_move_rate": 0.0884,
+          "coverage": 0.743,
+          "mean_displacement": 0.007793641800351607,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.003860244596370954,
+          "p2s_p95": 0.012730452208083451,
+          "mis_move_rate": 0.1393,
+          "coverage": 0.743,
+          "mean_displacement": 0.00617051898534272,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.005984780409573001,
+          "p2s_p95": 0.014560142690644703,
+          "mis_move_rate": 0.0944,
+          "coverage": 0.9655,
+          "mean_displacement": 0.0020530653409106597,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.004191370779544675,
+          "p2s_p95": 0.010161880441281223,
+          "mis_move_rate": 0.1223,
+          "coverage": 0.9819,
+          "mean_displacement": 0.004106130681821319,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.005217194634068991,
+          "p2s_p95": 0.009261239756275349,
+          "n_out": 10000,
+          "seconds": 0.12355575000037788
+        }
+      }
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "input_sha256": "19dea1db78a9b6354701bc6ac287c101fa035341a5e41c8aeb0f810c1fd1c79f",
+      "eligible": 9966,
+      "retained": 7474,
+      "quadric_with_diagnostics_seconds": 2.5860923749987705,
+      "rows": {
+        "none": {
+          "p2s": 0.019633442021607685,
+          "p2s_p95": 0.04791069891979791,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.006842221215171796,
+          "p2s_p95": 0.014084023079893185,
+          "mis_move_rate": 0.2109,
+          "coverage": 0.9962,
+          "mean_displacement": 0.019196074726394122,
+          "n_out": 10000,
+          "seconds": 0.90816412499953
+        },
+        "fixed_quadric": {
+          "p2s": 0.005678969281555631,
+          "p2s_p95": 0.014413239528181717,
+          "mis_move_rate": 0.178,
+          "coverage": 0.9966,
+          "mean_displacement": 0.020736742919345384,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.00891654561113807,
+          "p2s_p95": 0.030365034723248006,
+          "mis_move_rate": 0.128,
+          "coverage": 0.7474,
+          "mean_displacement": 0.015724819294161443,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.005952506314476851,
+          "p2s_p95": 0.015006312515040856,
+          "mis_move_rate": 0.0786,
+          "coverage": 0.7474,
+          "mean_displacement": 0.01970774719837274,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009132934998286341,
+          "p2s_p95": 0.03182947909168118,
+          "mis_move_rate": 0.1322,
+          "coverage": 0.7474,
+          "mean_displacement": 0.015580040391044832,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.014741600102942017,
+          "p2s_p95": 0.03604793935930465,
+          "mis_move_rate": 0.097,
+          "coverage": 0.9877,
+          "mean_displacement": 0.005184185729836345,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010130846078909102,
+          "p2s_p95": 0.024804026338008725,
+          "mis_move_rate": 0.1193,
+          "coverage": 0.9934,
+          "mean_displacement": 0.010368371459672692,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.007286984751468263,
+          "p2s_p95": 0.01780444801670225,
+          "n_out": 10000,
+          "seconds": 0.12938758299969777
+        }
+      }
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "input_sha256": "221665ec149d2e22229cc6bc245b35f72ffb081209e81c69bf9f80e2c755cb3e",
+      "eligible": 9961,
+      "retained": 7470,
+      "quadric_with_diagnostics_seconds": 2.520860000000539,
+      "rows": {
+        "none": {
+          "p2s": 0.019939433779630433,
+          "p2s_p95": 0.04851120522209207,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.0070226509539721765,
+          "p2s_p95": 0.015015959099799884,
+          "mis_move_rate": 0.2082,
+          "coverage": 0.9971,
+          "mean_displacement": 0.019405923247828093,
+          "n_out": 10000,
+          "seconds": 0.921879749999789
+        },
+        "fixed_quadric": {
+          "p2s": 0.00603502459686909,
+          "p2s_p95": 0.014915341344682519,
+          "mis_move_rate": 0.183,
+          "coverage": 0.9961,
+          "mean_displacement": 0.02099577651908158,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.009396329765063086,
+          "p2s_p95": 0.03170978824869609,
+          "mis_move_rate": 0.1372,
+          "coverage": 0.747,
+          "mean_displacement": 0.0158271790583063,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.006273991846409198,
+          "p2s_p95": 0.015495664472606925,
+          "mis_move_rate": 0.0802,
+          "coverage": 0.747,
+          "mean_displacement": 0.019946236913240534,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009425472923010185,
+          "p2s_p95": 0.03153163057233335,
+          "mis_move_rate": 0.1347,
+          "coverage": 0.747,
+          "mean_displacement": 0.015768430055716567,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.015010610054025273,
+          "p2s_p95": 0.03645852064720104,
+          "mis_move_rate": 0.1028,
+          "coverage": 0.9852,
+          "mean_displacement": 0.005248944129770395,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010356771343842802,
+          "p2s_p95": 0.02513667296060634,
+          "mis_move_rate": 0.1228,
+          "coverage": 0.9922,
+          "mean_displacement": 0.01049788825954079,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.007565704607267178,
+          "p2s_p95": 0.018316604755855538,
+          "n_out": 10000,
+          "seconds": 0.11900837500070338
+        }
+      }
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "input_sha256": "e3560387375ca27ac072ed9fe53e6d9bd025a12f71f96c95f730815467bb6ac2",
+      "eligible": 9973,
+      "retained": 7479,
+      "quadric_with_diagnostics_seconds": 2.4583071659999405,
+      "rows": {
+        "none": {
+          "p2s": 0.019753640019652803,
+          "p2s_p95": 0.048093905444396325,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000
+        },
+        "fixed_plane": {
+          "p2s": 0.007207291344515462,
+          "p2s_p95": 0.014831004664815024,
+          "mis_move_rate": 0.2168,
+          "coverage": 0.9973,
+          "mean_displacement": 0.01923535817081346,
+          "n_out": 10000,
+          "seconds": 0.9478069169999799
+        },
+        "fixed_quadric": {
+          "p2s": 0.006171382355413682,
+          "p2s_p95": 0.01530409664463653,
+          "mis_move_rate": 0.1881,
+          "coverage": 0.9973,
+          "mean_displacement": 0.020669979352544863,
+          "n_out": 10000
+        },
+        "low_q_75": {
+          "p2s": 0.009438102915935283,
+          "p2s_p95": 0.031205042519842647,
+          "mis_move_rate": 0.14,
+          "coverage": 0.7479,
+          "mean_displacement": 0.015575805145100236,
+          "n_out": 10000
+        },
+        "long_step_75": {
+          "p2s": 0.006409425660597391,
+          "p2s_p95": 0.015733067108452566,
+          "mis_move_rate": 0.0875,
+          "coverage": 0.7479,
+          "mean_displacement": 0.01963745328976828,
+          "n_out": 10000
+        },
+        "random_75": {
+          "p2s": 0.009489897143482053,
+          "p2s_p95": 0.031099285614771602,
+          "mis_move_rate": 0.1417,
+          "coverage": 0.7479,
+          "mean_displacement": 0.015611933167086693,
+          "n_out": 10000
+        },
+        "uniform_0.25": {
+          "p2s": 0.014911878613089024,
+          "p2s_p95": 0.03624303317413777,
+          "mis_move_rate": 0.1025,
+          "coverage": 0.988,
+          "mean_displacement": 0.005167494838136216,
+          "n_out": 10000
+        },
+        "uniform_0.5": {
+          "p2s": 0.010381736549607086,
+          "p2s_p95": 0.025055443000951624,
+          "mis_move_rate": 0.1263,
+          "coverage": 0.9944,
+          "mean_displacement": 0.010334989676272431,
+          "n_out": 10000
+        },
+        "ipol_bilateral": {
+          "p2s": 0.007618432871693622,
+          "p2s_p95": 0.01843944582926642,
+          "n_out": 10000,
+          "seconds": 0.12676866599940695
+        }
+      }
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 0,
+      "input_sha256": "7a0f751f4df9294857d389ccf377a8a9d29497bd05ec76363454b0dc1b704a0a",
+      "eligible": 9967,
+      "retained": 7475,
+      "quadric_with_diagnostics_seconds": 2.610195916999146,
+      "rows": {
+        "none": {
+          "p2s": 0.007872730478146904,
+          "p2s_p95": 0.019376592947656784,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000,
+          "source_layer_p2s": 0.007872730478146904,
+          "cross_layer_rate": 0.0
+        },
+        "fixed_plane": {
+          "p2s": 0.009748679861037217,
+          "p2s_p95": 0.02329162218029735,
+          "mis_move_rate": 0.6192,
+          "coverage": 0.9948,
+          "mean_displacement": 0.012448631286399132,
+          "n_out": 10000,
+          "source_layer_p2s": 0.009748814104903962,
+          "cross_layer_rate": 0.0001,
+          "seconds": 1.0042788749997271
+        },
+        "fixed_quadric": {
+          "p2s": 0.014496360429868944,
+          "p2s_p95": 0.03320852597820029,
+          "mis_move_rate": 0.6857,
+          "coverage": 0.9967,
+          "mean_displacement": 0.017100442290959483,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014526160722040712,
+          "cross_layer_rate": 0.0019
+        },
+        "low_q_75": {
+          "p2s": 0.011924764039311966,
+          "p2s_p95": 0.028645561265600087,
+          "mis_move_rate": 0.4961,
+          "coverage": 0.7475,
+          "mean_displacement": 0.012036646580505555,
+          "n_out": 10000,
+          "source_layer_p2s": 0.011925986737857662,
+          "cross_layer_rate": 0.0003
+        },
+        "long_step_75": {
+          "p2s": 0.014196677404939226,
+          "p2s_p95": 0.03320852597820029,
+          "mis_move_rate": 0.5383,
+          "coverage": 0.7475,
+          "mean_displacement": 0.015869523541697208,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014226477697110997,
+          "cross_layer_rate": 0.0019
+        },
+        "random_75": {
+          "p2s": 0.012857771474760455,
+          "p2s_p95": 0.03144212212738584,
+          "mis_move_rate": 0.5142,
+          "coverage": 0.7475,
+          "mean_displacement": 0.012814417053619456,
+          "n_out": 10000,
+          "source_layer_p2s": 0.0128806202652121,
+          "cross_layer_rate": 0.0012
+        },
+        "uniform_0.25": {
+          "p2s": 0.007534724535117286,
+          "p2s_p95": 0.01784629727914284,
+          "mis_move_rate": 0.4651,
+          "coverage": 0.9892,
+          "mean_displacement": 0.004275110572739871,
+          "n_out": 10000,
+          "source_layer_p2s": 0.007534724535117286,
+          "cross_layer_rate": 0.0
+        },
+        "uniform_0.5": {
+          "p2s": 0.008849914493901918,
+          "p2s_p95": 0.02083731695641729,
+          "mis_move_rate": 0.5517,
+          "coverage": 0.9942,
+          "mean_displacement": 0.008550221145479743,
+          "n_out": 10000,
+          "source_layer_p2s": 0.008849914493901918,
+          "cross_layer_rate": 0.0
+        },
+        "ipol_bilateral": {
+          "p2s": 0.010924492796352306,
+          "p2s_p95": 0.021672577264351338,
+          "n_out": 10000,
+          "seconds": 0.26554708299954655
+        }
+      }
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 1,
+      "input_sha256": "815fbee48c85db0d9f8a6c27199929f20afd547b209f471d7403207e2d586d38",
+      "eligible": 9973,
+      "retained": 7479,
+      "quadric_with_diagnostics_seconds": 2.6741140829999495,
+      "rows": {
+        "none": {
+          "p2s": 0.007994088467807026,
+          "p2s_p95": 0.01959315955956006,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000,
+          "source_layer_p2s": 0.007994088467807026,
+          "cross_layer_rate": 0.0
+        },
+        "fixed_plane": {
+          "p2s": 0.009529771574763864,
+          "p2s_p95": 0.022720743319638137,
+          "mis_move_rate": 0.6101,
+          "coverage": 0.996,
+          "mean_displacement": 0.012246095157548292,
+          "n_out": 10000,
+          "source_layer_p2s": 0.009529771574763864,
+          "cross_layer_rate": 0.0,
+          "seconds": 0.9483654590003425
+        },
+        "fixed_quadric": {
+          "p2s": 0.014379780191946707,
+          "p2s_p95": 0.03240937770535214,
+          "mis_move_rate": 0.6859,
+          "coverage": 0.9973,
+          "mean_displacement": 0.017338088036851326,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014395943217979865,
+          "cross_layer_rate": 0.0018
+        },
+        "low_q_75": {
+          "p2s": 0.011969329609172373,
+          "p2s_p95": 0.028413036328314163,
+          "mis_move_rate": 0.4965,
+          "coverage": 0.7479,
+          "mean_displacement": 0.012347427421814498,
+          "n_out": 10000,
+          "source_layer_p2s": 0.011972447531101455,
+          "cross_layer_rate": 0.0003
+        },
+        "long_step_75": {
+          "p2s": 0.014068120254929472,
+          "p2s_p95": 0.03238580674828421,
+          "mis_move_rate": 0.5362,
+          "coverage": 0.7479,
+          "mean_displacement": 0.016037060177862952,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014084283280962626,
+          "cross_layer_rate": 0.0018
+        },
+        "random_75": {
+          "p2s": 0.012750324696077309,
+          "p2s_p95": 0.030585174167631686,
+          "mis_move_rate": 0.5123,
+          "coverage": 0.7479,
+          "mean_displacement": 0.013001177231459706,
+          "n_out": 10000,
+          "source_layer_p2s": 0.012763031010505944,
+          "cross_layer_rate": 0.0013
+        },
+        "uniform_0.25": {
+          "p2s": 0.007495362749315802,
+          "p2s_p95": 0.017472124446553796,
+          "mis_move_rate": 0.4535,
+          "coverage": 0.9918,
+          "mean_displacement": 0.004334522009212831,
+          "n_out": 10000,
+          "source_layer_p2s": 0.007495362749315802,
+          "cross_layer_rate": 0.0
+        },
+        "uniform_0.5": {
+          "p2s": 0.008682143774108971,
+          "p2s_p95": 0.020115559098362885,
+          "mis_move_rate": 0.5357,
+          "coverage": 0.9952,
+          "mean_displacement": 0.008669044018425663,
+          "n_out": 10000,
+          "source_layer_p2s": 0.008682143774108971,
+          "cross_layer_rate": 0.0
+        },
+        "ipol_bilateral": {
+          "p2s": 0.010662872989940918,
+          "p2s_p95": 0.021143284286791433,
+          "n_out": 10000,
+          "seconds": 0.2887273340002139
+        }
+      }
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 2,
+      "input_sha256": "4d92d1b89af5bf09a4d6a86a2e349869fb24fa6e5c1a77b6b3dea5a1c764f618",
+      "eligible": 9974,
+      "retained": 7480,
+      "quadric_with_diagnostics_seconds": 2.3232565409998642,
+      "rows": {
+        "none": {
+          "p2s": 0.007923296870346343,
+          "p2s_p95": 0.01910952853909616,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000,
+          "source_layer_p2s": 0.007923296870346343,
+          "cross_layer_rate": 0.0
+        },
+        "fixed_plane": {
+          "p2s": 0.009643877479749381,
+          "p2s_p95": 0.023157437863649506,
+          "mis_move_rate": 0.606,
+          "coverage": 0.994,
+          "mean_displacement": 0.012331105223639017,
+          "n_out": 10000,
+          "source_layer_p2s": 0.009643877479749381,
+          "cross_layer_rate": 0.0,
+          "seconds": 0.9674892090006324
+        },
+        "fixed_quadric": {
+          "p2s": 0.01452181352153907,
+          "p2s_p95": 0.03322912066687536,
+          "mis_move_rate": 0.6909,
+          "coverage": 0.9974,
+          "mean_displacement": 0.01717091554760387,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014549104303851404,
+          "cross_layer_rate": 0.0033
+        },
+        "low_q_75": {
+          "p2s": 0.011946627616350671,
+          "p2s_p95": 0.028661129695970268,
+          "mis_move_rate": 0.4955,
+          "coverage": 0.748,
+          "mean_displacement": 0.012295571000916272,
+          "n_out": 10000,
+          "source_layer_p2s": 0.011957238804701493,
+          "cross_layer_rate": 0.0012
+        },
+        "long_step_75": {
+          "p2s": 0.014219235946913083,
+          "p2s_p95": 0.03322912066687536,
+          "mis_move_rate": 0.5425,
+          "coverage": 0.748,
+          "mean_displacement": 0.015956550854657695,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014246526729225417,
+          "cross_layer_rate": 0.0033
+        },
+        "random_75": {
+          "p2s": 0.012876056802649055,
+          "p2s_p95": 0.031236836803593362,
+          "mis_move_rate": 0.5194,
+          "coverage": 0.748,
+          "mean_displacement": 0.012937943214535145,
+          "n_out": 10000,
+          "source_layer_p2s": 0.012894989820553076,
+          "cross_layer_rate": 0.0023
+        },
+        "uniform_0.25": {
+          "p2s": 0.007494518184294326,
+          "p2s_p95": 0.017542466178742697,
+          "mis_move_rate": 0.4605,
+          "coverage": 0.9913,
+          "mean_displacement": 0.0042927288869009685,
+          "n_out": 10000,
+          "source_layer_p2s": 0.007494518184294326,
+          "cross_layer_rate": 0.0
+        },
+        "uniform_0.5": {
+          "p2s": 0.008790684438499709,
+          "p2s_p95": 0.020583722976277665,
+          "mis_move_rate": 0.5457,
+          "coverage": 0.9956,
+          "mean_displacement": 0.008585457773801937,
+          "n_out": 10000,
+          "source_layer_p2s": 0.008790684438499709,
+          "cross_layer_rate": 0.0
+        },
+        "ipol_bilateral": {
+          "p2s": 0.01076025491483347,
+          "p2s_p95": 0.02152389843312908,
+          "n_out": 10000,
+          "seconds": 0.2209687920003489
+        }
+      }
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "input_sha256": "db4f0dccff585d960189231ac727d5e71d211876103f50b2a7034ec1f90a0b04",
+      "eligible": 9972,
+      "retained": 7479,
+      "quadric_with_diagnostics_seconds": 2.657916000000114,
+      "rows": {
+        "none": {
+          "p2s": 0.01926186094921348,
+          "p2s_p95": 0.04581378565505471,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000,
+          "source_layer_p2s": 0.019681826195367264,
+          "cross_layer_rate": 0.0228
+        },
+        "fixed_plane": {
+          "p2s": 0.01479255833171557,
+          "p2s_p95": 0.04053563053259891,
+          "mis_move_rate": 0.48,
+          "coverage": 0.9948,
+          "mean_displacement": 0.017294038948957542,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01522948980345974,
+          "cross_layer_rate": 0.0257,
+          "seconds": 0.837307541998598
+        },
+        "fixed_quadric": {
+          "p2s": 0.018336517515106187,
+          "p2s_p95": 0.0417431344854203,
+          "mis_move_rate": 0.5186,
+          "coverage": 0.9972,
+          "mean_displacement": 0.023574874423058036,
+          "n_out": 10000,
+          "source_layer_p2s": 0.018936417692518564,
+          "cross_layer_rate": 0.0311
+        },
+        "low_q_75": {
+          "p2s": 0.01741581946268967,
+          "p2s_p95": 0.04118913449413436,
+          "mis_move_rate": 0.3668,
+          "coverage": 0.7479,
+          "mean_displacement": 0.017891764916975552,
+          "n_out": 10000,
+          "source_layer_p2s": 0.017900569399227437,
+          "cross_layer_rate": 0.0259
+        },
+        "long_step_75": {
+          "p2s": 0.01818629174955933,
+          "p2s_p95": 0.0417805114113545,
+          "mis_move_rate": 0.3863,
+          "coverage": 0.7479,
+          "mean_displacement": 0.02230456997369395,
+          "n_out": 10000,
+          "source_layer_p2s": 0.018781366237029577,
+          "cross_layer_rate": 0.0308
+        },
+        "random_75": {
+          "p2s": 0.018533746846906216,
+          "p2s_p95": 0.04295992395353129,
+          "mis_move_rate": 0.3895,
+          "coverage": 0.7479,
+          "mean_displacement": 0.017701177139940957,
+          "n_out": 10000,
+          "source_layer_p2s": 0.019110731879142952,
+          "cross_layer_rate": 0.0291
+        },
+        "uniform_0.25": {
+          "p2s": 0.016636583593853015,
+          "p2s_p95": 0.0415652491959629,
+          "mis_move_rate": 0.3563,
+          "coverage": 0.9889,
+          "mean_displacement": 0.005893718605764509,
+          "n_out": 10000,
+          "source_layer_p2s": 0.017066333821974415,
+          "cross_layer_rate": 0.0232
+        },
+        "uniform_0.5": {
+          "p2s": 0.015259225736241791,
+          "p2s_p95": 0.03968377398537964,
+          "mis_move_rate": 0.4069,
+          "coverage": 0.9947,
+          "mean_displacement": 0.011787437211529018,
+          "n_out": 10000,
+          "source_layer_p2s": 0.015714339807803186,
+          "cross_layer_rate": 0.0247
+        },
+        "ipol_bilateral": {
+          "p2s": 0.015639726448578896,
+          "p2s_p95": 0.04115835123937985,
+          "n_out": 10000,
+          "seconds": 0.27218241700029466
+        }
+      }
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "input_sha256": "5add8381dd7e9c7194325ad233ca2eb250c9a07103256d2e0f4cd23ba81186f3",
+      "eligible": 9971,
+      "retained": 7478,
+      "quadric_with_diagnostics_seconds": 2.8288700000011886,
+      "rows": {
+        "none": {
+          "p2s": 0.019555856736909828,
+          "p2s_p95": 0.046110338387182835,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000,
+          "source_layer_p2s": 0.019985221169517568,
+          "cross_layer_rate": 0.0212
+        },
+        "fixed_plane": {
+          "p2s": 0.014302843611237306,
+          "p2s_p95": 0.03978937226003411,
+          "mis_move_rate": 0.4582,
+          "coverage": 0.9954,
+          "mean_displacement": 0.017159617027352112,
+          "n_out": 10000,
+          "source_layer_p2s": 0.014731206766656504,
+          "cross_layer_rate": 0.0222,
+          "seconds": 1.1137312920000113
+        },
+        "fixed_quadric": {
+          "p2s": 0.017612110935292885,
+          "p2s_p95": 0.04094725474221381,
+          "mis_move_rate": 0.4948,
+          "coverage": 0.9971,
+          "mean_displacement": 0.02353869804606474,
+          "n_out": 10000,
+          "source_layer_p2s": 0.018147209437826644,
+          "cross_layer_rate": 0.0265
+        },
+        "low_q_75": {
+          "p2s": 0.01702933230494638,
+          "p2s_p95": 0.0411217831839401,
+          "mis_move_rate": 0.3514,
+          "coverage": 0.7478,
+          "mean_displacement": 0.017712345120614904,
+          "n_out": 10000,
+          "source_layer_p2s": 0.017497393583020267,
+          "cross_layer_rate": 0.0229
+        },
+        "long_step_75": {
+          "p2s": 0.017466911232920917,
+          "p2s_p95": 0.04095692543235498,
+          "mis_move_rate": 0.3616,
+          "coverage": 0.7478,
+          "mean_displacement": 0.02230889470051063,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01799945546541015,
+          "cross_layer_rate": 0.0269
+        },
+        "random_75": {
+          "p2s": 0.01802653546972477,
+          "p2s_p95": 0.04221043481385412,
+          "mis_move_rate": 0.3698,
+          "coverage": 0.7478,
+          "mean_displacement": 0.017629203343950458,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01852973074474293,
+          "cross_layer_rate": 0.0245
+        },
+        "uniform_0.25": {
+          "p2s": 0.01671735061345692,
+          "p2s_p95": 0.04167955990781637,
+          "mis_move_rate": 0.3404,
+          "coverage": 0.9885,
+          "mean_displacement": 0.005884674511516185,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01715420368696178,
+          "cross_layer_rate": 0.0211
+        },
+        "uniform_0.5": {
+          "p2s": 0.015017089111061085,
+          "p2s_p95": 0.03928404271512363,
+          "mis_move_rate": 0.3883,
+          "coverage": 0.994,
+          "mean_displacement": 0.01176934902303237,
+          "n_out": 10000,
+          "source_layer_p2s": 0.015467606844243064,
+          "cross_layer_rate": 0.022
+        },
+        "ipol_bilateral": {
+          "p2s": 0.01531897696633007,
+          "p2s_p95": 0.04054019711144331,
+          "n_out": 10000,
+          "seconds": 0.2812159999994037
+        }
+      }
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "input_sha256": "1197d2c9cd00a4932a8bb948a1ceab597b120c495f9f83a4ec4fca99f2d18876",
+      "eligible": 9973,
+      "retained": 7479,
+      "quadric_with_diagnostics_seconds": 3.3105974170011905,
+      "rows": {
+        "none": {
+          "p2s": 0.019413739967735558,
+          "p2s_p95": 0.045360992321780834,
+          "mis_move_rate": 0.0,
+          "coverage": 0.0,
+          "mean_displacement": 0.0,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01980824217586586,
+          "cross_layer_rate": 0.0199
+        },
+        "fixed_plane": {
+          "p2s": 0.014468077277054845,
+          "p2s_p95": 0.040228661550591814,
+          "mis_move_rate": 0.4632,
+          "coverage": 0.9947,
+          "mean_displacement": 0.017234535581920653,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01488112408680264,
+          "cross_layer_rate": 0.0214,
+          "seconds": 1.1427771670005313
+        },
+        "fixed_quadric": {
+          "p2s": 0.01795347102068552,
+          "p2s_p95": 0.041278867562391304,
+          "mis_move_rate": 0.4994,
+          "coverage": 0.9973,
+          "mean_displacement": 0.023580697552268107,
+          "n_out": 10000,
+          "source_layer_p2s": 0.018468715644762136,
+          "cross_layer_rate": 0.0254
+        },
+        "low_q_75": {
+          "p2s": 0.01718620810379838,
+          "p2s_p95": 0.04089818060961535,
+          "mis_move_rate": 0.3532,
+          "coverage": 0.7479,
+          "mean_displacement": 0.017771110622162193,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01762191598665375,
+          "cross_layer_rate": 0.0226
+        },
+        "long_step_75": {
+          "p2s": 0.017808252138085682,
+          "p2s_p95": 0.04131885004963529,
+          "mis_move_rate": 0.3684,
+          "coverage": 0.7479,
+          "mean_displacement": 0.02233692506359905,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01831868000881335,
+          "cross_layer_rate": 0.0255
+        },
+        "random_75": {
+          "p2s": 0.018312798018049883,
+          "p2s_p95": 0.04234021266484561,
+          "mis_move_rate": 0.3747,
+          "coverage": 0.7479,
+          "mean_displacement": 0.017686120090695135,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01880059302775937,
+          "cross_layer_rate": 0.0233
+        },
+        "uniform_0.25": {
+          "p2s": 0.016646209069879073,
+          "p2s_p95": 0.040853524329371206,
+          "mis_move_rate": 0.3437,
+          "coverage": 0.9905,
+          "mean_displacement": 0.005895174388067027,
+          "n_out": 10000,
+          "source_layer_p2s": 0.01705082824111901,
+          "cross_layer_rate": 0.0199
+        },
+        "uniform_0.5": {
+          "p2s": 0.01505251481187039,
+          "p2s_p95": 0.03929643191610663,
+          "mis_move_rate": 0.3909,
+          "coverage": 0.9946,
+          "mean_displacement": 0.011790348776134055,
+          "n_out": 10000,
+          "source_layer_p2s": 0.015472912693540187,
+          "cross_layer_rate": 0.0202
+        },
+        "ipol_bilateral": {
+          "p2s": 0.015326371130740861,
+          "p2s_p95": 0.040443942062978425,
+          "n_out": 10000,
+          "seconds": 0.27240912500019476
+        }
+      }
+    }
+  ]
+}

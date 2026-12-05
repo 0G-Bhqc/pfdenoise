@@ -8,6 +8,9 @@ dist/
 .venv/
 venv/
 
+# IPOL 2017.179 是 GPL-3.0-or-later，不放进本仓库的发行内容。
+third_party/
+
 # 跑出来的结果与图
 results.csv
 ac_2d_frames/

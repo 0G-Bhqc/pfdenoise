@@ -2,8 +2,21 @@
 
 **物理先验驱动的点云 / 网格去噪基准与工具箱** —— 零训练、纯 numpy、可复现。
 
+[![CI](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml/badge.svg)](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+
+[安装](#安装) · [快速开始](#快速开始) · [实验结果](#实验结果) · [实验算子](#实验算子固定二次拟合) · [复现说明](docs/REPRODUCE_LOOP.md)
+
+> **AI4S 工具族**：本包属于一条「确定性核验」主线 ——
+> [ThermoLit-Surveyor](https://github.com/0G-Bhqc/ThermoLit-Surveyor)（科研闭环 Agent）·
+> [fieldmate](https://github.com/0G-Bhqc/fieldmate)（Agent 物理护栏）·
+> [ResidueTrace](https://github.com/0G-Bhqc/ResidueTrace)（科学数据证据审计）·
+> pfdenoise（物理先验去噪基准）
+
+![合成球面点云在固定二次拟合去噪前后的对比](docs/images/quadric-sphere.png)
+
+上图由 `denoise_xyz` 的本地运行生成，展示 1,200 个单位球面点加入高斯噪声后的处理结果。随机种子为 17，噪声标准差为 0.045。固定二次拟合仍是实验实现，独立网格确认尚未完成。
 
 ---
 
@@ -47,6 +60,10 @@
 ## 安装
 
 ```bash
+# 克隆仓库并进入项目目录
+git clone https://github.com/0G-Bhqc/pfdenoise.git
+cd pfdenoise
+
 pip install -e .            # 只依赖 numpy
 pip install -e ".[plot]"    # 附带 matplotlib（画图用）
 ```
@@ -88,7 +105,7 @@ print(noise.n2n_compatible)                      # → False（有偏，N2N 理�
 
 ---
 
-## ⚠️ 我们实测跑出来的结果（含一个负面结论）
+## 实验结果
 
 `python -m pfdenoise run --shape bumpy --noise realistic -n 6000` 的真实输出
 （2026-10 正确性专项回归后的当前数值，见 `results.csv`）：
@@ -315,6 +332,27 @@ pytest
 ruff check .
 ```
 
+2026-11-12 使用本地 Python 3.12 运行 `pytest -q -p no:cacheprovider`，227 项通过、1 项跳过。该结果覆盖当时的代码与测试，固定二次算子的独立网格确认仍在进行，详见下方实验算子说明和[确认台账](docs/confirm-object-ledger.md)。
+
+2026-12-05 使用本地 Python 3.14（Windows，`.venv`）运行 `pytest -q -p no:cacheprovider`：270 项通过、25 项跳过、0 项失败；`ruff check .` 全部通过。新增跳过的 23 项均为 Windows 平台差异：21 项依赖 Unix `fcntl` 文件锁（`matrix_run` 矩阵运行与确认矩阵夹具），1 项伪造的 dyld 快照输出使用 POSIX 绝对路径、Windows 临时目录路径解析不出来，1 项需要管理员特权才能创建符号链接；这些用例在 Linux CI 作业上仍会正常执行；两个逐位冻结的回归用例依赖本机的 numpy/BLAS 构建，CI 机器之间末位不稳定，CI 上跳过、本地照常执行。
+
 ## License
 
-MIT，见 [LICENSE](LICENSE)。
+MIT，见 [LICENSE](LICENSE)。本仓库分支还包含 21 个来自 Google Scanned Objects 的网格（共 34.6 MB，CC-BY 4.0 许可），出处见 [candidates.json](experiments/gso-object-candidates-20261111/candidates.json) 与各对象的 `provider-metadata.json`。
+
+## 实验算子：固定二次拟合
+
+`denoise_xyz` 接收有限的 `(N, 3)` 坐标，保留点数、点序和输入坐标系。它使用局部二次曲面拟合，不需要真值法向或预训练模型。小样本和退化邻域保留原位置。`diagnostics="basic"` 返回基础诊断，`diagnostics="research"` 额外计算邻域稳定性分数，后者与先前 `return_info=True` 的行为一致。
+
+```python
+import numpy as np
+from pfdenoise import denoise_xyz
+
+points = np.loadtxt("input.xyz")[:, :3]
+clean, info = denoise_xyz(points, block_size=1024, return_info=True, diagnostics="basic")
+np.savetxt("output.xyz", clean)
+```
+
+也可运行 `python -m pfdenoise denoise -i input.xyz -o output.xyz --solver fixed_quadric`。文件入口先进行归一化，再还原原坐标系。
+
+本算子为实验实现。现有开发结果显示其在球面和环面上的降噪收益，平面上弱于局部平面拟合，薄双层可能发生跨层，无噪声且采样密度突变时也可能移动点。独立网格确认尚未完成，详细实验条件见 [复现说明](docs/REPRODUCE_LOOP.md)。

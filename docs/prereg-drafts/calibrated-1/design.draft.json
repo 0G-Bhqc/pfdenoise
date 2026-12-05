@@ -1,0 +1,251 @@
+{
+  "id": null,
+  "id_placeholder": "dev-calibrated-1",
+  "id_note": "新 ID 向台账申请,登记为准;本占位名来自设计文档 §5.1(『本文用 dev-calibrated-1 占位,登记为准』)。design.json 在执行前写入正式实验目录。",
+  "draft_status": "DRAFT_UNREGISTERED_DO_NOT_RUN",
+  "role": "development_selection_and_review",
+  "purpose": "检验把二次项收缩强度按全局噪声尺度与局部采样尺度闭式标定(λᵢ = σ̂²·R²/(c²·sᵢ⁴),唯一超参 c)后,一个冻结的 c 能否在两档噪声上同时达到或超过各自调优的扩展网格固定正则,并使平面工况相对固定平面的退化落入 2% 护栏,且全程无逐点残差驱动的选择(设计文档 §2)。这是开发选择与复核,不是独立确认。",
+  "source_design_doc": "docs/plans/原创算子设计-噪声标定二次收缩算子-2026-11-14.md §5(另引用 §2、§3、§4、§6、§7、§8)",
+  "structure_reference": "pfdenoise/experiments/dev-adaptive-matrix-025/design.json(结构)与 fieldmate/examples/prereg_exp-pfdenoise-023_fixed_quadric_confirm.json(预注册字段)",
+  "protocol_isolation": "本设计不改变 exp-pfdenoise-023 的冻结协议,不复用其编号、种子与判据(设计文档开头声明)。025 已按预定护栏停止,本矩阵不复用 025 的搜索预算;任何调参重试都是新探索轮次,重新登记(§5.3)。",
+  "inputs": {
+    "shapes": ["plane", "sphere", "torus", "bilayer"],
+    "shapes_note": "与 025 开发矩阵一致的四个已验证几何(pfdenoise/shapes.py:153 VERIFIED_SHAPES)",
+    "noises": ["gaussian", "gaussian_hi"],
+    "noise_scales": {"gaussian": 0.010, "gaussian_hi": 0.025},
+    "noise_scales_source": "pfdenoise/noise.py:534-535 注册表 Gaussian(0.010) / Gaussian(0.025);两档方差比 (0.025/0.010)² = 6.25,即设计文档 §5.2 迁移签名的参照比值",
+    "seeds": [0, 1, 2],
+    "seed_roles": {
+      "0": "选择档:估计器二选一、c 联合选取、各档 λ* 全部在此完成并冻结",
+      "1": "复核档:只参与 §5.2 判据判定,不参与任何选择",
+      "2": "复核档:同上"
+    },
+    "n": 10000,
+    "dense_mult": 1,
+    "total_inputs": 24,
+    "total_inputs_check": "4 几何 × 2 噪声 × 3 种子 = 24,与设计文档 §5.1『24 个开发输入』一致",
+    "input_role": "development_material(明确标注为开发资料,设计文档 §5.1)",
+    "seed_reuse_note": "种子 0/1/2 与 dev-adaptive-matrix-025 开发矩阵共用同一批开发输入;025 中种子 0 已用于先前代表格与固定正则选择,种子 1、2 已用于开发复核(025 README.md 第 3 行、design.json purpose)。故种子 0 上的选择是开发选择,种子 1-2 是开发复核,均非干净独立数据。",
+    "forbidden_seeds": {
+      "rule": "023 的种子(7、17、4001 系)不得出现在任何选择环节(设计文档 §5.1)",
+      "reference_full_list": "023 预注册 development_seeds 另含 101、202、303、707、808、909,护栏种子 1009、1013、1021(fieldmate/examples/prereg_exp-pfdenoise-023_fixed_quadric_confirm.json development_seeds / guardrails);登记冻结时把完整排除清单写死"
+    }
+  },
+  "operator": {
+    "solver": "calibrated_quadric",
+    "module_to_add": "pfdenoise/calibrated_quadric.py(设计文档 §4;已实现,契约测试 tests/test_calibrated_contract.py 锁定其 §4 行为,2026-11-14)",
+    "model": "quadric",
+    "signature": "calibrated_quadric(points, *, c=..., sigma_estimator='eigen', k=48, alpha=1.0, strength=1.0, block_size=1024, return_info=...)",
+    "k": 48,
+    "alpha": 1.0,
+    "strength": 1.0,
+    "block_size": 1024,
+    "q_max": null,
+    "gate": false,
+    "no_gate_note": "设计文档 §3.3:不暴露 q_max、ridge 参数;本算子没有门控,正则由公式决定",
+    "lambda_formula": "λᵢ = σ̂²·R²/(c²·sᵢ⁴)",
+    "R_definition": "点集到中心的最大距离,中心取几何中位数(Weiszfeld 确定性迭代:初值逐轴中位数,100 次迭代上限,‖Δc‖≤1e-12·‖c‖ 收敛,不收敛取末次迭代值并在 info.center_converged 记录)、抗离群(设计文档 §3.1 第 1 步;2026-11-14 运行方裁决把逐轴坐标中位数改为几何中位数——逐轴中位数与旋转不交换,不满足 §4 旋转等变,契约夹具实测相对漂移 4.7e-3)",
+    "s_i_definition": "每点非零近邻距离中位数(既有逻辑,设计文档 §3.1 第 1 步)",
+    "no_pointwise_selection": "λᵢ 闭式给出,不读残差、不做折、不做逐点比较(设计文档 §3.1)",
+    "solve_inheritance": "沿用 _step 的标架、高斯权重、设计矩阵与限幅;_solve 的 √2 结构惩罚保留;秩不足或条件数过大回退原点并显式记录 reason(设计文档 §3.1 第 2 步)",
+    "implementation_prereq": "_step 正则回调签名扩展可接收 scale 或预算 λᵢ 数组;不得改变既有 fixed_plane/fixed_quadric 数值路径,回归对齐验证(设计文档 §4)"
+  },
+  "sigma_estimators": {
+    "definitions_source": "设计文档 §3.2 表",
+    "eigen": {
+      "name": "E-eigen(默认)",
+      "definition": "各点加权 PCA 最小特征值 λ₃ᵢ 的中位数取平方根;复用既有索引,一次 O(N·k) 通道",
+      "known_bias": "曲率使 λ₃ 偏大;偏差方向单一且随曲率增大,写入诊断不修正"
+    },
+    "2pass": {
+      "name": "E-2pass",
+      "definition": "第一遍用 λ₀=30 收缩拟合,取全点法向残差 MAD 的中位数;第二遍用结果重算 λᵢ",
+      "deviation_note": "实现 pfdenoise/calibrated_quadric.py 的 _sigma_from_residuals 取 MAD×1.4826(高斯一致性常数)作为 σ̂,使两臂同为 σ 尺度估计(否则与 eigen 臂恒差 1.4826 倍);与本文照录的 §3.2 字面『MAD 的中位数』存在已披露的实现取舍,§3.2 是否同步修订待运行方裁决",
+      "known_bias": "欠收缩残差仍含曲率偏置;两遍确定性,无随机性",
+      "cost_note": "两遍求解,允许 2 倍单格耗时并单独记录(§5.1)"
+    },
+    "oracle": {
+      "name": "E-oracle",
+      "definition": "合成夹具已知 σ",
+      "known_bias": "无",
+      "usage": "仅诊断臂(calibrated-oracle),不进入方法表、不作方法主张(§3.2、§5.1)"
+    }
+  },
+  "arms": [
+    {"name": "none", "configs": 1, "role": "基线;P2S/none 的分母"},
+    {"name": "fixed_plane", "configs": 1, "role": "平面护栏对照(§5.2 判据 1)"},
+    {"name": "fixed_quadric(ridge=0.001)", "method_key": "fixed_ridge_0.001", "configs": 1, "role": "023 确认对象(名单待审,设计文档 §1);既有固定对照,与扩展网格分开登记"},
+    {"name": "extended_fixed_grid", "configs": 6, "ridge_grid": [1, 3, 10, 30, 100, 300], "role": "主对照来源:每档噪声按预定规则取最佳(λ*)为主对照,防止旧网格上限 10 截尾偏袒(§5.1、§2 量级粗算:球面 10k σ=0.010 时 σ̂²/sᵢ⁴≈60,σ=0.025 时 ≈390)"},
+    {"name": "calibrated", "configs": 8, "c_grid": [1, 2, 4, 8], "sigma_estimator_grid": ["eigen", "2pass"], "role": "方法主张臂;由 selection_rules 在种子 0 冻结 (估计器, c) 后,该冻结配置进入 §5.2 判据"},
+    {"name": "calibrated_oracle", "configs": 4, "c_grid": [1, 2, 4, 8], "sigma_source": "合成夹具已知 σ", "role": "诊断臂,不进方法表;仅供估计器归因分枝(§5.1、§5.2 判据 5)"},
+    {"name": "ipol_bilateral", "configs": 1, "role": "既有适配器的外部报告对照,须完成;输出可能重排,来源层指标不可得"}
+  ],
+  "method_budget": {
+    "max_configs_per_method": 12,
+    "source": "设计文档 §5.1『每种方法 ≤12 个预登记配置』",
+    "per_method_configs": {"none": 1, "fixed_plane": 1, "fixed_quadric_ridge_0.001": 1, "extended_fixed_grid": 6, "calibrated": 8, "calibrated_oracle": 4, "ipol_bilateral": 1},
+    "total_configs": 22,
+    "budget_check": "单方法最大配置数 8(calibrated)≤ 12,满足",
+    "main_matrix_cells": 528,
+    "cell_count_arithmetic": "22 配置 × 24 输入 = 528 格;边界集格数单独预登记(见 boundary_sets,待冻结)"
+  },
+  "selection_rules": {
+    "selection_tier": "种子 0,8 格(4 几何 × 2 噪声档);种子 1–2 只做复核。025 先例:固定正则用种子 0 选取(025 README.md 第 3、7 行,design.json fixed_selection)。",
+    "sigma_estimator": {
+      "draft_rule": "两步:先对每个估计器(eigen、2pass)取其 c ∈ {1,2,4,8} 中种子 0 八格平均 P2S/none 最低者作为该估计器代表配置;比较两估计器代表配置的平均 P2S/none,较低者当选;平手按声明顺序取 eigen(设计文档 §3.2 标注 eigen 为默认)。当选估计器立即冻结,后续所有环节只用它。",
+      "provenance": "设计文档 §3.2 只规定『种子 0 上按预定规则选一个估计器并冻结』与『E-eigen(默认)』,未写明判据细节;规则形式沿用 025 fixed_selection 先例(dev-adaptive-matrix-025/design.json:种子 0 八格平均 P2S/none 最低,平手按声明顺序)",
+      "status": "草案;待用户冻结"
+    },
+    "calibrated_c": {
+      "draft_rule": "在冻结估计器内,c ∈ {1,2,4,8} 在种子 0 两档噪声联合(8 格)上按平均 P2S/none 最低选一次;平手按网格顺序 {1,2,4,8}。选出后冻结,两档共用同一 c。",
+      "provenance": "设计文档 §2 可证伪内容表第三行:『c 在种子 0 上两档联合选一次;种子 1–2 与各档最佳固定对照比』;平手规则为草案补充",
+      "status": "联合选取来自设计文档;平手规则待用户冻结"
+    },
+    "fixed_grid_per_tier_lambda_star": {
+      "draft_rule": "扩展网格 {1,3,10,30,100,300} 内,每档噪声在种子 0 该档 4 格(4 几何)上按平均 P2S/none 最低取该档 λ*;平手按网格顺序;两档各自独立选。λ* 冻结为该档主对照,并供迁移签名比值使用。",
+      "provenance": "设计文档 §5.1『每档噪声按预定规则取最佳为主对照』、§5.2 曲率护栏与迁移签名;种子基础沿用 025 先例(种子 0 选取),设计文档未明写 λ* 的选取种子",
+      "status": "草案;待用户冻结(尤其种子基础)"
+    },
+    "freeze_discipline": "全部选择在种子 0 完成并冻结后,种子 1–2 才运行判据;不得依种子 1–2 或候选已得结果回头改选择(设计文档 §5.2 总体非劣性行、§5.3)"
+  },
+  "metric": {
+    "primary": "p2s(解析点到曲面距离)",
+    "ratio": "p2s(method) / p2s(none)",
+    "aggregate": "格间平均(mean over cells)",
+    "completeness_requirement": "复核 16 格中所有必需方法须以有限指标与全点数完成(沿用 025 design.json development_review 的完成性要求)"
+  },
+  "criteria": {
+    "review_tier": "种子 1–2 的 16 格(4 几何 × 2 噪声 × 2 种子),设计文档 §5.2",
+    "plane_guardrail": {
+      "shape": "plane",
+      "comparator": "fixed_plane",
+      "formula": "各格 (p2s(calibrated_frozen) - p2s(fixed_plane)) / p2s(fixed_plane) 的格间平均",
+      "max_mean_relative": 0.02,
+      "seeds": [1, 2],
+      "noises": ["gaussian", "gaussian_hi"],
+      "cells": 4,
+      "source": "设计文档 §5.2『平面护栏:相对 fixed_plane 平均退化 ≤2%,同 025』;025 design.json development_review 同为 0.02"
+    },
+    "curvature_guardrail": {
+      "shapes": ["sphere", "torus"],
+      "comparator": "扩展网格各档最佳固定正则 λ*(该格所属噪声档的 λ*,选取规则见 selection_rules.fixed_grid_per_tier_lambda_star)",
+      "formula": "每形状:各格 (p2s(calibrated_frozen) - p2s(fixed_ridge=该档λ*)) / p2s(fixed_ridge=该档λ*) 的格间平均",
+      "max_mean_relative": 0.02,
+      "seeds": [1, 2],
+      "noises": ["gaussian", "gaussian_hi"],
+      "cells_per_shape": 4,
+      "source": "设计文档 §5.2『球、环面相对各档最佳扩展网格固定正则平均退化 ≤2%;对照换成扩展网格最佳,防止截尾偏袒』"
+    },
+    "overall_non_inferiority": {
+      "metric": "p2s/none",
+      "formula": "mean(p2s/none(calibrated_frozen)) - mean(p2s/none(各档最佳固定)),16 格合并,各格与所属噪声档的 λ* 比",
+      "max_difference": 0.01,
+      "seeds": [1, 2],
+      "cells": 16,
+      "freeze_clause": "冻结时可依固定法种子间波动调整,须记录依据,不按候选已得结果放宽(设计文档 §5.2 原文)",
+      "source": "设计文档 §5.2『总体非劣性:平均 P2S/none 与各档最佳固定之差 ≤0.01』"
+    },
+    "transfer_signature": {
+      "quantity": "λ*(gaussian_hi) / λ*(gaussian),两档 λ* 为扩展网格各自最佳",
+      "reference_ratio": 6.25,
+      "reference_formula": "(σ_hi/σ)² = (0.025/0.010)²;噪声档定义见 pfdenoise/noise.py:534-535",
+      "criterion": "两档 λ* 之比与 6.25 同量级;不满足则 σ² 律不成立,机制死亡(设计文档 §2 可证伪内容表第一行、§5.2)",
+      "operationalization_pending": "『同量级』的数值区间设计文档未定义,待冻结,不自行发明",
+      "source": "设计文档 §5.2 迁移签名行"
+    },
+    "estimator_attribution": {
+      "comparison": "calibrated(σ̂ 冻结估计器) 与 calibrated-oracle(夹具已知 σ) 在同 16 复核格上对上述判据全集分枝判定",
+      "rule": "oracle 过全部护栏而估计器不过 → 估计器是瓶颈:停止算子轮次,把『点云噪声估计』另立单问题轮次,不得在本轮内反复改估计器凑通过(设计文档 §3.2、§5.3)",
+      "oracle_note": "calibrated-oracle 仅诊断臂,不进方法表(设计文档 §5.1)",
+      "source": "设计文档 §5.2 估计器归因行"
+    }
+  },
+  "timing_plan": {
+    "pilot": {
+      "cells": 4,
+      "description": "每几何 1 个代表输入计时(设计文档 §5.1『先在 4 个代表输入计时(每几何 1 个)』)",
+      "draft_choice": "种子 0、gaussian 档、每几何各 1 格;代表格的噪声档设计文档未指明",
+      "status": "噪声档选择待用户冻结"
+    },
+    "measured": ["calibrated(c ∈ {1,2,4,8}, eigen)", "calibrated(c ∈ {1,2,4,8}, 2pass)", "fixed_quadric(ridge=0.001) 参考格"],
+    "repeat": "复测最慢 3 格(设计文档 §5.1)",
+    "buffer": "按投影全矩阵耗时加 30% 缓冲后再开全矩阵(设计文档 §5.1)",
+    "cost_gates": {
+      "calibrated_eigen": "单格 ≤ 固定法 1.5 倍(025 实测 3.7 倍,设计文档 §1 表、§5.1、§8)",
+      "e_2pass": "允许 2 倍并单独记录(设计文档 §5.1)",
+      "reference_note": "『固定法』参考格取 fixed_quadric(ridge=0.001) 同输入单格耗时;固定二次各 ridge 值计算路径相同,耗时差异预期远小于格间差异(草案说明,登记时可改指 λ* 格)"
+    },
+    "full_matrix_scope": "22 配置 × 24 输入 = 528 格 + 边界集格数(待冻结)",
+    "on_cost_gate_failure": "不开全矩阵,记录并停止;设计文档 §5.1 只给成本目标未给失败后果,处理方式待冻结",
+    "timing_measurement_disclaimer": "计时为端到端单格观测(025 README 口径),不当作受控硬件或跨平台基准"
+  },
+  "boundary_sets": {
+    "ordering": "主判据之后执行;格数单独预登记(设计文档 §5.2『边界集(主判据之后,单独预登记格数)』)",
+    "items": [
+      {
+        "name": "density_jump / 单侧变稀",
+        "fixture": "noise model density_jump",
+        "registry_reference": "pfdenoise/noise.py:483 class DensityJump,注册表 noise.py:541 DensityJump(0.5);类文档即『一侧变稀:坐标保持原样,只在 x 不低于中位数的那一半里丢点』(noise.py:484-486)",
+        "prediction": "sᵢ⁴ 方向性预测:稀疏侧(x ≥ 中位数、被丢弃 50% 的一侧)采样尺度 sᵢ 更大,λᵢ ∝ sᵢ⁻⁴ 更小,收缩更弱(设计文档 §2 可证伪内容表第二行、§5.2)",
+        "recorded": "逐侧记录 sᵢ 中位数、λᵢ 中位数、平均位移、平均 P2S/none;记录边界,不设通过阈值",
+        "cells": null,
+        "pending": "格数单独预登记待冻结;设计文档与任务书同时出现『density_jump』与『单侧变稀』,而注册表中 density_jump 即单侧变稀夹具,是否另需独立密度对比夹具(如均匀丢弃 density,noise.py:540)待冻结"
+      },
+      {
+        "name": "薄双层 bilayer",
+        "fixture": "shape bilayer",
+        "registry_reference": "pfdenoise/shapes.py:147 注册表项,shapes.py:153 VERIFIED_SHAPES 成员",
+        "criterion": "跨层率不得劣于 fixed_quadric:mean source_layer_cross_rate(calibrated 冻结配置) ≤ mean source_layer_cross_rate(fixed_quadric(ridge=0.001)),同夹具同种子;不声称改善(设计文档 §5.2 原文)",
+        "metric": "source_layer_cross_rate(下标计,与 023 guardrails.bilayer_cross 同口径)",
+        "cells": null,
+        "pending": "格数、噪声档与种子待冻结"
+      },
+      {
+        "name": "aniso_indep(独立各向异性)",
+        "fixture": "noise model aniso_indep",
+        "registry_reference": "pfdenoise/noise.py:412 class AnisoIndep,注册表 noise.py:539 AnisoIndep(0.01, 0.02)(sigma_t=0.01, sigma_n=0.02)",
+        "expectation": "各向异性噪声下 σ̂ 估计的是法向分量尺度,只作边界记录,不作主张(设计文档 §3.2 末段)",
+        "recorded": "P2S/none 与 σ̂ 对已知 σ_n 的实测偏差",
+        "cells": null,
+        "pending": "格数待冻结"
+      },
+      {
+        "name": "aniso(空间相关偏移)",
+        "fixture": "noise model aniso",
+        "registry_reference": "pfdenoise/noise.py:365 class Aniso,注册表 noise.py:538 Aniso(0.002, 0.015)(sigma_t=0.002, sigma_n=0.015,NN 图 smooth=0.3);类文档:零均值但空间相关的切向低频偏移场",
+        "expectation": "记录边界(设计文档 §5.2『aniso_indep 与空间相关偏移(记录边界)』)",
+        "recorded": "P2S/none 与 σ̂ 行为记录",
+        "cells": null,
+        "pending": "格数待冻结"
+      }
+    ]
+  },
+  "exit_conditions": {
+    "source": "设计文档 §5.3,逐条照录",
+    "items": [
+      "calibrated 未同时优于/持平各档最佳固定 → 保留更简单的固定版本,登记负结果,结束本分支,不进入多层模块。",
+      "仅 oracle 通过 → 停止,噪声估计另立单问题轮次。",
+      "平面护栏单独失败 → 登记真实适用域,撤回通用主张。",
+      "任何调参重试都是新探索轮次,重新登记;本矩阵不是可重复使用的免费搜索预算。"
+    ]
+  },
+  "not_doing": {
+    "source": "设计文档 §3.3,逐条照录",
+    "items": [
+      "不做平面/二次逐点切换(离散选择回到 025 失败面;如需检验『硬门 vs 连续收缩』,只允许作为预登记消融臂,用同一 σ̂ 的 Wald 型检验,不得引入新自由度)。",
+      "不做薄双层恢复。双层歧义是详细方案 4.2 / O03 的模块,仍以『第一问通过』为前置;其预设计原样有效,本轮不执行。",
+      "不做迭代与邻域重建,保持一次更新。",
+      "不暴露 q_max、ridge 参数;本算子没有门控,正则由公式决定。"
+    ]
+  },
+  "external": "IPOL bilateralfilter 2017.179 version 1.0, r=0.20, normal radius=0.20, iterations=1; output may be reordered, source-layer metrics unavailable(沿用 dev-adaptive-matrix-025/design.json external 字段;设计文档 §5.1『IPOL | 既有适配器,1』)",
+  "novelty_caveat": "设计文档 §6 新颖性核对表(LPA-ICI、NABNP、CGAL Jet/APSS、点云噪声估计文献、自适应正则 MLS)未完成;核对工作表齐之前,任何文本不写『原创机制成立』。",
+  "references": [
+    "docs/plans/原创算子设计-噪声标定二次收缩算子-2026-11-14.md(判据、臂、预算、估计器、退出条件的唯一阈值来源)",
+    "pfdenoise/experiments/dev-adaptive-matrix-025/design.json(开发矩阵结构与选择规则先例)",
+    "pfdenoise/experiments/dev-adaptive-matrix-025/README.md(记录方式与种子复用事实)",
+    "fieldmate/examples/prereg_exp-pfdenoise-023_fixed_quadric_confirm.json(预注册字段格式;其阈值与种子不进入本轮)",
+    "pfdenoise/pfdenoise/noise.py(噪声夹具注册表与类定义)",
+    "pfdenoise/pfdenoise/shapes.py(几何注册表)"
+  ]
+}

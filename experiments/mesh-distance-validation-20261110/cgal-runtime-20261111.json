@@ -1,0 +1,350 @@
+{
+  "schema": "pfdenoise.cgal-runtime/1",
+  "binary": "/private/tmp/pfd-cgal-build/pfdenoise_cgal_jet",
+  "binary_sha256": "378aab93ebac7f70355c4d4b4dbed65933f0452cd60995872f27e0b1201f385c",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "environment": {
+    "DYLD_LIBRARY_PATH": null,
+    "DYLD_FALLBACK_LIBRARY_PATH": null,
+    "DYLD_FRAMEWORK_PATH": null,
+    "DYLD_INSERT_LIBRARIES": null
+  },
+  "libraries": {
+    "/private/tmp/pfd-cgal-env/lib/libc++.1.0.dylib": {
+      "uuid": "7BB4CBB7-D296-3835-B6A8-AADF2FADDA52",
+      "sha256": "e06d7063c6b361266e1d9d139ddc32b11beb116a0bcebc0cfa855a13aa914212"
+    },
+    "/private/tmp/pfd-cgal-env/lib/libgmp.10.dylib": {
+      "uuid": "15C4E7B6-CBA0-3D1C-931E-70AA683054B8",
+      "sha256": "a64f833014281dc8893fde74d151fe5fa08197b6e2028ae7f80eeeff0594d0f8"
+    },
+    "/private/tmp/pfd-cgal-env/lib/libgmpxx.4.dylib": {
+      "uuid": "E5DE0237-593F-3F6D-9B0C-9B377FC63537",
+      "sha256": "4363a662ca3778064699621688dc4d7fc1e245cecd59e9eabf17f97803197f5c"
+    },
+    "/private/tmp/pfd-cgal-env/lib/libmpfr.6.dylib": {
+      "uuid": "D512FC8B-7699-3F09-908B-0D2E2C9EDE04",
+      "sha256": "38f67db8fe4894bdb45b394dcefc0eb31626f2b2c4425ad64a539233d9672991"
+    },
+    "/usr/lib/libRosetta.dylib": {
+      "uuid": "78496769-7478-387F-BAC2-0B372BA3EDA0",
+      "system_shared_cache": true
+    },
+    "/usr/lib/libSystem.B.dylib": {
+      "uuid": "A5E56237-9450-36D9-AC1B-BBAEAE9EBCD1",
+      "system_shared_cache": true
+    },
+    "/usr/lib/libc++.1.dylib": {
+      "uuid": "BB934D80-43C0-373C-B5F7-A6ED45DDF13B",
+      "system_shared_cache": true
+    },
+    "/usr/lib/libc++abi.dylib": {
+      "uuid": "9ADF9E48-AC10-3D19-8AE4-73ADF3015E4E",
+      "system_shared_cache": true
+    },
+    "/usr/lib/libobjc.A.dylib": {
+      "uuid": "469331F5-0C68-350E-8168-A9EB0B825F6A",
+      "system_shared_cache": true
+    },
+    "/usr/lib/libsharedcache.dylib": {
+      "uuid": "F92A4F53-4FD3-3980-B83A-EBF246BA03A7",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend.dylib": {
+      "uuid": "2768A56B-75D9-3A9E-A4F0-322975133E35",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend1.dylib": {
+      "uuid": "53B68083-F7C1-39F5-A693-61FB1DF3410C",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend10.dylib": {
+      "uuid": "D04824BC-E185-3419-B5CB-564147416880",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend11.dylib": {
+      "uuid": "0BA47514-28DB-37CD-9E9E-8977FA26FFDC",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend12.dylib": {
+      "uuid": "59623E8F-FA22-333C-A1ED-DEFE264C794B",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend13.dylib": {
+      "uuid": "A26671D8-39E4-3382-9232-E90519B502C5",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend14.dylib": {
+      "uuid": "2A79FE90-2183-34F8-993F-13D7AA4D9D4E",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend15.dylib": {
+      "uuid": "4591A67E-4419-3EF1-AE42-3C245D00F86D",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend16.dylib": {
+      "uuid": "13D076B0-D9D0-36F4-B6DB-93AB6B8360C2",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend17.dylib": {
+      "uuid": "785F2943-9319-3E83-B267-5A6A479E63D1",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend18.dylib": {
+      "uuid": "22D9A5CE-1C77-33BA-8734-B3D5CF70D8CE",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend19.dylib": {
+      "uuid": "4D26851D-B809-3C58-BD8F-AFA4773C63A8",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend2.dylib": {
+      "uuid": "6833B098-BED8-3D2F-A54C-0E6DBF0CFD95",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend20.dylib": {
+      "uuid": "17FE20AF-0257-3C2B-832D-9A6CEBC681E6",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend21.dylib": {
+      "uuid": "0D6C12E6-E426-3118-A1A9-F908FECBF8F7",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend22.dylib": {
+      "uuid": "A07859E9-6FF7-368C-9BF5-BEDC9DFD8A30",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend23.dylib": {
+      "uuid": "FF9110D3-01E4-3B19-A05D-EC34385C6BD3",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend24.dylib": {
+      "uuid": "51037ABB-A8E1-3C4A-80A4-3AC98CABD44F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend25.dylib": {
+      "uuid": "AB7F4015-400D-39C8-A6B8-5072A827E716",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend26.dylib": {
+      "uuid": "E1D58842-6113-3877-8D37-0550885E0511",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend27.dylib": {
+      "uuid": "229F502C-7D46-3A9A-A363-626362611F1B",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend28.dylib": {
+      "uuid": "457FC903-43E7-3618-83CA-1B605CC07858",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend29.dylib": {
+      "uuid": "37B5286E-91DA-3BE8-A077-AF62BB0C83E7",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend3.dylib": {
+      "uuid": "5F1ECBD9-D831-3DE5-87DC-F36DED32D6C1",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend30.dylib": {
+      "uuid": "972EFE79-D4B9-3B1F-BA2C-DB27B524F779",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend31.dylib": {
+      "uuid": "4DF1DC37-6AD3-3E31-9EC5-8B47938EB945",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend32.dylib": {
+      "uuid": "BCEAA43C-8057-346E-B9F1-053DFEE11200",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend33.dylib": {
+      "uuid": "F4291D9F-2C70-305D-BBB8-948034E9ED5D",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend34.dylib": {
+      "uuid": "596382C5-C6CC-3337-8699-059817538D6F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend4.dylib": {
+      "uuid": "96A17F93-C25C-3E06-B192-C812E6D9472D",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend5.dylib": {
+      "uuid": "683C576D-082D-3DE5-8B52-7932CCE5CD6D",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend6.dylib": {
+      "uuid": "6AE3BA2E-7FFD-361B-BC16-F91997987A0C",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend7.dylib": {
+      "uuid": "9D1C66E1-1F10-3F79-BB94-595ED33DEF04",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend8.dylib": {
+      "uuid": "E867E236-F699-3A76-8C53-003C7E6EE699",
+      "system_shared_cache": true
+    },
+    "/usr/lib/objc/libobjcMsgSend9.dylib": {
+      "uuid": "26ED0D98-1DC9-3B98-AF3D-18D22DD5CE15",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libcache.dylib": {
+      "uuid": "3DF5EFB3-5FDF-3638-959D-1BEAF59CD9E1",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libcommonCrypto.dylib": {
+      "uuid": "CAE1CA0A-9AEA-3D5D-8F01-A240856AF81F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libcompiler_rt.dylib": {
+      "uuid": "65021260-0723-3C00-9D5C-AF09B9513362",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libcopyfile.dylib": {
+      "uuid": "D450F1FC-8B63-3360-8A26-B3F2A98E029B",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libcorecrypto.dylib": {
+      "uuid": "5CE34ED6-6C95-3412-90E6-03D6A5A634C2",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libdispatch.dylib": {
+      "uuid": "3EFC0FCD-6B49-3299-B370-65ADA0802100",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libdyld.dylib": {
+      "uuid": "3DAA2B5F-5B55-3C79-AFB2-56BF8C15B1BE",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libkeymgr.dylib": {
+      "uuid": "D2DE635F-9F9D-310C-BEDD-5D80D4F146E6",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libmacho.dylib": {
+      "uuid": "364CD398-68A6-3066-B32D-311927DA5332",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libquarantine.dylib": {
+      "uuid": "8F493C99-2D0B-328A-B10D-9F22B60D5EFF",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libremovefile.dylib": {
+      "uuid": "75147E55-3374-3EAA-9076-3E95A33F889B",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_asl.dylib": {
+      "uuid": "E3BD6A0F-8D4E-3B51-B2CA-F730EAF8B288",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_blocks.dylib": {
+      "uuid": "E63FE5C9-24D3-3097-8816-6742368DD02C",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_c.dylib": {
+      "uuid": "822187A9-92CD-3EA2-BB59-65C6A1BB0D77",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_collections.dylib": {
+      "uuid": "49BE7DD7-691F-32F7-B97B-1EF19AD7C504",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_configuration.dylib": {
+      "uuid": "7FAD4088-9795-377D-AF0F-5251CE9C1215",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_containermanager.dylib": {
+      "uuid": "86EAA04B-F3F4-3B7B-8F81-E82CD7BE71AF",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_coreservices.dylib": {
+      "uuid": "EF5BF375-E9AC-3A47-BC34-B1E79DD6B85A",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_darwin.dylib": {
+      "uuid": "5F81FA8E-F519-3892-BA8C-489DD2F1240C",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_darwindirectory.dylib": {
+      "uuid": "FBA1E4E3-72B1-3D9D-8A5F-1EAC3894C1EF",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_dnssd.dylib": {
+      "uuid": "5B22EF34-7CFF-3DE0-9662-218EDA44EE1F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_eligibility.dylib": {
+      "uuid": "D80EF6F0-E651-3E74-B908-66787D24736E",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_featureflags.dylib": {
+      "uuid": "32D49061-BAE0-3E12-929E-BF7FF707E478",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_info.dylib": {
+      "uuid": "14556EEC-52F5-34AE-B476-8F8D17BC5A12",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_kernel.dylib": {
+      "uuid": "215799FC-408F-314D-8085-F59EF059135E",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_m.dylib": {
+      "uuid": "2A375CA6-658A-3233-A24E-F7B85DE26D49",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_malloc.dylib": {
+      "uuid": "5B02126A-A861-3F34-84F3-C0FB32A99093",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_networkextension.dylib": {
+      "uuid": "65589133-B0EB-32F0-B2E5-35358D41EF24",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_notify.dylib": {
+      "uuid": "3E473D76-5DDF-3D0B-9526-7E628D02326F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_platform.dylib": {
+      "uuid": "015F8F2B-73ED-3B1E-B9B8-9A407A8C4D6A",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_pthread.dylib": {
+      "uuid": "B70220C6-9BED-395B-A68D-74410436AE0F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_sandbox.dylib": {
+      "uuid": "343E5445-22CA-31F9-B663-3A860C6511EC",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_sanitizers.dylib": {
+      "uuid": "AE1A1EDB-0FD3-303F-B609-AA32BFC6525F",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_secinit.dylib": {
+      "uuid": "41613DD9-F4DF-3E5C-B782-A14219DE2E5E",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_symptoms.dylib": {
+      "uuid": "4F430327-9E7F-3190-8386-AD90AA9C6C5B",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_trace.dylib": {
+      "uuid": "D5E4B788-A179-34F6-8FB5-2C53A1790186",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libsystem_trial.dylib": {
+      "uuid": "7E9E7F32-CABD-3244-89C6-0FE3B289E822",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libunwind.dylib": {
+      "uuid": "BBA63515-6BCA-3D66-9242-1D86E06262FF",
+      "system_shared_cache": true
+    },
+    "/usr/lib/system/libxpc.dylib": {
+      "uuid": "AF476F31-B2BA-3FD8-BBF3-600DD9C85FB7",
+      "system_shared_cache": true
+    }
+  }
+}

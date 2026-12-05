@@ -73,7 +73,7 @@ def test_bias_variance_mathematical_properties():
     assert res["total_mse"] == pytest.approx(expected_mse, rel=1e-6)
 
 
-def test_volume_drift_and_thickness():
+def test_volume_drift_and_thickness(monkeypatch):
     P, N, _, _ = _make_sphere(1000)
     # 对同一曲面，漂移应接近 0，厚度应接近 0
     vdrift = pfd.metrics.volume_drift(P, P)
@@ -81,10 +81,21 @@ def test_volume_drift_and_thickness():
     assert abs(vdrift) < 1e-4
     assert thick == pytest.approx(0.0, abs=1e-8)
 
-    # 整体膨胀 10% 尺度，体积应增加约 33.1% (1.1^3 - 1)
+    # 凸包不可用时，10% 的尺度变化作为半径代理。
     P_expanded = P * 1.1
-    vdrift_exp = pfd.metrics.volume_drift(P_expanded, P)
-    assert vdrift_exp > 20.0  # 显著正漂移
+    monkeypatch.setattr(pfd.metrics, "convex_hull_volume", lambda points: float("nan"))
+    assert pfd.metrics.volume_drift(P_expanded, P) == pytest.approx(10.0)
+    result = pfd.metrics.evaluate(P_expanded, P, N)
+    assert result["volume_drift_source"] == "radius_drift_proxy"
+    assert result["volume_drift"] == pytest.approx(10.0)
+
+
+def test_volume_drift_convex_hull():
+    pytest.importorskip("scipy.spatial")
+    P, N, _, _ = _make_sphere(1000)
+    # 三维均匀缩放 10% 时，凸包体积增加 33.1%。
+    assert pfd.metrics.volume_drift(P * 1.1, P) == pytest.approx(33.1)
+    assert pfd.metrics.evaluate(P * 1.1, P, N)["volume_drift_source"] == "convex_hull"
 
 
 # --------------------------------------------------------------------------

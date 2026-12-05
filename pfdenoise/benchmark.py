@@ -44,11 +44,13 @@ def _obs(P_ref, N_ref, noise, seed, shape, shape_seed, dense_mult=4):
 
 def run_benchmark(shape="bumpy", n=6000, noise="realistic", seed=0,
                   solver_names=None, solver_kwargs=None, dense_mult=4,
-                  verbose=True):
+                  verbose=True, normal_source="oracle"):
     """跑一遍有标签基准，返回 rows（list[dict]）。
 
     每个 row: shape, noise, solver, <各指标>, seconds
     """
+    if normal_source not in ("oracle", "estimated"):
+        raise ValueError("normal_source 只能是 oracle 或 estimated")
     solver_names = solver_names or DEFAULT_SOLVERS
     solver_kwargs = solver_kwargs or {}
 
@@ -70,13 +72,15 @@ def run_benchmark(shape="bumpy", n=6000, noise="realistic", seed=0,
         kw = solver_kwargs.get(name, {})
         t0 = time.perf_counter()
         try:
-            out = fn(Pn, N_ref, **kw)
+            normals = N_ref if normal_source == "oracle" else M.estimate_normals(Pn)
+            out = fn(Pn, normals, **kw)
             if isinstance(out, tuple):
                 P_est, info = out
             else:
                 P_est, info = out, {}
         except Exception as e:                       # noqa: BLE001
             rows.append(dict(shape=shape, noise=noise, solver=name,
+                             normal_source=normal_source,
                              error=f"{type(e).__name__}: {e}"))
             if verbose:
                 print(f"  {name:<18} FAILED: {e}")
@@ -98,7 +102,7 @@ def run_benchmark(shape="bumpy", n=6000, noise="realistic", seed=0,
         m = M.evaluate(P_est, P_ref, N_ref, ref_dense=P_dense,
                        res_floor=res_floor, nn_ref=nn_ref)
         m.update(shape=shape, noise=noise, solver=name, seconds=dt_s,
-                 n_out=len(P_est))
+                 n_out=len(P_est), normal_source=normal_source)
         if "cfl" in info:
             m["cfl"] = info["cfl"]
         rows.append(m)
@@ -131,7 +135,8 @@ def run_n2n(shape="bumpy", n=6000, noise="gaussian", seed=0,
     if verbose:
         print(f"无标签协议  曲面={shape}  噪声={noise}")
         print(f"  噪声假设: {nm.assumption_text()}")
-        print(f"  N2N 理论适用: {'是' if nm.n2n_compatible else '否 —— 一致性数值不可按 N2N 解读'}")
+        print(f"  N2N 理论适用: "
+              f"{'是' if nm.n2n_compatible else '否 —— 一致性数值不可按 N2N 解读'}")
         print(f"  原始两观测一致性 = {M.n2n_consistency(A, B):.4f}（应作为下界参考）\n")
 
     rows = []
@@ -225,11 +230,14 @@ def run_bias_variance(shape="bumpy", n=3000, noise="realistic", k_runs=3,
         bv_rows.append(row)
         if verbose:
             print(f"  {name:<22} Var={row['variance']:.6f}  Consist={row['consistency']:.4f}  "
-                  f"BiasCD={row['bias_cd']:.4f}  TotalMSE={row['total_mse']:.6f}  ({dt_s:.2f}s/run)")
+                  f"BiasCD={row['bias_cd']:.4f}  TotalMSE={row['total_mse']:.6f}"
+                  f"  ({dt_s:.2f}s/run)")
     return bv_rows
 
 
 COLUMNS = [("solver", "solver", "str"), ("chamfer", "CD↓", "num"),
+           ("p2s", "P2S↓", "num"), ("p2s_p95", "P2S95↓", "num"),
+           ("p2c", "P2C↓", "num"), ("p2c_p95", "P2C95↓", "num"),
            ("p2m", "P2M↓", "num"), ("p2m_p95", "P2M95↓", "num"),
            ("hausdorff", "HD↓", "num"), ("normal_err", "nErr↓°", "num"),
            ("radius_drift", "rDrift%", "num"), ("volume_drift", "vDrift%", "num"),
@@ -261,7 +269,7 @@ def make_table(rows, fmt="markdown", title=None):
     out.append("|" + "|".join(["---"] * len(cols)) + "|")
     for r in rows:
         cells = []
-        for key, label, kind in cols:
+        for key, _label, kind in cols:
             v = r.get(key, "")
             if kind == "num" and v != "":
                 sign = f"{v:+.2f}" if key in ABS_METRICS else f"{v:.4f}"
@@ -304,7 +312,7 @@ def make_bv_table(rows, fmt="markdown", title=None):
     out.append("|" + "|".join(["---"] * len(cols)) + "|")
     for r in rows:
         cells = []
-        for key, label, kind in cols:
+        for key, _label, kind in cols:
             v = r.get(key, "")
             if kind == "num" and v != "":
                 cells.append(f"{v:.4f}")

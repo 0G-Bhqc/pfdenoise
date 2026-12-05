@@ -1,0 +1,85 @@
+{
+  "schema": "pfdenoise.mesh-development/1",
+  "role": "development only",
+  "input_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "input_format": ".ply",
+  "vertices": 881,
+  "faces": 1288,
+  "zero_area_faces": 0,
+  "normalization": {
+    "origin": [
+      -0.00409988,
+      0.117127,
+      0.00802295
+    ],
+    "bbox_diagonal": 0.02866637050635116
+  },
+  "sampling": "area-weighted triangle, uniform barycentric; zero-area faces have zero weight",
+  "n": 2000,
+  "seed": 42,
+  "noise": "gaussian",
+  "noise_seed": 43,
+  "sigma_normalized": 0.01,
+  "clean_sha256": "c8678c859967b41f9b0e53b2306b2ce0866b482d038c6e2e446e413e432b5758",
+  "noisy_sha256": "0c1b798d012ce68b81f7d9da91781962f8fb9be2a88c5cd8374c5189f965ad83",
+  "normal_source": "estimated_from_noisy_coordinates",
+  "normal_estimation_seconds": 0.0225750829995377,
+  "distance": "unsigned_point_to_triangle",
+  "rows": [
+    {
+      "solver": "none",
+      "n_out": 2000,
+      "output_sha256": "0c1b798d012ce68b81f7d9da91781962f8fb9be2a88c5cd8374c5189f965ad83",
+      "p2t": 0.007021204465044012,
+      "p2t_p95": 0.0173181325720024,
+      "seconds_including_distance": 0.39663670799927786
+    },
+    {
+      "solver": "fixed_plane",
+      "n_out": 2000,
+      "output_sha256": "2bb068be17d82c1a3225ec04b7f7ef4422b09a01a6c2465a606149d37842a094",
+      "p2t": 0.004726620561625921,
+      "p2t_p95": 0.011743566375617602,
+      "seconds_including_distance": 0.5513018330002524
+    },
+    {
+      "solver": "fixed_quadric",
+      "n_out": 2000,
+      "output_sha256": "3b5cfb928f3f45fd6fa91cf8558b60f9ffc143bda11bafe6efb4b04b7e513a96",
+      "p2t": 0.0049116437370530334,
+      "p2t_p95": 0.011888082747358236,
+      "seconds_including_distance": 0.5942058339996947
+    }
+  ],
+  "python": "3.12.16",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "source_sha256": {
+    "__init__.py": "9f66e9d696f2e4c9835cfb30b9d1cf77a0da1da193ecb273b544e5f6d7f4620c",
+    "__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+    "adaptive_quadric.py": "1fcb9b4ca98ac8942e3f715affde591e23bd13a7fe52b56da474bdd1ab2b2bfa",
+    "benchmark.py": "14a9b29bd07bafd3020b4a95db8a9eac936f163a2c45938814da1b4ace846e50",
+    "cli.py": "d668060edaf5c867a10703ee9fed186d23ca51398d91bfbd243130edfb042d66",
+    "confirm_evidence.py": "004a50eb05902462e6f2774d6a0de36a2d71eef965c1c5c105ba3088e1602c44",
+    "confirm_lock.py": "6ed6392550bf5f9907779901323a66552ffeb99e0f8a1cd18b04207a215c1f44",
+    "exchange.py": "45f7dba221c5e58b2e6ec5020e8de67b84d7bdd0a11135596df90765ed8882b9",
+    "ipol_external.py": "2fb93017aa360944274845bb55d72cf767ff775f8362fa109868c71f9f2b761a",
+    "matrix_run.py": "996f9aca12269ac47cd127aaee41ae281f7e356da8f9b998b429f0c24756fc12",
+    "mesh_development.py": "2ee272f0ed0dd0f7e9584c8d44317311013f6831c2211e15a8596feb69132593",
+    "mesh_distance.py": "d939b13380e3d852b062ba252dc33547d0343a5ab64afbd250f6c2af5cd9ba9d",
+    "mesh_io.py": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938",
+    "metrics.py": "0c3b8591903bb4f5ac9566d19ae6767ab91525f276633c89cec86fb292e08cb2",
+    "noise.py": "014c91f8f899d88e4c5ca7b711251946fad48742ac4061677a3caa48287502e3",
+    "prereg_lock.py": "f344496349b21b65ed5affa64563fca4642e2aac1078aa13502ce0b4054248a5",
+    "protocol.py": "b73db4ebae13b7835c1925896d07863626e94431e6dd2f549ca050c61871f2e6",
+    "quadric.py": "cc36c6879ed714b3e941cc917afb6b6393fceaca371236dcc21faeb850e921b7",
+    "shapes.py": "42744d261215767c5fcd0c0b73b4e80c49711ccd24ee18f71859016ac37ea910",
+    "solvers.py": "2cd5efe1687d9877142a8c4e7087d302efe869faac222a4372b8533fad01d11e"
+  },
+  "limitations": [
+    "development data and sampling only; no independent confirmation",
+    "no external baseline or real-sensor noise validation"
+  ],
+  "launcher_sha256": "9089eda37443de0b0b881a498579ad440e7da303d8518932951f01e63d26e8e7"
+}

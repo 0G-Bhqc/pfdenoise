@@ -1,0 +1,56 @@
+{
+  "design_sha256": "263d5dc31a7e2b1db2aca27822ffd1370ffe9f2da2e9354dfbaa14542a9253d4",
+  "source_sha256": {
+    "scripts/measure_mesh_distance_budget.py": "4a57fd865242e56cc03178e95b52eba8182dac2513bfe9047aa61bb891067fd8",
+    "pfdenoise/mesh_distance.py": "d939b13380e3d852b062ba252dc33547d0343a5ab64afbd250f6c2af5cd9ba9d",
+    "pfdenoise/mesh_io.py": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938"
+  },
+  "input_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "processor": "arm",
+  "cases": [
+    {
+      "points": 2000,
+      "faces": 1288,
+      "seconds": 0.2956647499995597,
+      "point_sha256_float64_native": "8f66f3075ba1ffbc4cc773f176173478eb70712ccddf5d10a0a364710d7eea82",
+      "distance_sha256_float64_native": "213b32319eea04d025526c14d754cecd8f74c3e2f831033746859799d9f3dd0b",
+      "finite": true,
+      "peak_rss_raw": 46776320,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "points": 2000,
+      "faces": 10000,
+      "seconds": 2.2997799170007056,
+      "point_sha256_float64_native": "8f66f3075ba1ffbc4cc773f176173478eb70712ccddf5d10a0a364710d7eea82",
+      "distance_sha256_float64_native": "213b32319eea04d025526c14d754cecd8f74c3e2f831033746859799d9f3dd0b",
+      "finite": true,
+      "peak_rss_raw": 47497216,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "points": 10000,
+      "faces": 1288,
+      "seconds": 1.4508836670001983,
+      "point_sha256_float64_native": "502b249a3ca00e9016e0a88d18df1aae64e504436481d70cdbd52a96070f7a12",
+      "distance_sha256_float64_native": "69dc0417b9d6b8d396603dd2145db24d64fe303ac4a35da7692ee0fafa6faffc",
+      "finite": true,
+      "peak_rss_raw": 46448640,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "points": 10000,
+      "faces": 10000,
+      "seconds": 11.550760375000209,
+      "point_sha256_float64_native": "502b249a3ca00e9016e0a88d18df1aae64e504436481d70cdbd52a96070f7a12",
+      "distance_sha256_float64_native": "69dc0417b9d6b8d396603dd2145db24d64fe303ac4a35da7692ee0fafa6faffc",
+      "finite": true,
+      "peak_rss_raw": 49561600,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    }
+  ],
+  "limitations": "Repeated faces from one small development mesh; timing excludes solver and loading; each peak RSS covers the whole child process. No confirmation data or denoising quality measurement."
+}

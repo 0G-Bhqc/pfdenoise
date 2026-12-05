@@ -1,0 +1,41 @@
+{
+  "method": "500 independent seeded triangle-point comparisons with SLSQP constrained minimization",
+  "seed": 20261110,
+  "tolerance": 1e-06,
+  "max_absolute_error": 6.972200594645983e-14,
+  "passed": true,
+  "worst": {
+    "index": 404,
+    "triangle": [
+      [
+        0.366146058483848,
+        0.7186681092175504,
+        -0.7181569384109426
+      ],
+      [
+        -3.902689608179069,
+        -1.00423450502409,
+        -1.1446288533278726
+      ],
+      [
+        -0.39884149594700585,
+        0.6985567179212909,
+        -0.2890755022277062
+      ]
+    ],
+    "point": [
+      -1.698413675147169,
+      2.3114542227447434,
+      0.5349485556973776
+    ],
+    "actual": 2.2120112332132944,
+    "reference": 2.2120112332132247
+  },
+  "seconds": 0.12073012499968172,
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "script_sha256": "dc4c231c728cd7eeae683259928052046456a127dfd6fff482487d09746da857",
+  "implementation_sha256": "d939b13380e3d852b062ba252dc33547d0343a5ab64afbd250f6c2af5cd9ba9d",
+  "limitation": "Random nondegenerate single triangles only. Not an independent audit of mesh parsing, acceleration, degenerate triangles, or real datasets."
+}

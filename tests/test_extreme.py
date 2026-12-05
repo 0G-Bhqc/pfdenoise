@@ -15,9 +15,9 @@ import numpy as np
 import pytest
 
 import pfdenoise as pfd
-from pfdenoise.noise import _NN, Aniso, Composite, Density, Gaussian, Outlier, Protrusion
 from pfdenoise import metrics as M
 from pfdenoise import solvers as S
+from pfdenoise.noise import _NN, Aniso, Composite, Density, Gaussian, Outlier, Protrusion
 
 
 def _sphere(n=1200, seed=42):
@@ -278,7 +278,7 @@ def test_error_row_reason_survives_table_export():
     """失败原因必须进表格（此前被 CSV 导出静默吞掉）。"""
     P, N, _, _ = _sphere(500)
     nm = pfd.make_noise("gaussian")
-    Pn = nm.apply(P, N, np.random.default_rng(0), _NN(P))
+    _Pn = nm.apply(P, N, np.random.default_rng(0), _NN(P))
     rows = pfd.run_benchmark(shape="sphere", n=500, noise="gaussian",
                              solver_names=["none", "bilateral"],
                              solver_kwargs={"bilateral": {"max_points": 10}},

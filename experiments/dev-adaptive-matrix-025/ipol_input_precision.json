@@ -1,0 +1,198 @@
+{
+  "method": "Reconstructed exactly from IPOL adapter formatter and verified noisy float64 hashes",
+  "records": [
+    {
+      "shape": "plane",
+      "noise": "gaussian",
+      "seed": 0,
+      "xyz_sha256": "bd0f6904351d5a119b27429e185c9c69fbeeb0d7738bcc08fe805a3cc8ffff61",
+      "max_abs_coordinate_error": 4.93405989399065e-08,
+      "rms_coordinate_error": 2.668280705752187e-09
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian",
+      "seed": 1,
+      "xyz_sha256": "7de0dea34bb737381578eaab90beaa14b36d73ffae5f7764bccf78e605ee35ac",
+      "max_abs_coordinate_error": 4.8784928985412535e-08,
+      "rms_coordinate_error": 2.6317640331032028e-09
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian",
+      "seed": 2,
+      "xyz_sha256": "3077cca83ee3ddb0131ca179cba70af6b2c4ad15e18422f642695c55065fb47b",
+      "max_abs_coordinate_error": 4.9969614890343905e-08,
+      "rms_coordinate_error": 2.683453494651783e-09
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "xyz_sha256": "c090f234215f04992ccf246598655fd845b04d0c86fa4cf0df94b22ea155544e",
+      "max_abs_coordinate_error": 4.955068488854408e-08,
+      "rms_coordinate_error": 3.209042105231978e-09
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "xyz_sha256": "7ae567c5366f46c8e9a136e3d41837414671d633e597811a8e1b415ff2e0b923",
+      "max_abs_coordinate_error": 4.9777985511312295e-08,
+      "rms_coordinate_error": 3.177832140867229e-09
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "xyz_sha256": "37a6b811e6cc5147d535890821fdfdf983fe9bd4de2e654209dbbc64fe6fe6ad",
+      "max_abs_coordinate_error": 4.976767087327971e-08,
+      "rms_coordinate_error": 3.316221198146422e-09
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 0,
+      "xyz_sha256": "b8e4e9aa825cf84c9992181cf248f023b3c5f584adf33ea7568fdbcf2b8991f1",
+      "max_abs_coordinate_error": 4.8460739643374495e-08,
+      "rms_coordinate_error": 3.222643407500787e-09
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 1,
+      "xyz_sha256": "bb068b7f5ec0a0a8406e9dd25bab01938427c6de73518f3a3529863cf865f8b6",
+      "max_abs_coordinate_error": 4.9856412998039445e-08,
+      "rms_coordinate_error": 3.283309519192454e-09
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 2,
+      "xyz_sha256": "c1bc1709d2cf70f5a1d085ca0243aa02f7a46415c0cc21c60f3136b2bb258113",
+      "max_abs_coordinate_error": 4.9849363525922286e-08,
+      "rms_coordinate_error": 3.2446930243412148e-09
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "xyz_sha256": "d288488198374cbe4b76502137dd93f667d956e6fbc4f79143f6eeced3ca2ff0",
+      "max_abs_coordinate_error": 4.98821002281602e-08,
+      "rms_coordinate_error": 3.885142419061294e-09
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "xyz_sha256": "618a51bdfe55a691739044a7a8ade814a0861f95407222b9db96cac67df52122",
+      "max_abs_coordinate_error": 4.93786280753028e-08,
+      "rms_coordinate_error": 3.944185140326322e-09
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "xyz_sha256": "5c1e56279d8688fe7302fdcad63f192e6be95847ae5eccbbb90b51baf27fa780",
+      "max_abs_coordinate_error": 4.9966654591671045e-08,
+      "rms_coordinate_error": 3.949446237469135e-09
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian",
+      "seed": 0,
+      "xyz_sha256": "281d66ca39577653c41a8c7054c89877bb804403ecf139a754276b730f0b038d",
+      "max_abs_coordinate_error": 4.999652980508529e-08,
+      "rms_coordinate_error": 1.190087841826053e-08
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian",
+      "seed": 1,
+      "xyz_sha256": "9f53ae26bb46ef456655e1a5948f8fc779d86b968439287995ae420345d25a9f",
+      "max_abs_coordinate_error": 4.999785807591195e-08,
+      "rms_coordinate_error": 1.1891018872716873e-08
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian",
+      "seed": 2,
+      "xyz_sha256": "c026f05cc582fa976c812018cbac2ca5dfed9ee9c3c25cd3776af1824e8839d4",
+      "max_abs_coordinate_error": 4.997759073255281e-08,
+      "rms_coordinate_error": 1.1791558925752608e-08
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "xyz_sha256": "bd0f1c3bf578d6ddc590816c717845650740be6eb68c1a7aea4c6d6b1c343ab1",
+      "max_abs_coordinate_error": 4.996583102823138e-08,
+      "rms_coordinate_error": 1.1892869080370497e-08
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "xyz_sha256": "4c4546429a826a7f0f937f710f4f17a43c20a079ff9c84878461b6a5182673ab",
+      "max_abs_coordinate_error": 4.999473102174079e-08,
+      "rms_coordinate_error": 1.1907516308957087e-08
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "xyz_sha256": "4c797ec7dab17908c6866d118d6187ab4caba1ae0b1f9013faee78cee21b8528",
+      "max_abs_coordinate_error": 4.998557079360921e-08,
+      "rms_coordinate_error": 1.1898867471007386e-08
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 0,
+      "xyz_sha256": "46fc213729240bbbae97294539d3a1cdfca8305bb4d96430d35fe8e86242a4b6",
+      "max_abs_coordinate_error": 4.93405989399065e-08,
+      "rms_coordinate_error": 2.671877854572003e-09
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 1,
+      "xyz_sha256": "304f98b07cf0f9cae9a799180a635d6dae027e1bc05950b50238231bac2dd1d3",
+      "max_abs_coordinate_error": 4.8784928985412535e-08,
+      "rms_coordinate_error": 2.6353306519253754e-09
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 2,
+      "xyz_sha256": "827aad98616bd93d19380fcd5bdfbf318a3143ca33334061462ce3d3f558bfaf",
+      "max_abs_coordinate_error": 4.9969614890343905e-08,
+      "rms_coordinate_error": 2.6868994646600593e-09
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian_hi",
+      "seed": 0,
+      "xyz_sha256": "1bf6f9e28de4dad2c2e48af5bd9c3e64d1594d1d3965db3b84432f161a70fdd4",
+      "max_abs_coordinate_error": 4.955068488854408e-08,
+      "rms_coordinate_error": 3.218658286168939e-09
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "xyz_sha256": "cca8d19c8de5907c0c6369ec81d59396c473deccc53ba7004c77aaeb63ab3859",
+      "max_abs_coordinate_error": 4.9777985511312295e-08,
+      "rms_coordinate_error": 3.1895377694597732e-09
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "xyz_sha256": "95198c9d4cfb67b83a4d5a23b7061e1b2a1dadb21d5cfbb7fabb0a7b5ab3ca11",
+      "max_abs_coordinate_error": 4.976767087327971e-08,
+      "rms_coordinate_error": 3.325283794088315e-09
+    }
+  ],
+  "max_abs_coordinate_error": 4.999785807591195e-08
+}

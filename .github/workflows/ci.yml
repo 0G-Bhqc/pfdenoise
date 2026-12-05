@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: pytest + ruff (${{ matrix.os }} / py${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # 确认协议的用例读取同级目录下 fieldmate 仓的预注册文件（tests/test_confirm_*.py）。
+      # actions/checkout 只允许写进工作区，兄弟仓要用普通 git clone 放到工作区旁边。
+      - name: Clone the sibling fieldmate repository
+        shell: bash
+        env:
+          SIBLING_DIR: ${{ github.workspace }}/../fieldmate
+        run: git clone --depth 1 https://github.com/0G-Bhqc/fieldmate "$SIBLING_DIR"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (editable + plot)
+        run: pip install -e ".[dev,plot]"
+      - name: ruff
+        run: ruff check .
+      - name: pytest
+        run: pytest -q

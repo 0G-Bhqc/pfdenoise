@@ -19,14 +19,15 @@
     self_consistency 单次观测反复施加去噪的稳定性（固定点距离），
         反映「算法是否收敛到一个稳定不动点」。
 
-关于 P2M 的诚实说明
------------------
-文献里的 Point-to-Mesh 需要真值三角网格的点到三角形距离。本包不引入网格资产，
-而是用**高密度重采样**（默认 4×，见 run_benchmark 的 dense_mult）作为代理：
-P2M_proxy = 点到密集参考点云的距离。
-它在高密度极限下收敛到真 P2M，但数值会略偏小（网格离散误差的相反方向）。
-所有 baseline 都用同一个代理，所以**方法之间的相对比较是公平的**；
-要报绝对数值时请注明用了代理。
+关于点到面的诚实说明
+-------------------
+`p2c` 是点到参考点云的距离，索引建在被查询的那份点云上。早先 `evaluate`
+把 `P_ref` 的索引拿去查 `ref_dense`，报出来的其实是到稀疏真值点的距离。
+这个名字现在叫 `p2c`。`p2m` 仍写出同一数值，并带 `p2m_is=point_to_cloud`，
+避免旧表头断掉，同时不再把点到点叫成点到网格。
+
+`p2s` 只在调用方提供解析距离时出现：球面、环面、平面、薄双层。
+它不是点到三角形距离。`h/2` 不能当作 `p2s` 的误差下界。
 """
 
 from __future__ import annotations
@@ -37,7 +38,9 @@ from .noise import _NN
 
 __all__ = ["chamfer", "hausdorff", "estimate_normals", "normal_error",
            "extent_stats", "radius_drift", "volume_drift", "convex_hull_volume",
-           "p2m", "thickness", "n2n_consistency", "self_consistency",
+           "p2m", "point_to_cloud", "point_to_triangles", "cross_layer_rate",
+           "thickness",
+           "n2n_consistency", "self_consistency",
            "bias_variance_decomposition", "evaluate", "evaluate_n2n"]
 
 
@@ -68,10 +71,44 @@ def hausdorff(P, Q):
     return float(max(d1.max(), d2.max()))
 
 
+def cross_layer_rate(output, noisy, layer, gap=0.1):
+    """输出点跨到来源层对面的比例。
+
+    外部程序会重排点序，所以来源层取输出点在带噪输入里的最近邻，
+    不假定下标还对得上。最近表面以两张平面的中面划分。
+    """
+    output = np.atleast_2d(np.asarray(output, dtype=np.float64))
+    noisy = np.asarray(noisy, dtype=np.float64)
+    if len(output) == 0 or output.shape[1] != 3:
+        return float("nan")
+    _, idx = _NN(noisy).query(output, 1)
+    inherited = np.where(np.asarray(layer)[idx[:, 0]] > 0, 1, -1)
+    half = float(gap) / 2.0
+    nearest = np.where(
+        np.abs(output[:, 2] - half) <= np.abs(output[:, 2] + half), 1, -1)
+    return float(np.mean(nearest != inherited))
+
+
+def point_to_cloud(P, ref, pct=None):
+    """到这份点云的最近距离。索引只建在 ref 上，不接受另一份点云的索引。"""
+    d = _nn_dist(P, ref)
+    return float(d.mean() if pct is None else np.percentile(d, pct))
+
+
 def p2m(P, ref, nn=None, pct=None):
-    """点到参考曲面的距离。pct=None 取均值，否则取该分位数。"""
+    """历史名字。nn 只在它索引的就是 ref 时才有意义；新代码用 point_to_cloud。"""
     d = _nn_dist(P, ref, nn)
     return float(d.mean() if pct is None else np.percentile(d, pct))
+
+
+def point_to_triangles(P, vertices, faces):
+    """每个点到三角网格的无符号距离。空点集或空面集返回空数组。"""
+    from .mesh_distance import point_mesh_distance
+
+    points = np.asarray(P, dtype=np.float64)
+    if points.size == 0 or len(faces) == 0:
+        return np.asarray([], dtype=np.float64)
+    return point_mesh_distance(points, vertices, faces)
 
 
 def estimate_normals(P, k=12, nn=None):
@@ -158,17 +195,17 @@ def convex_hull_volume(P: np.ndarray) -> float:
         return float("nan")
 
 
-def volume_drift(P_est: np.ndarray, P_ref: np.ndarray) -> float:
-    """基于真封闭外包络或凸包的体积漂移百分比 (%)。
-    
-    若 scipy 可用且点云非退化，报基于凸包的高精度真体积漂移；
-    若不可用或计算失败，自动退回到 radius_drift。
-    """
+def _volume_drift_with_source(P_est: np.ndarray, P_ref: np.ndarray) -> tuple[float, str]:
     v0 = convex_hull_volume(P_ref)
     v1 = convex_hull_volume(P_est)
     if np.isfinite(v0) and np.isfinite(v1) and v0 > 1e-12:
-        return float(100.0 * (v1 - v0) / v0)
-    return radius_drift(P_est, P_ref)
+        return float(100.0 * (v1 - v0) / v0), "convex_hull"
+    return radius_drift(P_est, P_ref), "radius_drift_proxy"
+
+
+def volume_drift(P_est: np.ndarray, P_ref: np.ndarray) -> float:
+    """凸包体积漂移百分比；凸包不可用时返回半径漂移代理。"""
+    return _volume_drift_with_source(P_est, P_ref)[0]
 
 
 def thickness(P_est, P_ref, nn=None):
@@ -215,28 +252,52 @@ def self_consistency(P, fn, n=2, **kw):
     return float(d)
 
 
-def evaluate(P_est, P_ref, N_ref, ref_dense=None, res_floor=None, nn_ref=None):
-    """有标签全指标。ref_dense 可选；res_floor 是体素量化下限（若有则标注）。
+def evaluate(P_est, P_ref, N_ref, ref_dense=None, res_floor=None, nn_ref=None,
+             surface=None, triangles=None):
+    """有标签全指标。ref_dense 可选；res_floor 是体素半格，只标注、不下界 p2s。
 
     res_floor 很重要：体素化相场的几何精度被 h/2 卡死，任何小于它的
-    CD/P2M 只是在**测分辨率**，不是求解器的真实能力。at_floor 标志就是
-    提醒读者「这个数字已经触底了，别再拿来比方法」。
+    Chamfer / 点到点距离都可能只是在测分辨率。at_floor 标志提醒这件事。
+    解析点到面 `p2s` 不受这个下界约束。
 
-    nn_ref 可传入已建好的 P_ref 索引复用（基准循环里同一参考云要被
-    每行求解器查一遍，重复建索引是纯浪费）；不传则内部自建。
+    nn_ref 只服务 P_ref 上的 Chamfer、法向和 thickness。点到 ref_dense
+    的距离另建索引。surface(points) 返回逐点无符号解析距离时才写 p2s。
+    triangles=(vertices, faces) 时另写 p2t，来源是 point_to_triangle。
     """
     nn_ref = nn_ref or _NN(P_ref)
+    cloud = P_ref if ref_dense is None else ref_dense
+    p2c = point_to_cloud(P_est, cloud)
+    p2c_p95 = point_to_cloud(P_est, cloud, pct=95)
+    volume, volume_source = _volume_drift_with_source(P_est, P_ref)
     out = {
         "chamfer": chamfer(P_est, P_ref, nn_ref),
-        "p2m": p2m(P_est, ref_dense if ref_dense is not None else P_ref, nn=nn_ref),
-        "p2m_p95": p2m(P_est, ref_dense if ref_dense is not None else P_ref,
-                       nn=nn_ref, pct=95),
+        "p2c": p2c,
+        "p2c_p95": p2c_p95,
+        "p2m": p2c,
+        "p2m_p95": p2c_p95,
+        "p2m_is": "point_to_cloud",
         "hausdorff": hausdorff(P_est, P_ref),
         "normal_err": normal_error(P_est, P_ref, N_ref, nn_ref=nn_ref),
         "radius_drift": radius_drift(P_est, P_ref),
-        "volume_drift": volume_drift(P_est, P_ref),
+        "volume_drift": volume,
+        "volume_drift_source": volume_source,
         "thickness": thickness(P_est, P_ref, nn=nn_ref),
     }
+    if surface is not None:
+        dist = np.asarray(surface(np.asarray(P_est, dtype=np.float64)), dtype=np.float64)
+        out["p2s"] = float(dist.mean())
+        out["p2s_p95"] = float(np.percentile(dist, 95))
+        out["p2s_is"] = "analytic_unsigned_distance"
+    if triangles is not None:
+        vertices, faces = triangles
+        dist = point_to_triangles(P_est, vertices, faces)
+        out["p2t_is"] = "point_to_triangle"
+        if dist.size == 0 or not np.isfinite(dist).all():
+            out["p2t"] = None
+            out["p2t_error"] = "点到三角形距离不可用"
+        else:
+            out["p2t"] = float(dist.mean())
+            out["p2t_p95"] = float(np.percentile(dist, 95))
     # is not None 而不是真值判断：res_floor=0.0 是合法的退化下限，不能被跳过
     if res_floor is not None:
         out["res_floor"] = res_floor

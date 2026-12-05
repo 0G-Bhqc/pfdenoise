@@ -1,0 +1,25 @@
+{
+  "prereg_id": "exp-pfdenoise-010",
+  "created": "2026-11-09T12:20:00Z",
+  "backfilled": false,
+  "status": "ok",
+  "binding": "matched",
+  "supported": [
+    "H1"
+  ],
+  "refuted": [],
+  "inconclusive": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "cross_layer_rate(ipol_bilateral) = cross_layer_rate(none)",
+      "metric": "cross_layer_rate",
+      "verdict": "SUPPORTED",
+      "observed": "cross_layer_rate: ipol_bilateral=0 vs none=0",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,21 @@
+{
+  "shape": "torus",
+  "noise": "gaussian",
+  "seed": 2,
+  "method": "fixed_ridge_10",
+  "input_sha256": "98d18d05d12196b547740b869341237f40b9d25ac9df00e135413c9c6e9656f0",
+  "clean_sha256": "b43f2e31ac092d22a1df9b51f6bb35122855b1beed13c5de4006529f6c10006f",
+  "process_peak_rss_native_units": 133382144,
+  "status": "ok",
+  "seconds": 0.7132393339998089,
+  "metrics": {
+    "p2s": 0.0059448186844285105,
+    "p2s_p95": 0.010196197128520892,
+    "reverse_point_coverage": 0.020746029256536274,
+    "n_out": 10000,
+    "mis_move_rate": 0.4268,
+    "coverage": 0.9922,
+    "mean_displacement": 0.009372557559988332
+  },
+  "output_sha256": "653ee49f97c1972633e4cd116aabd767c7c350b5b85c7551b90fca7f8687b8b2"
+}

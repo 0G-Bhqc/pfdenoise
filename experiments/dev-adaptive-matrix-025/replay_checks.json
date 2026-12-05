@@ -1,0 +1,79 @@
+{
+  "design_sha256": "f6a84e60aedfb5b37ab9d1a1f5db76f2286f93c84f7d64ddda06bd2bafc0a9fc",
+  "runner_sha256": "78b12e3519b15c3e7922a22bb8b7d47560fa69fc502e8bd287eab0078a8c123d",
+  "checks": [
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "method": "adaptive",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "5ebeddd85f2049ce8c9873114711499cd802cc5d48d1d70135d7a16658461ef4"
+    },
+    {
+      "shape": "plane",
+      "noise": "gaussian_hi",
+      "seed": 1,
+      "method": "ipol_bilateral",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "5ebeddd85f2049ce8c9873114711499cd802cc5d48d1d70135d7a16658461ef4"
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 2,
+      "method": "adaptive",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "56d122824386dfb47a15337018873ba9bfe28b7c2258109fbd9e4a26a539c801"
+    },
+    {
+      "shape": "sphere",
+      "noise": "gaussian",
+      "seed": 2,
+      "method": "ipol_bilateral",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "56d122824386dfb47a15337018873ba9bfe28b7c2258109fbd9e4a26a539c801"
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "method": "adaptive",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "e3560387375ca27ac072ed9fe53e6d9bd025a12f71f96c95f730815467bb6ac2"
+    },
+    {
+      "shape": "torus",
+      "noise": "gaussian_hi",
+      "seed": 2,
+      "method": "ipol_bilateral",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "e3560387375ca27ac072ed9fe53e6d9bd025a12f71f96c95f730815467bb6ac2"
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 1,
+      "method": "adaptive",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "815fbee48c85db0d9f8a6c27199929f20afd547b209f471d7403207e2d586d38"
+    },
+    {
+      "shape": "bilayer",
+      "noise": "gaussian",
+      "seed": 1,
+      "method": "ipol_bilateral",
+      "p2s_delta": 0.0,
+      "output_sha256_equal": true,
+      "input_sha256": "815fbee48c85db0d9f8a6c27199929f20afd547b209f471d7403207e2d586d38"
+    }
+  ],
+  "limitation": "Same machine and current runtime; does not establish cross-platform or independent reproduction."
+}

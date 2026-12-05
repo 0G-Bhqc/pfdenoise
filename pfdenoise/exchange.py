@@ -25,11 +25,20 @@ from . import __version__
 from .noise import make_noise
 
 SCHEMA = "pfdenoise.fieldmate.results/1"
+SCHEMA_V2 = "pfdenoise.fieldmate.results/2"
+ACCEPTED_SCHEMAS = frozenset({SCHEMA, SCHEMA_V2})
 
 METRIC_UNITS = {
     "chamfer": "length",
-    "p2m": "length",
-    "p2m_p95": "length",
+    "p2s": "analytic_unsigned_length",
+    "p2s_p95": "analytic_unsigned_length",
+    "source_layer_p2s": "analytic_unsigned_length",
+    "source_layer_cross_rate": "fraction",
+    "cross_layer_rate": "fraction",
+    "p2c": "point_to_cloud_length",
+    "p2c_p95": "point_to_cloud_length",
+    "p2m": "point_to_cloud_length",
+    "p2m_p95": "point_to_cloud_length",
     "hausdorff": "length",
     "thickness": "length",
     "normal_err": "degree",
@@ -119,11 +128,12 @@ def _jsonify(value: Any) -> Any:
     return value
 
 
-def _prereg_record(path: str | Path | None) -> dict[str, Any] | None:
+def _prereg_record(path: str | Path | None, raw: bytes | None = None) -> dict[str, Any] | None:
     if not path:
         return None
     p = Path(path)
-    raw = p.read_bytes()
+    if raw is None:
+        raw = p.read_bytes()
     return {
         "path": str(p),
         "sha256": hashlib.sha256(raw).hexdigest(),
@@ -148,7 +158,8 @@ def build_exchange(rows: list[dict[str, Any]], *, shape: str, n: int,
                    noise: str, seed: int, solvers: list[str],
                    dense_mult: int = 4, prereg_path: str | Path | None = None,
                    experiment_id: str | None = None, created: str | None = None,
-                   provenance_info: dict[str, Any] | None = None) -> dict[str, Any]:
+                   provenance_info: dict[str, Any] | None = None,
+                   schema: str = SCHEMA, prereg_bytes: bytes | None = None) -> dict[str, Any]:
     """把基准行包成一份可追溯、可被 FieldMate 直接读取的结果。"""
     model = make_noise(noise)
     info = provenance_info if provenance_info is not None else provenance()
@@ -172,11 +183,16 @@ def build_exchange(rows: list[dict[str, Any]], *, shape: str, n: int,
     if git.get("dirty"):
         limitations.append("pfdenoise 工作树不干净，结果只对应当时的工作区。")
     stamp = created or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if schema not in ACCEPTED_SCHEMAS:
+        raise ExchangeError(
+            f"不兼容的结果 schema {schema!r}，需要 {sorted(ACCEPTED_SCHEMAS)}。"
+            "未核验，不会给出 SUPPORTED。"
+        )
     doc = {
-        "schema": SCHEMA,
+        "schema": schema,
         "experiment_id": experiment_id or f"{shape}-{noise}-n{n}-seed{seed}",
         "created": stamp,
-        "prereg": _prereg_record(prereg_path),
+        "prereg": _prereg_record(prereg_path, prereg_bytes),
         "provenance": info,
         "config": {
             "shape": shape,
@@ -201,9 +217,10 @@ def validate_exchange(doc: dict[str, Any]) -> None:
     """结构不合法就拒绝。不产生任何 supported 判定。"""
     if not isinstance(doc, dict):
         raise ExchangeError("结果不是 JSON 对象")
-    if doc.get("schema") != SCHEMA:
+    if doc.get("schema") not in ACCEPTED_SCHEMAS:
         raise ExchangeError(
-            f"不兼容的结果 schema {doc.get('schema')!r}，需要 {SCHEMA}。"
+            f"不兼容的结果 schema {doc.get('schema')!r}，"
+            f"需要 {sorted(ACCEPTED_SCHEMAS)}。"
             "未核验，不会给出 SUPPORTED。"
         )
     if not isinstance(doc.get("created"), str) or not doc["created"]:
@@ -233,3 +250,30 @@ def validate_exchange(doc: dict[str, Any]) -> None:
         numeric = [k for k, v in row.items() if _finite_number(v) and k != "n_out"]
         if not numeric:
             raise ExchangeError(f"rows[{i}] 既没有 error，也没有有限数值指标")
+    if doc.get("schema") == SCHEMA_V2:
+        _validate_v2(doc)
+
+
+def _validate_v2(doc: dict[str, Any]) -> None:
+    """v2 是主协议。缺解析距离或仍在用真值法向，就拒绝。"""
+    from .protocol import HISTORICAL_EXPERIMENT_IDS
+
+    if doc.get("experiment_id") in HISTORICAL_EXPERIMENT_IDS:
+        raise ExchangeError(
+            f"{doc.get('experiment_id')} 是历史归档，不能用 schema v2 回填。"
+        )
+    config = doc["config"]
+    if config.get("normal_source") != "estimated":
+        raise ExchangeError("schema v2 要求 config.normal_source = estimated")
+    if not isinstance(config.get("config_sha256"), str) or len(config["config_sha256"]) != 64:
+        raise ExchangeError("schema v2 缺少 config_sha256")
+    record = doc.get("noise_record")
+    if not isinstance(record, dict) or "displacement_rms" not in record:
+        raise ExchangeError("schema v2 缺少实测 displacement_rms")
+    for i, row in enumerate(doc["rows"]):
+        if "error" in row:
+            continue
+        if row.get("normal_source") != "estimated":
+            raise ExchangeError(f"rows[{i}] 的法向来源不是 estimated")
+        if "p2s" not in row:
+            raise ExchangeError(f"rows[{i}] 缺少解析距离 p2s")

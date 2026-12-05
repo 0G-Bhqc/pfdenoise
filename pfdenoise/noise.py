@@ -22,7 +22,8 @@
 import numpy as np
 
 __all__ = ["NoiseModel", "Gaussian", "Protrusion", "Outlier",
-           "Aniso", "Density", "Composite", "NOISE_MODELS", "make_noise"]
+           "Aniso", "AnisoIndep", "Density", "DensityJump", "Composite",
+           "NOISE_MODELS", "make_noise", "displacement_rms"]
 
 
 # 网格哈希最近邻：确定性、无外部依赖、全向量化，对 1e4 量级点云足够快。
@@ -259,6 +260,8 @@ class NoiseModel:
 
     name = "base"
     n2n_compatible = True
+    # 输出与输入逐点对齐时，才能按原下标读来源层。丢点的模型要关掉。
+    preserves_index = True
 
     def apply(self, P, N, rng, nn=None):           # pragma: no cover - 抽象
         raise NotImplementedError
@@ -287,7 +290,8 @@ class Gaussian(NoiseModel):
         self.sigma = float(sigma)
 
     def assumption_text(self):
-        return f"零均值、各向同性、逐点独立；sigma={self.sigma:.4f}（相对 bbox 半宽）"
+        return (f"零均值、各向同性、逐点独立；sigma={self.sigma:.4f}"
+                "（坐标绝对长度，apply 不会按 bbox 再缩放）")
 
     def apply(self, P, N, rng=None, nn=None):
         if rng is None:
@@ -405,6 +409,48 @@ class Aniso(NoiseModel):
         return P + N * dn + off * self.sigma_t
 
 
+class AnisoIndep(NoiseModel):
+    """各向异性但逐点独立：法向、切向都是白噪声，没有空间相关。
+
+    与 Aniso 分开。Aniso 的切向项在邻域图上混合，不能拿来代表独立各向异性。
+    """
+
+    name = "aniso_indep"
+    n2n_compatible = True
+
+    def __init__(self, sigma_t=0.01, sigma_n=0.02):
+        self.sigma_t = float(sigma_t)
+        self.sigma_n = float(sigma_n)
+
+    def assumption_text(self):
+        return (f"零均值、逐点独立、法向/切向方差不同；"
+                f"sigma_t={self.sigma_t:.4f}, sigma_n={self.sigma_n:.4f}"
+                "（绝对长度）-> N2N 理论适用")
+
+    def apply(self, P, N, rng=None, nn=None):
+        if rng is None:
+            rng = np.random.default_rng()
+        N = np.asarray(N, dtype=np.float64)
+        ref = np.zeros_like(N)
+        ref[:, 0] = 1.0
+        almost_x = np.abs(N[:, 0]) > 0.9
+        ref[almost_x] = (0.0, 1.0, 0.0)
+        t1 = np.cross(N, ref)
+        t1 /= np.maximum(np.linalg.norm(t1, axis=1, keepdims=True), 1e-12)
+        t2 = np.cross(N, t1)
+        e1 = rng.normal(0.0, self.sigma_t, len(P))
+        e2 = rng.normal(0.0, self.sigma_t, len(P))
+        en = rng.normal(0.0, self.sigma_n, len(P))
+        return (np.asarray(P, dtype=np.float64)
+                + e1[:, None] * t1 + e2[:, None] * t2 + en[:, None] * N)
+
+
+def displacement_rms(clean, noisy):
+    """位移向量的 RMS，√(mean ||Δ||²)。不是点到曲面的距离。"""
+    delta = np.asarray(noisy, dtype=np.float64) - np.asarray(clean, dtype=np.float64)
+    return float(np.sqrt(np.mean(np.sum(delta * delta, axis=1))))
+
+
 class Density(NoiseModel):
     """密度涨落：**只丢弃** ratio 比例的点（模拟扫描视角/距离造成的疏密）。
 
@@ -415,6 +461,7 @@ class Density(NoiseModel):
     """
     name = "density"
     n2n_compatible = False
+    preserves_index = False
 
     def __init__(self, ratio=0.25, seed=0):
         self.ratio = float(ratio)
@@ -430,6 +477,37 @@ class Density(NoiseModel):
         n_out = int(len(P) * self.ratio)
         drop = rng.choice(len(P), n_out, replace=False)
         keep = np.setdiff1d(np.arange(len(P)), drop)
+        return P[keep]
+
+
+class DensityJump(NoiseModel):
+    """一侧变稀：坐标保持原样，只在 x 不低于中位数的那一半里丢点。
+
+    与 Density 的均匀丢弃分开。这里要看采样密度突然变化时，拟合会不会把
+    本来就在曲面上的点推离曲面。输出是原顺序的子集，下标不再对应完整样本。
+    """
+
+    name = "density_jump"
+    n2n_compatible = False
+    preserves_index = False
+
+    def __init__(self, drop=0.5):
+        self.drop = float(drop)
+
+    def assumption_text(self):
+        return (f"坐标不移动；x 不低于中位数的一侧丢弃比例 {self.drop:.2f}，"
+                f"另一侧保留。点数减少，下标不再对应干净样本 -> "
+                f"解析距离仍可算，点级配对和来源层下标不可用")
+
+    def apply(self, P, N, rng=None, nn=None):
+        if rng is None:
+            rng = np.random.default_rng()
+        P = np.asarray(P, dtype=np.float64)
+        side = np.flatnonzero(P[:, 0] >= np.median(P[:, 0]))
+        n_drop = int(round(len(side) * self.drop))
+        drop = (rng.choice(side, n_drop, replace=False) if n_drop
+                else np.array([], dtype=int))
+        keep = np.setdiff1d(np.arange(len(P)), drop, assume_unique=True)
         return P[keep]
 
 
@@ -458,7 +536,9 @@ NOISE_MODELS = {
     "protrusion": lambda: Protrusion(0.05, 0.02),
     "outlier":   lambda: Outlier(0.02, 0.15),
     "aniso":     lambda: Aniso(0.002, 0.015),
+    "aniso_indep": lambda: AnisoIndep(0.01, 0.02),
     "density":   lambda: Density(0.25),
+    "density_jump": lambda: DensityJump(0.5),
     "realistic": lambda: Composite(Gaussian(0.008), Protrusion(0.04, 0.015),
                                    Outlier(0.01, 0.10)),
 }

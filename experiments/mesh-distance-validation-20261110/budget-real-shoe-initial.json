@@ -1,0 +1,104 @@
+{
+  "design_sha256": "63b993d8c32c1a97b1145adee7623917c132fae2c54d3aec1d390edc1e1b57bc",
+  "input_sha256": "3ef1a312213874d230fb49b6de053be3f0050cbd1375c2b7b87edb11efd16bee",
+  "source_sha256": {
+    "scripts/compare_real_mesh_budget.py": "69f07e53d02d441cfb045031713b7e1c7d0b0ac9d8c6d391476c55a371df0da3",
+    "pfdenoise/mesh_distance.py": "d939b13380e3d852b062ba252dc33547d0343a5ab64afbd250f6c2af5cd9ba9d",
+    "pfdenoise/mesh_io.py": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938"
+  },
+  "python": "3.12.16",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "numpy": "2.5.4",
+  "trimesh": "5.2.0",
+  "scipy": "1.18.1",
+  "rtree": "1.4.1",
+  "cases": [
+    {
+      "method": "project",
+      "points": 2000,
+      "vertices": 13532,
+      "faces": 27160,
+      "zero_area_faces": 2,
+      "point_sha256_float64_native": "48c0b849aad4a89b93af6926909864ed91c56063767806add4aa79661c52e139",
+      "reference_prefix_sha256": "48b07f5c8cb5f1ea56839a3641b2786515bdf1efad36950a8675e3a3d01fcab0",
+      "distance_sha256_float64_native": "a66157d3768d62c2557374d75b79bf4a7e70dd2153ccc9bc60fd754888b4d4f0",
+      "seconds": 5.8762980830015294,
+      "finite": true,
+      "peak_rss_raw": 124223488,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "method": "trimesh_rtree",
+      "points": 2000,
+      "vertices": 13532,
+      "faces": 27160,
+      "zero_area_faces": 2,
+      "point_sha256_float64_native": "48c0b849aad4a89b93af6926909864ed91c56063767806add4aa79661c52e139",
+      "reference_prefix_sha256": "48b07f5c8cb5f1ea56839a3641b2786515bdf1efad36950a8675e3a3d01fcab0",
+      "distance_sha256_float64_native": "fff32e365b950dc62f19f60783ff9c60c642271d9b68b291b9b65d0022f7e55c",
+      "seconds": 0.060258458001044346,
+      "finite": true,
+      "peak_rss_raw": 136036352,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "method": "project",
+      "points": 10000,
+      "vertices": 13532,
+      "faces": 27160,
+      "zero_area_faces": 2,
+      "point_sha256_float64_native": "0268840ff89175b93a3cce96fbbf37aa2388401d5c530dcc1089c461965bf524",
+      "reference_prefix_sha256": "48b07f5c8cb5f1ea56839a3641b2786515bdf1efad36950a8675e3a3d01fcab0",
+      "distance_sha256_float64_native": "34db6bffc6bbd5419653bb81cf5cb714a661eaabed2a64c9958ade746f7fa335",
+      "seconds": 30.303145374999076,
+      "finite": true,
+      "peak_rss_raw": 134889472,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "method": "trimesh_rtree",
+      "points": 10000,
+      "vertices": 13532,
+      "faces": 27160,
+      "zero_area_faces": 2,
+      "point_sha256_float64_native": "0268840ff89175b93a3cce96fbbf37aa2388401d5c530dcc1089c461965bf524",
+      "reference_prefix_sha256": "48b07f5c8cb5f1ea56839a3641b2786515bdf1efad36950a8675e3a3d01fcab0",
+      "distance_sha256_float64_native": "df4b8426aebd3018628decb43380a1810f1957c69bc300f0e533abf7762340ad",
+      "seconds": 0.19928000000072643,
+      "finite": true,
+      "peak_rss_raw": 194543616,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    },
+    {
+      "method": "trimesh_naive",
+      "points": 160,
+      "vertices": 13532,
+      "faces": 27160,
+      "zero_area_faces": 2,
+      "point_sha256_float64_native": "48b07f5c8cb5f1ea56839a3641b2786515bdf1efad36950a8675e3a3d01fcab0",
+      "reference_prefix_sha256": "48b07f5c8cb5f1ea56839a3641b2786515bdf1efad36950a8675e3a3d01fcab0",
+      "distance_sha256_float64_native": "d1743803585a74f1f98662c0b7a7eb8c725783b56b5b7e99612bb423adec1c97",
+      "seconds": 0.43112912499964295,
+      "finite": true,
+      "peak_rss_raw": 444022784,
+      "peak_rss_unit": "bytes on macOS, KiB on Linux; whole child process"
+    }
+  ],
+  "project_vs_rtree": {
+    "2000": {
+      "max_abs": 1.4368963389327577e-05,
+      "p95_abs": 4.597017211338539e-17
+    },
+    "10000": {
+      "max_abs": 2.1550862062163375e-05,
+      "p95_abs": 4.336808689942018e-17
+    }
+  },
+  "project_vs_naive": {
+    "count": 160,
+    "max_abs": 7.112366251504909e-17,
+    "p95_abs": 3.9161382470176376e-17
+  },
+  "tolerance_normalized": 1e-06,
+  "limitations": "One reconstructed development object; R-tree includes first index build; trimesh naive is checked on the first 160 points only."
+}

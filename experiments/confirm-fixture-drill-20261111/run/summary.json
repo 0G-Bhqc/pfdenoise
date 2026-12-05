@@ -1,0 +1,33 @@
+{
+  "role": "development only",
+  "expected_cells": 3,
+  "completed_cells": 3,
+  "rows": [
+    {
+      "role": "primary",
+      "object": "stanford:drill-development",
+      "n": 2000,
+      "noise": "gaussian",
+      "seed": 20261111,
+      "p2s_none": 0.007065186780735137,
+      "p2s_fixed_quadric": 0.004586954971195913
+    },
+    {
+      "role": "plane_degradation",
+      "n": 2000,
+      "noise": "gaussian",
+      "seed": 20261111,
+      "p2s_none": 0.007916931885138735,
+      "p2s_fixed_plane": 0.00134135916950722,
+      "p2s_fixed_quadric": 0.0024234344546422326
+    },
+    {
+      "role": "bilayer_cross",
+      "n": 2000,
+      "noise": "gaussian",
+      "seed": 20261111,
+      "cross_none": 0.0,
+      "cross_fixed_quadric": 0.4615
+    }
+  ]
+}

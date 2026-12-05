@@ -1,0 +1,68 @@
+{
+  "seed": 20261111,
+  "point_count_per_case": 200,
+  "points_sha256_float64_native": "f5bc332d9da3bf8b63e5e2b3f06935227a45d4beefa3cc241234bcad7c93213a",
+  "tolerance_normalized": 1e-12,
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "script_sha256": "18fa9e43f67801984248f8c5876a679b17a16e7e293c91e014c27c14446f3a61",
+  "mesh_distance_sha256": "d939b13380e3d852b062ba252dc33547d0343a5ab64afbd250f6c2af5cd9ba9d",
+  "cases": {
+    "collinear/1e-06": {
+      "max_abs_normalized": 4.440892098500626e-16,
+      "p95_abs_normalized": 4.440892098500626e-16,
+      "seconds": 0.0015640420001545863,
+      "passed": true
+    },
+    "collinear/1": {
+      "max_abs_normalized": 0.0,
+      "p95_abs_normalized": 0.0,
+      "seconds": 0.0010154169999623264,
+      "passed": true
+    },
+    "collinear/1e+06": {
+      "max_abs_normalized": 4.440892098500626e-16,
+      "p95_abs_normalized": 4.440892098500626e-16,
+      "seconds": 0.0008965000001808221,
+      "passed": true
+    },
+    "repeated_vertex/1e-06": {
+      "max_abs_normalized": 4.440892098500626e-16,
+      "p95_abs_normalized": 4.440892098500626e-16,
+      "seconds": 0.0008963750001385051,
+      "passed": true
+    },
+    "repeated_vertex/1": {
+      "max_abs_normalized": 0.0,
+      "p95_abs_normalized": 0.0,
+      "seconds": 0.0008784169999671576,
+      "passed": true
+    },
+    "repeated_vertex/1e+06": {
+      "max_abs_normalized": 4.440892098500626e-16,
+      "p95_abs_normalized": 4.440892098500626e-16,
+      "seconds": 0.0008847089998198499,
+      "passed": true
+    },
+    "point/1e-06": {
+      "max_abs_normalized": 4.440892098500626e-16,
+      "p95_abs_normalized": 4.440892098500626e-16,
+      "seconds": 0.0012040419996992568,
+      "passed": true
+    },
+    "point/1": {
+      "max_abs_normalized": 0.0,
+      "p95_abs_normalized": 0.0,
+      "seconds": 0.0011167920001753373,
+      "passed": true
+    },
+    "point/1e+06": {
+      "max_abs_normalized": 8.881784197001252e-16,
+      "p95_abs_normalized": 4.440892098500626e-16,
+      "seconds": 0.0009097079996536195,
+      "passed": true
+    }
+  },
+  "passed": true,
+  "limits": "Axis-aligned exact degeneracy and three uniform scales; not an audit of all near-degenerate triangles or real datasets."
+}

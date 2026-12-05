@@ -28,10 +28,12 @@
 
 import numpy as np
 
+from .ipol_external import ipol_bilateral
 from .noise import _NN
+from .quadric import fixed_plane, fixed_quadric
 
-__all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral", "plane",
-           "restored",
+__all__ = ["SOLVERS", "get_solver", "identity", "laplacian", "bilateral",
+           "xyz_bilateral", "plane", "restored",
            "phase_field_ac", "phase_field_ac_fidelity", "phase_field_ac_barrier",
            "phase_field_ac_conserved", "phase_field_ac_anisotropic",
            "phase_field_ac_convex", "phase_field_ac_convex_adaptive",
@@ -298,6 +300,18 @@ def bilateral(P, N, iters=8, sigma_s=0.02, sigma_n=0.3, nn=None,
     return out
 
 
+def xyz_bilateral(P, N, iters=2, sigma_s=0.04, sigma_n=0.3, **kw):
+    """双边滤波，法向只从输入坐标估计。参数 N 被忽略。
+
+    主协议在没有 CGAL Jet 或 IPOL 可执行文件时，用它做同输入的经典对照。
+    它是库内实现，不代表那些程序已经跑过。
+    """
+    del N
+    from .metrics import estimate_normals
+    est = estimate_normals(np.asarray(P, dtype=np.float64))
+    return bilateral(P, est, iters=iters, sigma_s=sigma_s, sigma_n=sigma_n, **kw)
+
+
 def plane(P, N, k=8, lam=0.2, **kw):
     """沿局部平面的法向走一小步，切向不动。
 
@@ -465,9 +479,11 @@ def _dilate(occ, iters=1):
                 src = [slice(None)] * 3
                 for ax, d in ((0, dx), (1, dy), (2, dz)):
                     if d == 1:
-                        dst[ax] = slice(0, n - 1); src[ax] = slice(1, n)
+                        dst[ax] = slice(0, n - 1)
+                        src[ax] = slice(1, n)
                     elif d == -1:
-                        dst[ax] = slice(1, n); src[ax] = slice(0, n - 1)
+                        dst[ax] = slice(1, n)
+                        src[ax] = slice(0, n - 1)
                 shifts.append((tuple(dst), tuple(src)))
     for _ in range(iters):
         new = out.copy()
@@ -806,7 +822,9 @@ def _run_ac_anisotropic(occ, h, iters, eps, lam, c_tangent=1.0, c_normal=0.1,
         vy = factor * ny
         vz = factor * nz
 
-        pvx = _neumann(vx); pvy = _neumann(vy); pvz = _neumann(vz)
+        pvx = _neumann(vx)
+        pvy = _neumann(vy)
+        pvz = _neumann(vz)
         div_v = ((pvx[2:, 1:-1, 1:-1] - pvx[:-2, 1:-1, 1:-1]) / (2.0 * h) +
                  (pvy[1:-1, 2:, 1:-1] - pvy[:-2, 1:-1, 1:-1]) / (2.0 * h) +
                  (pvz[1:-1, 1:-1, 2:] - pvz[1:-1, 1:-1, :-2]) / (2.0 * h))
@@ -957,12 +975,14 @@ def _run_ac_convex_adaptive(occ, h, iters=80, eps=None, lam=0.8, target_time=Non
             curr_t += dt_step
             accepted_steps += 1
             if track is not None:
-                track.append({"time": curr_t, "dt": dt_step, "lte": lte_norm, "status": "accepted"})
+                track.append({"time": curr_t, "dt": dt_step, "lte": lte_norm,
+                              "status": "accepted"})
             dt = min(dt_max, max(dt_min, dt_step * factor_clamped))
         else:
             rejected_steps += 1
             if track is not None:
-                track.append({"time": curr_t, "dt": dt_step, "lte": lte_norm, "status": "rejected"})
+                track.append({"time": curr_t, "dt": dt_step, "lte": lte_norm,
+                              "status": "rejected"})
             dt = max(dt_min, dt_step * factor_clamped)
 
     info = {
@@ -989,7 +1009,8 @@ def phase_field_ac_convex(P, N, iters=80, eps_h=2.0, lam=0.8, dt_mult=1.0,
     occ, h, T = _prep(P, grow, smooth, w, nn_mult, n_vox, n_vox_max, verbose)
     dt = dt_mult * 0.4 * h
     phi, dt_actual, c = _run_ac_convex(None, h, iters, eps_h * h, lam, dt=dt, T=T)
-    return _extract_surface(phi, h, P.min(0) - 1e-6, P, N), {"dt": dt_actual, "cfl": 0.0, "h": h}
+    return (_extract_surface(phi, h, P.min(0) - 1e-6, P, N),
+            {"dt": dt_actual, "cfl": 0.0, "h": h})
 
 
 def phase_field_ac_convex_adaptive(P, N, iters=80, eps_h=2.0, lam=0.8, tol=1e-3,
@@ -1015,6 +1036,10 @@ SOLVERS = {
     "none":          identity,
     "laplacian":     laplacian,
     "bilateral":     bilateral,
+    "xyz_bilateral": xyz_bilateral,
+    "ipol_bilateral": ipol_bilateral,
+    "fixed_plane":   fixed_plane,
+    "fixed_quadric": fixed_quadric,
     "plane":         plane,
     "restored":      restored,
     "pf_ac":         phase_field_ac,
@@ -1031,16 +1056,23 @@ DESCRIPTIONS = {
     "none": "不做处理（噪声基线）",
     "laplacian": "拉普拉斯平滑，λ=0.5×10 轮。经典收缩基线",
     "bilateral": "迭代双边滤波，空间+法向双权重（格哈希向量化，超过 1e6 点拒绝）",
+    "xyz_bilateral": "双边滤波，法向由输入坐标估计并忽略传入法向；不是 CGAL 或 IPOL 程序",
+    "ipol_bilateral": "IPOL 2017.179 的外部 bilateralfilter，只收 XYZ；二进制不在则失败",
+    "fixed_plane": "一次 kNN 平面拟合，位移限幅后沿图法向更新；忽略传入法向",
+    "fixed_quadric": "一次 kNN 二次拟合，与 fixed_plane 共用近邻、权重和限幅",
     "plane": "局部平面中位数投影，只沿法向走 lam=0.2 的一步，切向不动",
     "restored": "平面一步后，把平均半径收到输入距离的去偏估计 mean-var/mean",
-    "pf_ac": "AC + 弱保真项 λ=0.5，ε=2h。λ 调小可见毛细腐蚀（λ=0 时液滴收缩到消失）",
+    "pf_ac": ("AC + 弱保真项 λ=0.5，ε=2h。"
+              "λ 调小可见毛细腐蚀（λ=0 时液滴收缩到消失）"),
     "pf_ac_fidelity": "AC + 保真项 λ=0.8，ε=2h。核心基线，accuracy/volume 权衡",
     "pf_ac_barrier": "AC + 边缘指示函数屏障（论文①路线），σ=3h, α=2, λ=1.0",
-    "pf_ac_conserved": "体积守恒 AC（拉格朗日乘子补偿 β(t)），ε=2h, λ=0.8。无四阶刚性，严格保体积",
+    "pf_ac_conserved": ("体积守恒 AC（拉格朗日乘子补偿 β(t)），ε=2h, λ=0.8。"
+                        "无四阶刚性，严格保体积"),
     "pf_ac_aniso": "各向异性张量 AC，切向强平滑、法向抑制扩散保特征，ε=2h, λ=0.8",
     "pf_ac_convex": "半隐式 Eyre 凸分裂 AC，无条件能量耗散稳定，时间步大 20~50 倍",
     "pf_ac_convex_adaptive": "自适应时间步长半隐式 Eyre 凸分裂 AC，基于双步 LTE 与能量耗散控制",
-    "cahn_hilliard": "CH 守恒型，ε=2h, λ=0.8, M=1，ch_cfl=0.05，保真项零均值化。体积是格式级保证",
+    "cahn_hilliard": ("CH 守恒型，ε=2h, λ=0.8, M=1，ch_cfl=0.05，"
+                      "保真项零均值化。体积是格式级保证"),
 }
 
 

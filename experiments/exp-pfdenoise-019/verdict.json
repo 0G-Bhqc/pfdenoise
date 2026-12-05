@@ -1,0 +1,25 @@
+{
+  "prereg_id": "exp-pfdenoise-019",
+  "created": "2026-11-09T14:23:30Z",
+  "backfilled": false,
+  "status": "ok",
+  "binding": "matched",
+  "supported": [
+    "H1"
+  ],
+  "refuted": [],
+  "inconclusive": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "p2s(none) < p2s(fixed_quadric)",
+      "metric": "p2s",
+      "verdict": "SUPPORTED",
+      "observed": "p2s: none=0.0160814 vs fixed_quadric=0.0365447",
+      "reason": "预注册方向成立，且无已知混淆因素解释",
+      "confound": "",
+      "recommended_action": "保留为支持性证据；同时报告效应量，别只报方向"
+    }
+  ],
+  "notes": []
+}

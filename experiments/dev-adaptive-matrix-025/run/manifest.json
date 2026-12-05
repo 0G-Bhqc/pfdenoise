@@ -1,0 +1,45 @@
+{
+  "schema": "adaptive-development/1",
+  "design_sha256": "f6a84e60aedfb5b37ab9d1a1f5db76f2286f93c84f7d64ddda06bd2bafc0a9fc",
+  "script_sha256": "78b12e3519b15c3e7922a22bb8b7d47560fa69fc502e8bd287eab0078a8c123d",
+  "source_sha256": {
+    "__init__.py": "9f66e9d696f2e4c9835cfb30b9d1cf77a0da1da193ecb273b544e5f6d7f4620c",
+    "__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+    "adaptive_quadric.py": "1fcb9b4ca98ac8942e3f715affde591e23bd13a7fe52b56da474bdd1ab2b2bfa",
+    "benchmark.py": "14a9b29bd07bafd3020b4a95db8a9eac936f163a2c45938814da1b4ace846e50",
+    "cli.py": "4ab4008f39b96ffd5daad1f1823a6d924b017fb844c873df1500b2cf94e33410",
+    "confirm_lock.py": "1b07a77b9858b7215b547c74b1f0139afdecf2daabdfadfc188287b75025fcbc",
+    "exchange.py": "45f7dba221c5e58b2e6ec5020e8de67b84d7bdd0a11135596df90765ed8882b9",
+    "ipol_external.py": "2fb93017aa360944274845bb55d72cf767ff775f8362fa109868c71f9f2b761a",
+    "matrix_run.py": "c732872109edb22bfb6eb2af583e8a26eff0e657e9848769c6718c509feb5d69",
+    "mesh_distance.py": "11a85ea5d62d469b9971ef07bbb5b06c10dc073ba5eb77ad8d21569d0cb96b96",
+    "mesh_io.py": "d273ae529332ca080d6de2c11d31ade24c1f8fd495dc3390d62f8d4a5c60f9c5",
+    "metrics.py": "2e2c83407840728392c9343055f4efc2f8c619cfd8046fee4d3c3daa27d0633d",
+    "noise.py": "014c91f8f899d88e4c5ca7b711251946fad48742ac4061677a3caa48287502e3",
+    "prereg_lock.py": "e0822890c0b1438a240f1fab3bb294e638ca575fa7be4858385f765d59ca4884",
+    "protocol.py": "91d4658c5af515e08402f1b0b285ad236b18448f9d3b1f0e4cbbabe56afd58c7",
+    "quadric.py": "cc36c6879ed714b3e941cc917afb6b6393fceaca371236dcc21faeb850e921b7",
+    "shapes.py": "42744d261215767c5fcd0c0b73b4e80c49711ccd24ee18f71859016ac37ea910",
+    "solvers.py": "2cd5efe1687d9877142a8c4e7087d302efe869faac222a4372b8533fad01d11e"
+  },
+  "ipol_sha256": "dff1a30fa3ce428d12268759197a2d9d72d0d7e702a18ccd05f0342f1ed8d0fe",
+  "ipol_parameters": {
+    "radius": 0.2,
+    "normal_radius": 0.2,
+    "iterations": 1
+  },
+  "python": "3.14.9",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "provenance": {
+    "python": "3.14.9",
+    "numpy": "2.5.4",
+    "pfdenoise": "0.1.1",
+    "scipy": "1.18.1",
+    "volume_drift_source": "convex_hull",
+    "git": {
+      "available": true,
+      "commit": "af1efb8d5054e49d407d6484917fa0a36f2befa1"
+    }
+  }
+}

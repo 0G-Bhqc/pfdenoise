@@ -1,0 +1,10 @@
+{
+  "base_design": "budget-real-shoe-design-20261111.json",
+  "point_counts": [2000, 10000],
+  "reference_points": 160,
+  "repetitions": 5,
+  "leaf_size": 32,
+  "tolerance_normalized": 1e-6,
+  "order": "alternate tree-first and exhaustive-first by repetition",
+  "rss": "fresh process peak including imports and input preparation"
+}

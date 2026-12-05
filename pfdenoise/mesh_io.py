@@ -16,8 +16,6 @@
 """
 from __future__ import annotations
 
-import os
-import re
 from pathlib import Path
 from typing import Any
 
@@ -70,7 +68,10 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
     with open(p, "rb") as f:
         header_lines: list[str] = []
         while True:
-            line = f.readline().decode("latin-1", errors="replace").strip()
+            raw_line = f.readline()
+            if not raw_line:
+                raise ValueError("PLY 头部缺少 end_header")
+            line = raw_line.decode("latin-1", errors="replace").strip()
             header_lines.append(line)
             if line == "end_header":
                 break
@@ -80,6 +81,8 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
     n_vertices = 0
     n_faces = 0
     properties: list[tuple[str, str]] = []
+    face_properties: list[list[str]] = []
+    elements: list[tuple[str, int]] = []
     current_element = ""
 
     for h in header_lines:
@@ -90,12 +93,20 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
             format_type = tokens[1]
         elif tokens[0] == "element":
             current_element = tokens[1]
+            count = int(tokens[2])
+            if count < 0:
+                raise ValueError("PLY 元素数量不能为负")
+            elements.append((current_element, count))
             if tokens[1] == "vertex":
                 n_vertices = int(tokens[2])
             elif tokens[1] == "face":
                 n_faces = int(tokens[2])
         elif tokens[0] == "property" and current_element == "vertex":
+            if tokens[1] == "list":
+                raise ValueError("不支持 PLY 顶点列表属性")
             properties.append((tokens[1], tokens[2]))
+        elif tokens[0] == "property" and current_element == "face":
+            face_properties.append(tokens[1:])
 
     prop_names = [prop[1] for prop in properties]
     x_idx = prop_names.index("x") if "x" in prop_names else 0
@@ -107,7 +118,17 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
     nz_idx = prop_names.index("nz") if has_nx else -1
 
     if format_type == "ascii":
-        with open(p, "r", encoding="utf-8", errors="replace") as f:
+        nonempty = [name for name, count in elements if count]
+        if nonempty not in ([], ["vertex"], ["vertex", "face"]):
+            raise ValueError("不支持 ASCII PLY 的元素顺序")
+        if not {"x", "y", "z"}.issubset(prop_names):
+            raise ValueError("ASCII PLY 缺少坐标属性")
+        face_indices = [prop for prop in face_properties
+                        if len(prop) == 4 and prop[0] == "list"
+                        and prop[3] in ("vertex_indices", "vertex_index")]
+        if n_faces and len(face_indices) != 1:
+            raise ValueError("PLY 面必须声明一组三角索引")
+        with open(p, encoding="utf-8", errors="replace") as f:
             # 跳过 header
             for line in f:
                 if line.strip() == "end_header":
@@ -116,26 +137,60 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
             for _ in range(n_vertices):
                 parts = f.readline().strip().split()
                 if not parts:
-                    continue
+                    raise ValueError("PLY 顶点数据不完整")
                 v_data.append([float(x) for x in parts])
 
-            v_arr = np.array(v_data, dtype=np.float64)
+            v_arr = np.array(v_data, dtype=np.float64).reshape(n_vertices, len(properties))
             P = v_arr[:, [x_idx, y_idx, z_idx]]
             N = v_arr[:, [nx_idx, ny_idx, nz_idx]] if has_nx else None
+            if not np.isfinite(P).all() or (N is not None and not np.isfinite(N).all()):
+                raise ValueError("PLY 坐标或法向不是有限值")
 
             faces = None
             if n_faces > 0:
                 f_data: list[list[int]] = []
                 for _ in range(n_faces):
                     parts = f.readline().strip().split()
-                    if len(parts) >= 4 and int(parts[0]) == 3:
-                        f_data.append([int(parts[1]), int(parts[2]), int(parts[3])])
+                    cursor = 0
+                    face = None
+                    try:
+                        for prop in face_properties:
+                            if len(prop) == 2:
+                                float(parts[cursor])
+                                cursor += 1
+                            elif len(prop) == 4 and prop[0] == "list" and prop in face_indices:
+                                count = int(parts[cursor])
+                                cursor += 1
+                                if count != 3:
+                                    raise ValueError("PLY 面必须是完整的三角形")
+                                face = [int(value) for value in parts[cursor:cursor + count]]
+                                cursor += count
+                            else:
+                                raise ValueError("PLY 面属性不受支持")
+                    except IndexError as exc:
+                        raise ValueError("PLY 面数据不完整") from exc
+                    if face is None or len(face) != 3 or cursor != len(parts):
+                        raise ValueError("PLY 面必须是完整的三角形")
+                    if any(index < 0 or index >= n_vertices for index in face):
+                        raise ValueError("PLY 面的顶点索引越界")
+                    f_data.append(face)
                 if f_data:
                     faces = np.array(f_data, dtype=np.int64)
 
             return P, N, faces
 
     elif "binary_little_endian" in format_type:
+        # Reading element records in a different order would change byte offsets.
+        nonempty = [name for name, count in elements if count]
+        if nonempty not in ([], ["vertex"], ["vertex", "face"]):
+            raise ValueError("不支持二进制 PLY 的元素顺序")
+        if n_faces and (not face_properties or not any(
+                len(prop) == 4 and prop[0] == "list"
+                and prop[3] in ("vertex_indices", "vertex_index")
+                for prop in face_properties)):
+            raise ValueError("二进制 PLY 缺少三角面索引属性")
+        if not {"x", "y", "z"}.issubset(prop_names):
+            raise ValueError("二进制 PLY 缺少坐标属性")
         # Binary little endian 格式快速解析
         dtype_map = {
             "float": "<f4",
@@ -144,11 +199,21 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
             "float64": "<f8",
             "int": "<i4",
             "int32": "<i4",
+            "uint": "<u4",
+            "uint32": "<u4",
+            "short": "<i2",
+            "int16": "<i2",
+            "ushort": "<u2",
+            "uint16": "<u2",
+            "char": "i1",
+            "int8": "i1",
             "uchar": "u1",
             "uint8": "u1",
         }
+        if any(dtype_name not in dtype_map for dtype_name, _ in properties):
+            raise ValueError("二进制 PLY 包含不支持的顶点属性类型")
         dt_spec = [
-            (name, dtype_map.get(dtype_name, "<f4"))
+            (name, dtype_map[dtype_name])
             for dtype_name, name in properties
         ]
         vertex_dt = np.dtype(dt_spec)
@@ -159,13 +224,52 @@ def load_ply(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
                 if line == "end_header":
                     break
             raw_v = np.fromfile(f, dtype=vertex_dt, count=n_vertices)
+            if len(raw_v) != n_vertices:
+                raise ValueError("二进制 PLY 顶点数据不完整")
             P = np.column_stack([raw_v["x"], raw_v["y"], raw_v["z"]]).astype(np.float64)
             N = (
                 np.column_stack([raw_v["nx"], raw_v["ny"], raw_v["nz"]]).astype(np.float64)
                 if has_nx
                 else None
             )
-            return P, N, None
+            if not np.isfinite(P).all() or (N is not None and not np.isfinite(N).all()):
+                raise ValueError("二进制 PLY 坐标或法向不是有限值")
+            faces = []
+            for _ in range(n_faces):
+                indices = None
+                for prop in face_properties:
+                    if len(prop) == 4 and prop[0] == "list":
+                        _, count_type, item_type, name = prop
+                        if count_type not in dtype_map or item_type not in dtype_map:
+                            raise ValueError("二进制 PLY 列表类型不受支持")
+                        count_dtype = np.dtype(dtype_map[count_type])
+                        item_dtype = np.dtype(dtype_map[item_type])
+                        if count_dtype.kind not in "iu" or item_dtype.kind not in "iu":
+                            raise ValueError("二进制 PLY 面索引类型必须是整数")
+                        count_raw = f.read(count_dtype.itemsize)
+                        if len(count_raw) != count_dtype.itemsize:
+                            raise ValueError("二进制 PLY 面数据不完整")
+                        count = int(np.frombuffer(count_raw, dtype=count_dtype)[0])
+                        if (name not in ("vertex_indices", "vertex_index")
+                                or count != 3 or indices is not None):
+                            raise ValueError("二进制 PLY 面必须是单组三角索引")
+                        data = f.read(count * item_dtype.itemsize)
+                        if len(data) != count * item_dtype.itemsize:
+                            raise ValueError("二进制 PLY 面数据不完整")
+                        indices = [int(index)
+                                   for index in np.frombuffer(data, dtype=item_dtype)]
+                        if any(index < 0 or index >= n_vertices for index in indices):
+                            raise ValueError("二进制 PLY 面的顶点索引越界")
+                    elif len(prop) == 2 and prop[0] in dtype_map:
+                        size = np.dtype(dtype_map[prop[0]]).itemsize
+                        if len(f.read(size)) != size:
+                            raise ValueError("二进制 PLY 面数据不完整")
+                    else:
+                        raise ValueError("二进制 PLY 面属性不受支持")
+                if indices is None:
+                    raise ValueError("二进制 PLY 缺少三角面索引")
+                faces.append(indices)
+            return P, N, np.asarray(faces, dtype=np.int64) if faces else None
 
     raise ValueError(f"不支持的 PLY 格式：{format_type}")
 
@@ -236,7 +340,7 @@ def load_obj(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
     norms: list[list[float]] = []
     faces: list[list[int]] = []
 
-    with open(p, "r", encoding="utf-8", errors="replace") as f:
+    with open(p, encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#"):
@@ -249,15 +353,22 @@ def load_obj(path: str | Path) -> tuple[np.ndarray, np.ndarray | None, np.ndarra
                 norms.append([float(tokens[1]), float(tokens[2]), float(tokens[3])])
             elif tag == "f":
                 # 处理 v/vt/vn 复合索引
+                if len(tokens) != 4:
+                    raise ValueError("OBJ 面必须是三角形")
                 v_indices: list[int] = []
                 for tok in tokens[1:4]:
                     idx = int(tok.split("/")[0])
-                    v_indices.append(idx - 1 if idx > 0 else len(verts) + idx)
+                    index = idx - 1 if idx > 0 else len(verts) + idx
+                    if idx == 0 or index < 0 or index >= len(verts):
+                        raise ValueError("OBJ 面的顶点索引越界")
+                    v_indices.append(index)
                 if len(v_indices) == 3:
                     faces.append(v_indices)
 
     P = np.array(verts, dtype=np.float64)
     N = np.array(norms, dtype=np.float64) if len(norms) == len(verts) else None
+    if not np.isfinite(P).all() or (N is not None and not np.isfinite(N).all()):
+        raise ValueError("OBJ 坐标或法向不是有限值")
     F = np.array(faces, dtype=np.int64) if faces else None
     return P, N, F
 

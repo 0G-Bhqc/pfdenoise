@@ -1,0 +1,14 @@
+{
+  "role": "development-only resource measurement",
+  "input_sha256": "b47bef76b4a890b8e7186eb3abdb28c137ae1804f1a31bcd8ded26405159b84e",
+  "sampling": "fixed uniformly distributed points in the normalized input bounding box",
+  "seed": 20261111,
+  "point_counts": [10000],
+  "face_counts": [66390],
+  "face_policy": "repeat original face indices in order to reach the requested count",
+  "point_block": 128,
+  "face_block": 256,
+  "repetitions": 1,
+  "timing": "distance function only",
+  "memory": "peak RSS of each fresh child process"
+}

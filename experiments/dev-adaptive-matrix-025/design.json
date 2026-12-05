@@ -1,0 +1,22 @@
+{
+  "id": "dev-adaptive-matrix-025",
+  "role": "development_selection_and_review",
+  "purpose": "Evaluate local curvature regularization against fixed-regularization controls. This is development, not independent confirmation. Seed 0 is used for fixed-baseline selection and was seen in the earlier pilot.",
+  "shapes": ["plane", "sphere", "torus", "bilayer"],
+  "noises": ["gaussian", "gaussian_hi"],
+  "seeds": [0, 1, 2],
+  "n": 10000,
+  "dense_mult": 1,
+  "k": 48,
+  "alpha": 1.0,
+  "strength": 1.0,
+  "ridge_grid": [0.001, 0.1, 10.0],
+  "complexity_penalty": 0.1,
+  "methods": ["none", "fixed_plane", "fixed_ridge_0.001", "fixed_ridge_0.1", "fixed_ridge_10", "adaptive", "ipol_bilateral"],
+  "fixed_selection": "Choose one fixed ridge by the lowest mean ratio p2s(method)/p2s(none) over all eight seed-0 shape/noise conditions; ties follow ridge_grid order.",
+  "development_review": "On seeds 1 and 2, all required methods must finish with finite metrics and full point count. Adaptive must have strictly lower mean p2s/none than the selected fixed ridge across all 16 cells, plane mean relative degradation versus fixed_plane must be <= 0.02, and for each of sphere and torus mean relative degradation versus fixed_ridge_0.001 must be <= 0.02. These are development decision rules. IPOL is a reported external comparator and must finish; CGAL Jet remains a separate prerequisite for strong-baseline claims.",
+  "mis_move_absolute_tolerance": 0.0001,
+  "coverage_displacement_tolerance": 0.0001,
+  "external": "IPOL bilateralfilter 2017.179 version 1.0, r=0.20, normal radius=0.20, iterations=1; output may be reordered, source-layer metrics unavailable",
+  "timing_budget": "Pilot individual adaptive cells 2.62-2.70 seconds when repeated; estimate six internal methods plus IPOL over 24 inputs with 30 percent margin. Resource use is measured and this development run may be stopped if it exceeds the host budget."
+}

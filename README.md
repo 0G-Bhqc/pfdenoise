@@ -2,8 +2,21 @@
 
 **物理先验驱动的点云 / 网格去噪基准与工具箱** —— 零训练、纯 numpy、可复现。
 
+[![CI](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml/badge.svg)](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+
+[安装](#安装) · [快速开始](#快速开始) · [实验结果](#实验结果) · [实验算子](#实验算子固定二次拟合) · [复现说明](docs/REPRODUCE_LOOP.md)
+
+> **AI4S 工具族**：本包属于一条「确定性核验」主线 ——
+> [ThermoLit-Surveyor](https://github.com/0G-Bhqc/ThermoLit-Surveyor)（科研闭环 Agent）·
+> [fieldmate](https://github.com/0G-Bhqc/fieldmate)（Agent 物理护栏）·
+> [ResidueTrace](https://github.com/0G-Bhqc/ResidueTrace)（科学数据证据审计）·
+> pfdenoise（物理先验去噪基准）
+
+![合成球面点云在固定二次拟合去噪前后的对比](docs/images/quadric-sphere.png)
+
+上图由 `denoise_xyz` 的本地运行生成，展示 1,200 个单位球面点加入高斯噪声后的处理结果。随机种子为 17，噪声标准差为 0.045。固定二次拟合仍是实验实现，独立网格确认尚未完成。
 
 ---
 
@@ -47,6 +60,10 @@
 ## 安装
 
 ```bash
+# 克隆仓库并进入项目目录
+git clone https://github.com/0G-Bhqc/pfdenoise.git
+cd pfdenoise
+
 pip install -e .            # 只依赖 numpy
 pip install -e ".[plot]"    # 附带 matplotlib（画图用）
 ```
@@ -88,7 +105,7 @@ print(noise.n2n_compatible)                      # → False（有偏，N2N 理�
 
 ---
 
-## ⚠️ 我们实测跑出来的结果（含一个负面结论）
+## 实验结果
 
 `python -m pfdenoise run --shape bumpy --noise realistic -n 6000` 的真实输出
 （2026-10 正确性专项回归后的当前数值，见 `results.csv`）：
@@ -317,9 +334,11 @@ ruff check .
 
 2026-11-12 使用本地 Python 3.12 运行 `pytest -q -p no:cacheprovider`，227 项通过、1 项跳过。该结果覆盖当时的代码与测试，固定二次算子的独立网格确认仍在进行，详见下方实验算子说明和[确认台账](docs/confirm-object-ledger.md)。
 
+2026-12-05 使用本地 Python 3.14（Windows，`.venv`）运行 `pytest -q -p no:cacheprovider`：270 项通过、2 项跳过、23 项失败，失败全部为平台性差异——21 项依赖 Unix `fcntl` 文件锁（`matrix_run` 矩阵运行），1 项需要管理员符号链接特权，1 项 dyld 快照正则仅匹配 Unix 绝对路径；非平台相关用例均通过。
+
 ## License
 
-MIT，见 [LICENSE](LICENSE)。
+MIT，见 [LICENSE](LICENSE)。本仓库分支还包含 21 个来自 Google Scanned Objects 的网格（共 34.6 MB，CC-BY 4.0 许可），出处见 [candidates.json](experiments/gso-object-candidates-20261111/candidates.json) 与各对象的 `provider-metadata.json`。
 
 ## 实验算子：固定二次拟合
 

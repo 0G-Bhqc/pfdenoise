@@ -25,7 +25,7 @@ def test_original_plan_reports_missing_evidence_without_creating_files(tmp_path,
 
 
 def test_twenty_object_design_expands_exact_registered_grid(tmp_path):
-    doc = json.loads(PROTOCOL.read_text())
+    doc = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     doc["primary"]["objects"] = [
         {"id": f"object-{i}", "shape": "heldout", "distance": "mesh"} for i in range(20)
     ]
@@ -59,7 +59,7 @@ def test_cli_outputs_machine_readable_plan_and_exits_blocked(capsys):
 
 
 def test_plan_reports_evidence_attachment_changes_during_preflight(tmp_path, monkeypatch):
-    doc = json.loads(PROTOCOL.read_text())
+    doc = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     doc["primary"]["objects"] = [
         {"id": f"object-{i}", "shape": "heldout", "distance": "mesh"}
         for i in range(20)
@@ -96,7 +96,7 @@ def test_plan_reports_evidence_attachment_changes_during_preflight(tmp_path, mon
 
 
 def test_plan_keeps_missing_ledger_and_empty_manifest_blocked(tmp_path):
-    doc = json.loads(PROTOCOL.read_text())
+    doc = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     doc["primary"]["objects"] = [
         {"id": f"object-{i}", "shape": "heldout", "distance": "mesh"}
         for i in range(20)

@@ -8,7 +8,8 @@ from pfdenoise.cli import main
 from pfdenoise.confirm_lock import ConfirmRefused
 from pfdenoise.confirm_plan import build_confirm_plan
 
-PROTOCOL = Path(__file__).parents[2] / "fieldmate/examples" / (
+# 内置副本：来源与 SHA-256 见 tests/fixtures/fieldmate/PROVENANCE.txt。
+PROTOCOL = Path(__file__).parent / "fixtures/fieldmate" / (
     "prereg_exp-pfdenoise-023_fixed_quadric_confirm.json"
 )
 

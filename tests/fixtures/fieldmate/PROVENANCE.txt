@@ -1,0 +1,13 @@
+prereg_exp-pfdenoise-023_fixed_quadric_confirm.json
+
+来源仓：https://github.com/0G-Bhqc/fieldmate
+路径：   examples/prereg_exp-pfdenoise-023_fixed_quadric_confirm.json
+提交：   234014538954171d040f4aa4f4daa017b4097e07
+blob：   d3a9b3afc10cb98841f5cbe14fc782b6e5a9c269
+SHA-256：3963caacb78d425626b05fb4dae8c982bef34dcdf8db87cafd10434c32488dc2
+字节数：2664
+许可：   MIT（fieldmate LICENSE，Copyright (c) 2026 fieldmate contributors）
+
+本副本按字节原样内置，只供 tests/test_confirm_plan.py、tests/test_confirm_lock.py、
+tests/test_confirm_cells.py 读取预注册字段；不再依赖工作区旁边的 fieldmate 克隆。
+上游更新该预注册文件时，须同步刷新上面的提交号、blob 与 SHA-256。

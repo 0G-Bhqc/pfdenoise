@@ -14,7 +14,8 @@ from pfdenoise.confirm_lock import (
 )
 from pfdenoise.quadric import FROZEN_ALPHA, FROZEN_K
 
-PROTOCOL = Path(__file__).parents[2] / "fieldmate" / "examples" / (
+# 内置副本：来源与 SHA-256 见 tests/fixtures/fieldmate/PROVENANCE.txt。
+PROTOCOL = Path(__file__).parent / "fixtures" / "fieldmate" / (
     "prereg_exp-pfdenoise-023_fixed_quadric_confirm.json")
 
 

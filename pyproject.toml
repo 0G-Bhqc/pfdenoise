@@ -7,7 +7,9 @@ name = "pfdenoise"
 version = "0.1.1"
 description = "Physics-prior point-cloud/mesh denoising benchmark: noise models as first-class objects, phase-field solvers, and a label-free evaluation protocol."
 readme = "README.md"
-requires-python = ">=3.9"
+# 下限与 docs/REPRODUCE_LOOP.md（Python 3.10+）以及兄弟仓 fieldmate 的 requires-python 一致；
+# CI 矩阵跑 3.11 与 3.13，覆盖下限之上最近的版本与最新版本。
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "pfdenoise contributors" }]
 keywords = [
@@ -42,6 +44,8 @@ packages = ["pfdenoise"]
 
 [tool.ruff]
 line-length = 96
+# 刻意停在 py39：低于 requires-python 下限只是不启用 3.10+ 的升级规则，
+# 现有 ruff check 仍全部通过；改成 py310 会多出 10 条 UP/B905 提示。
 target-version = "py39"
 
 [tool.ruff.lint]

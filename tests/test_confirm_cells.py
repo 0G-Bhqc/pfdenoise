@@ -62,7 +62,8 @@ def test_fixture_rows_feed_statistics_and_missing_guard_cannot_pass(tmp_path):
 
     from pfdenoise.confirm_lock import _judge_statistics, load_protocol
 
-    prereg = Path(__file__).parents[2] / "fieldmate/examples" / (
+    # 内置副本：来源与 SHA-256 见 tests/fixtures/fieldmate/PROVENANCE.txt。
+    prereg = Path(__file__).parent / "fixtures/fieldmate" / (
         "prereg_exp-pfdenoise-023_fixed_quadric_confirm.json"
     )
     doc = load_protocol(prereg)

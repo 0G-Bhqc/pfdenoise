@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml/badge.svg)](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
 [安装](#安装) · [快速开始](#快速开始) · [实验结果](#实验结果) · [实验算子](#实验算子固定二次拟合) · [复现说明](docs/REPRODUCE_LOOP.md)
 

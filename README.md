@@ -5,6 +5,9 @@
 [![CI](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml/badge.svg)](https://github.com/0G-Bhqc/pfdenoise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Code of conduct](https://img.shields.io/badge/Code%20of%20Conduct-Contributor%20Covenant-ff69b4.svg)](.github/CODE_OF_CONDUCT.md)
+[![Contributing](https://img.shields.io/badge/Contributing-Welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Security](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
 [安装](#安装) · [快速开始](#快速开始) · [实验结果](#实验结果) · [实验算子](#实验算子固定二次拟合) · [复现说明](docs/REPRODUCE_LOOP.md)
 
@@ -335,6 +338,14 @@ ruff check .
 2026-11-12 使用本地 Python 3.12 运行 `pytest -q -p no:cacheprovider`，227 项通过、1 项跳过。该结果覆盖当时的代码与测试，固定二次算子的独立网格确认仍在进行，详见下方实验算子说明和[确认台账](docs/confirm-object-ledger.md)。
 
 2026-12-05 使用本地 Python 3.14（Windows，`.venv`）运行 `pytest -q -p no:cacheprovider`：270 项通过、25 项跳过、0 项失败；`ruff check .` 全部通过。新增跳过的 23 项均为 Windows 平台差异：21 项依赖 Unix `fcntl` 文件锁（`matrix_run` 矩阵运行与确认矩阵夹具），1 项伪造的 dyld 快照输出使用 POSIX 绝对路径、Windows 临时目录路径解析不出来，1 项需要管理员特权才能创建符号链接；这些用例在 Linux CI 作业上仍会正常执行；两个逐位冻结的回归用例依赖本机的 numpy/BLAS 构建，CI 机器之间末位不稳定，CI 上跳过、本地照常执行。
+
+## 社区与支持
+
+- 缺陷、功能建议与使用问题：[GitHub Issues](https://github.com/0G-Bhqc/pfdenoise/issues)
+- 开发环境、测试要求与 PR 结构：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 私密漏洞报告：[SECURITY.md](SECURITY.md)
+- 社区行为准则：[CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)
+- 请勿在公开 issue 中发布私有数据、凭据或未经许可的第三方资产。
 
 ## License
 

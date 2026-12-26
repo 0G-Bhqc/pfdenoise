@@ -1,6 +1,6 @@
 {
   "hashes": {
-    "/Users/guojihui/Library/CloudStorage/GoogleDrive-bhqc20@gmail.com/\u6211\u7684\u4e91\u7aef\u786c\u76d8/GitHub/pfdenoise/scripts/compare_mesh_tree.py": "a1d1db7cc919b075c946c6b4ecc811d09cc601f28c393e54952dbabafff1c602",
+    "pfdenoise/scripts/compare_mesh_tree.py": "a1d1db7cc919b075c946c6b4ecc811d09cc601f28c393e54952dbabafff1c602",
     "pfdenoise/mesh_distance.py": "4186ed5cb429658a450c71a983bfdb77b139fbf219dcfbf517cd21e26c12968f",
     "pfdenoise/mesh_io.py": "62c82025f07646279a651b535df1b26b01d3a4da12d3ecb57d1969263da16938",
     "scripts/compare_real_mesh_budget.py": "e04b0f4b221da9f71c0f217fd9c6761c0b3471bb0ab08bdded3a5d1e41fb96e9",

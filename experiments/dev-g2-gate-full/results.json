@@ -101,7 +101,7 @@
   "external_baseline": {
     "name": "ipol_2017_179_bilateral",
     "present": true,
-    "path": "/Users/guojihui/Library/CloudStorage/GoogleDrive-bhqc20@gmail.com/我的云端硬盘/GitHub/pfdenoise/third_party/ipol-2017.179/BilateralFilter/build-bilateralfilter",
+    "path": "pfdenoise/third_party/ipol-2017.179/BilateralFilter/build-bilateralfilter",
     "version": "1.0",
     "license": "GPL-3.0-or-later",
     "source": "https://www.ipol.im/pub/art/2017/179/BilateralFilter.zip",

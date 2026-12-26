@@ -3,7 +3,7 @@
   "experiment_id": "exp-main-matrix-fixture/gaussian_hi/seed-102",
   "created": "2026-11-11T09:16:42Z",
   "prereg": {
-    "path": "/tmp/pfd-main-matrix.6n76LN/final2/prereg.snapshot.json",
+    "path": "<TEMP_DIR>/pfd-main-matrix.6n76LN/final2/prereg.snapshot.json",
     "sha256": "794e3d7f88cd2fce9076b3f4fcb31dee1c4f73047a4d3e937a4e927b1b0bd36c",
     "bytes": 802
   },

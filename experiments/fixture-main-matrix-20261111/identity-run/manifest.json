@@ -49,7 +49,7 @@
   "benchmark": "builtin",
   "external_identity": {
     "fieldmate": {
-      "project": "/Users/guojihui/Library/CloudStorage/GoogleDrive-bhqc20@gmail.com/我的云端硬盘/GitHub/fieldmate",
+      "project": "fieldmate",
       "files": {
         "fieldmate/__init__.py": "427f487069462ac08481878533bf9f0c1f54cde23ad58e0614f663c25aaa793d",
         "fieldmate/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",

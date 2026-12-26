@@ -29,7 +29,7 @@
   "external_baseline": null,
   "cgal_baseline": {
     "name": "cgal_jet",
-    "path": "/private/tmp/pfd-cgal-build/pfdenoise_cgal_jet",
+    "path": "<TEMP_DIR>/pfd-cgal-build/pfdenoise_cgal_jet",
     "sha256": "378aab93ebac7f70355c4d4b4dbed65933f0452cd60995872f27e0b1201f385c",
     "parameters": {
       "k": 48,

@@ -29,7 +29,7 @@
   "external_baseline": {
     "name": "ipol_2017_179_bilateral",
     "present": true,
-    "path": "/Users/guojihui/Library/CloudStorage/GoogleDrive-bhqc20@gmail.com/\u6211\u7684\u4e91\u7aef\u786c\u76d8/GitHub/pfdenoise/third_party/ipol-2017.179/BilateralFilter/build-bilateralfilter",
+    "path": "pfdenoise/third_party/ipol-2017.179/BilateralFilter/build-bilateralfilter",
     "version": "1.0",
     "license": "GPL-3.0-or-later",
     "source": "https://www.ipol.im/pub/art/2017/179/BilateralFilter.zip",
@@ -48,7 +48,7 @@
   },
   "cgal_baseline": {
     "name": "cgal_jet",
-    "path": "/private/tmp/pfd-cgal-build/pfdenoise_cgal_jet",
+    "path": "<TEMP_DIR>/pfd-cgal-build/pfdenoise_cgal_jet",
     "sha256": "378aab93ebac7f70355c4d4b4dbed65933f0452cd60995872f27e0b1201f385c",
     "parameters": {
       "k": 48,

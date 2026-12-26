@@ -1,6 +1,6 @@
 {
   "schema": "pfdenoise.cgal-runtime/1",
-  "binary": "/private/tmp/pfd-cgal-build/pfdenoise_cgal_jet",
+  "binary": "<TEMP_DIR>/pfd-cgal-build/pfdenoise_cgal_jet",
   "binary_sha256": "378aab93ebac7f70355c4d4b4dbed65933f0452cd60995872f27e0b1201f385c",
   "platform": "macOS-27.0.1-arm64-arm-64bit",
   "environment": {
@@ -10,19 +10,19 @@
     "DYLD_INSERT_LIBRARIES": null
   },
   "libraries": {
-    "/private/tmp/pfd-cgal-env/lib/libc++.1.0.dylib": {
+    "<TEMP_DIR>/pfd-cgal-env/lib/libc++.1.0.dylib": {
       "uuid": "7BB4CBB7-D296-3835-B6A8-AADF2FADDA52",
       "sha256": "e06d7063c6b361266e1d9d139ddc32b11beb116a0bcebc0cfa855a13aa914212"
     },
-    "/private/tmp/pfd-cgal-env/lib/libgmp.10.dylib": {
+    "<TEMP_DIR>/pfd-cgal-env/lib/libgmp.10.dylib": {
       "uuid": "15C4E7B6-CBA0-3D1C-931E-70AA683054B8",
       "sha256": "a64f833014281dc8893fde74d151fe5fa08197b6e2028ae7f80eeeff0594d0f8"
     },
-    "/private/tmp/pfd-cgal-env/lib/libgmpxx.4.dylib": {
+    "<TEMP_DIR>/pfd-cgal-env/lib/libgmpxx.4.dylib": {
       "uuid": "E5DE0237-593F-3F6D-9B0C-9B377FC63537",
       "sha256": "4363a662ca3778064699621688dc4d7fc1e245cecd59e9eabf17f97803197f5c"
     },
-    "/private/tmp/pfd-cgal-env/lib/libmpfr.6.dylib": {
+    "<TEMP_DIR>/pfd-cgal-env/lib/libmpfr.6.dylib": {
       "uuid": "D512FC8B-7699-3F09-908B-0D2E2C9EDE04",
       "sha256": "38f67db8fe4894bdb45b394dcefc0eb31626f2b2c4425ad64a539233d9672991"
     },
